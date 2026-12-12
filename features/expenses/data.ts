@@ -1,8 +1,12 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { monthRange, type Ym } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import type { Expense } from "./types";
+
+/** Cache tag on every expense read; `service.ts` expires it on each write. */
+export const EXPENSES_TAG = "expenses";
 
 export const EXPENSE_COLS = "id, amount, category_id, note, spent_on, created_at";
 
@@ -21,6 +25,9 @@ export function toExpense(r: Record<string, unknown>): Expense {
 }
 
 export async function getMonthExpenses(ym: Ym): Promise<Expense[]> {
+  "use cache";
+  cacheTag(EXPENSES_TAG);
+  cacheLife("hours");
   const { start, end } = monthRange(ym);
   const { data, error } = await db()
     .from("expenses")
@@ -34,6 +41,9 @@ export async function getMonthExpenses(ym: Ym): Promise<Expense[]> {
 }
 
 export async function getExpense(id: string): Promise<Expense | null> {
+  "use cache";
+  cacheTag(EXPENSES_TAG);
+  cacheLife("hours");
   if (!isUuid(id)) return null;
   const { data, error } = await db().from("expenses").select(EXPENSE_COLS).eq("id", id).maybeSingle();
   if (error) throw new Error(`Load expense: ${error.message}`);

@@ -1,12 +1,15 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
-import { CATEGORY_COLS, toCategory } from "./data";
+import { CATEGORIES_TAG, CATEGORY_COLS, toCategory } from "./data";
 import { parseCategoryChange, parseNewCategory } from "./input";
 import type { Category } from "./types";
 
 const DUPLICATE = "A category with that name already exists.";
+
+const changed = () => revalidateTag(CATEGORIES_TAG, { expire: 0 });
 
 function dbFail(where: string, error: { code?: string; message: string }) {
   console.error(where, error);
@@ -18,6 +21,7 @@ export async function createCategory(raw: { name?: string | null; icon?: string 
   if (!input.ok) return input;
   const { data, error } = await db().from("categories").insert(input.data).select(CATEGORY_COLS).single();
   if (error) return dbFail("createCategory", error);
+  changed();
   return ok(toCategory(data));
 }
 
@@ -31,6 +35,7 @@ export async function updateCategory(
   const { data, error } = await db().from("categories").update(change.data).eq("id", id).select(CATEGORY_COLS);
   if (error) return dbFail("updateCategory", error);
   if (data.length === 0) return fail("This category no longer exists.", 404);
+  changed();
   return ok(toCategory(data[0]));
 }
 
@@ -40,5 +45,6 @@ export async function archiveCategory(id: string): Promise<Result<Category>> {
   const { data, error } = await db().from("categories").update({ archived: true }).eq("id", id).select(CATEGORY_COLS);
   if (error) return dbFail("archiveCategory", error);
   if (data.length === 0) return fail("This category no longer exists.", 404);
+  changed();
   return ok(toCategory(data[0]));
 }

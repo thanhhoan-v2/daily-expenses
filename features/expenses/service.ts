@@ -1,9 +1,10 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import type { Ymd } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
-import { EXPENSE_COLS, toExpense } from "./data";
+import { EXPENSE_COLS, EXPENSES_TAG, toExpense } from "./data";
 import { parseExpenseChange, parseNewExpense, type ExpenseInput, type RawExpense } from "./input";
 import type { Expense } from "./types";
 
@@ -16,6 +17,9 @@ const toRow = (e: Partial<ExpenseInput>) => ({
   ...(e.note !== undefined && { note: e.note }),
 });
 
+// Expire now (not stale-while-revalidate) so the next read shows the write, from the form or the API.
+const changed = () => revalidateTag(EXPENSES_TAG, { expire: 0 });
+
 function dbFail(where: string, error: { code?: string; message: string }) {
   console.error(where, error);
   return error.code === "23503" ? fail("That category no longer exists. Pick another.") : fail(NETWORK_ERROR, 500);
@@ -26,6 +30,7 @@ export async function createExpense(raw: RawExpense, today: Ymd): Promise<Result
   if (!input.ok) return input;
   const { data, error } = await db().from("expenses").insert(toRow(input.data)).select(EXPENSE_COLS).single();
   if (error) return dbFail("createExpense", error);
+  changed();
   return ok(toExpense(data));
 }
 
@@ -36,6 +41,7 @@ export async function updateExpense(id: string, raw: RawExpense): Promise<Result
   const { data, error } = await db().from("expenses").update(toRow(change.data)).eq("id", id).select(EXPENSE_COLS);
   if (error) return dbFail("updateExpense", error);
   if (data.length === 0) return fail(GONE, 404);
+  changed();
   return ok(toExpense(data[0]));
 }
 
@@ -44,5 +50,6 @@ export async function deleteExpense(id: string): Promise<Result<Expense>> {
   const { data, error } = await db().from("expenses").delete().eq("id", id).select(EXPENSE_COLS);
   if (error) return dbFail("deleteExpense", error);
   if (data.length === 0) return fail(GONE, 404);
+  changed();
   return ok(toExpense(data[0]));
 }

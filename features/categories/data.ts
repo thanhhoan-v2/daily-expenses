@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { isIconKey } from "./icons";
@@ -14,8 +15,14 @@ export function toCategory(r: Record<string, unknown>): Category {
 
 export const CATEGORY_COLS = "id, name, icon, archived";
 
+/** Cache tag on category reads; `service.ts` expires it on each write. */
+export const CATEGORIES_TAG = "categories";
+
 /** All categories, archived included, so old expenses keep their label. */
 export async function getCategories(): Promise<Category[]> {
+  "use cache";
+  cacheTag(CATEGORIES_TAG);
+  cacheLife("hours");
   const { data, error } = await db().from("categories").select(CATEGORY_COLS).order("sort").order("created_at");
   if (error) throw new Error(`Load categories: ${error.message}`);
   return data.map(toCategory);

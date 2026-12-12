@@ -1,7 +1,9 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { parseVnd } from "@/lib/money";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
+import { BUDGET_TAG } from "./data";
 
 /** Sets the monthly budget; an empty value removes it. */
 export async function setBudget(raw: string): Promise<Result<number | null>> {
@@ -13,5 +15,6 @@ export async function setBudget(raw: string): Promise<Result<number | null>> {
     console.error("setBudget", error);
     return fail(NETWORK_ERROR, 500);
   }
+  revalidateTag(BUDGET_TAG, { expire: 0 });
   return ok(budget);
 }
