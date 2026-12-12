@@ -58,8 +58,10 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Next.js 16 with `cacheComponents`: request data (`searchParams`, `params`, DB reads) only inside a `<Suspense>` child; call `await connection()` before `new Date()`. Read `node_modules/next/dist/docs/` before using an API you are unsure of.
 - Forms submit through `startTransition` + `useActionState` (not `<form action>`) so React 19 does not clear the fields when the server returns an error.
 - Interface copy: sentence case, buttons say what happens ("Save expense"), errors say how to fix it. English UI; data (category names, notes) is often Vietnamese, so check diacritics render.
+- Caching: reads in `data.ts` are `"use cache"` + `cacheTag(<FEATURE>_TAG)` + `cacheLife("hours")`; every successful write in `service.ts` calls `revalidateTag(<tag>, { expire: 0 })` so the form and the API both see their own writes. A new read gets the tag; a new write expires it.
 - Money: integers in dong, `lib/money.ts` only. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
 - Secrets: never print or commit them. DB password and API token live in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
+- Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Commit only, never push.
 - Deploys, `supabase db push` and Vercel production env changes need the user's yes; the guard hook asks.
 
 ## Agent setup

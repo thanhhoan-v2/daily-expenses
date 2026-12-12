@@ -12,7 +12,7 @@ form (client component) ──► actions.ts ("use server") ──┐
 iPhone Shortcut ──► app/api/**/route.ts ──► shortcuts-api ┘
 ```
 
-Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `components/`.
+Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `components/`. Reads are cached per feature tag (`EXPENSES_TAG`, `CATEGORIES_TAG`, `BUDGET_TAG`); the matching `service.ts` expires the tag after each write, so never write to a table outside its service or the cache goes stale. `getLatestExpense` stays uncached (API "last" must be exact).
 
 ## Add a field to expenses (example: a "paid with" field)
 
