@@ -1,0 +1,111 @@
+import "server-only";
+import { revalidatePath } from "next/cache";
+import { getBudget } from "@/features/budget/data";
+import { findActiveCategory, getCategories } from "@/features/categories/data";
+import { getExpense, getLatestExpense, getMonthExpenses } from "@/features/expenses/data";
+import { createExpense, deleteExpense, updateExpense } from "@/features/expenses/service";
+import { budgetStatus, sum } from "@/features/expenses/summary";
+import { monthOf, parseMonth, todayIn } from "@/lib/dates";
+import { appTimeZone } from "@/lib/db";
+import { formatVnd } from "@/lib/money";
+import { fail, ok, type Result } from "@/lib/result";
+import { denied, failJson, json } from "./http";
+import { describeExpense, expenseJson } from "./serialize";
+
+const byIdMap = async () => new Map((await getCategories()).map((c) => [c.id, c]));
+
+/** `category` may be a name (any case) or an id. */
+async function resolveCategory(ref: string | null): Promise<Result<string>> {
+  if (!ref) return fail("Add category=<name> to the URL.");
+  const c = await findActiveCategory(ref);
+  if (c) return ok(c.id);
+  const names = (await getCategories()).filter((k) => !k.archived).map((k) => k.name);
+  return fail(`No category called "${ref}". Use one of: ${names.join(", ") || "(none yet, add one first)"}.`, 404);
+}
+
+/** `id` is an expense id, or "last" for the most recently logged one. */
+async function resolveExpenseId(ref: string | null): Promise<Result<string>> {
+  if (!ref) return fail("Add id=<expense id> or id=last to the URL.");
+  if (ref !== "last") return ok(ref);
+  const last = await getLatestExpense();
+  return last ? ok(last.id) : fail("There are no expenses yet.", 404);
+}
+
+/** GET /api/expenses?month=YYYY-MM (default this month). */
+export async function listExpenses(request: Request): Promise<Response> {
+  const no = denied(request);
+  if (no) return no;
+  const q = new URL(request.url).searchParams;
+  const month = parseMonth(q.get("month")) ?? monthOf(todayIn(appTimeZone()));
+  const [expenses, byId, budget] = await Promise.all([getMonthExpenses(month), byIdMap(), getBudget()]);
+  const total = sum(expenses);
+  const status = budgetStatus(total, budget);
+  return json({
+    ok: true,
+    month,
+    total,
+    totalText: formatVnd(total),
+    budget,
+    remaining: status?.remaining ?? null,
+    message: status
+      ? `Spent ${formatVnd(total)}, ${status.over ? `${formatVnd(-status.remaining)} over` : `${formatVnd(status.remaining)} left`}`
+      : `Spent ${formatVnd(total)}`,
+    expenses: expenses.map((e) => expenseJson(e, byId)),
+  });
+}
+
+/** GET /api/expenses/{add|get|update|delete}?... */
+export async function expenseAction(action: string, request: Request): Promise<Response> {
+  const no = denied(request);
+  if (no) return no;
+  const q = new URL(request.url).searchParams;
+
+  switch (action) {
+    case "add": {
+      const category = await resolveCategory(q.get("category"));
+      if (!category.ok) return failJson(category);
+      const res = await createExpense(
+        { amount: q.get("amount"), categoryId: category.data, spentOn: q.get("date"), note: q.get("note") },
+        todayIn(appTimeZone()),
+      );
+      if (!res.ok) return failJson(res);
+      revalidatePath("/");
+      const byId = await byIdMap();
+      return json({ ok: true, message: `Added ${describeExpense(res.data, byId)}`, expense: expenseJson(res.data, byId) }, 201);
+    }
+    case "get": {
+      const id = await resolveExpenseId(q.get("id"));
+      if (!id.ok) return failJson(id);
+      const e = await getExpense(id.data);
+      if (!e) return failJson(fail("This expense no longer exists.", 404));
+      const byId = await byIdMap();
+      return json({ ok: true, message: describeExpense(e, byId), expense: expenseJson(e, byId) });
+    }
+    case "update": {
+      const id = await resolveExpenseId(q.get("id"));
+      if (!id.ok) return failJson(id);
+      let categoryId: string | null = null;
+      if (q.get("category") !== null) {
+        const category = await resolveCategory(q.get("category"));
+        if (!category.ok) return failJson(category);
+        categoryId = category.data;
+      }
+      const res = await updateExpense(id.data, { amount: q.get("amount"), categoryId, spentOn: q.get("date"), note: q.get("note") });
+      if (!res.ok) return failJson(res);
+      revalidatePath("/");
+      const byId = await byIdMap();
+      return json({ ok: true, message: `Updated to ${describeExpense(res.data, byId)}`, expense: expenseJson(res.data, byId) });
+    }
+    case "delete": {
+      const id = await resolveExpenseId(q.get("id"));
+      if (!id.ok) return failJson(id);
+      const res = await deleteExpense(id.data);
+      if (!res.ok) return failJson(res);
+      revalidatePath("/");
+      const byId = await byIdMap();
+      return json({ ok: true, message: `Deleted ${describeExpense(res.data, byId)}`, expense: expenseJson(res.data, byId) });
+    }
+    default:
+      return failJson(fail(`Unknown action "${action}". Use add, get, update or delete.`, 404));
+  }
+}
