@@ -1,0 +1,37 @@
+# Data
+
+## Tables (supabase/migrations)
+
+- `categories` (id, name 1-40, icon key, sort, archived). Unique on `lower(name)` among non-archived. "Remove" archives, so old expenses keep their label.
+- `expenses` (id, amount bigint dong > 0 and <= 1e12, category_id FK restrict, note <= 200, spent_on date, created_at).
+- `settings` (one row, id 1): `monthly_budget` or null.
+- RLS is on with no policies and anon/authenticated are revoked: only the secret key (server) can read or write. Keep it that way; never add a policy for anon.
+- No default categories: `20261212020000_remove_default_categories.sql` deletes the old seed when unused. The user creates categories.
+
+## Migrations
+
+Never edit an applied migration. Add `supabase/migrations/<YYYYMMDDHHMMSS>_<what>.sql`, make it safe to run on a fresh DB and on the live one, then:
+
+```bash
+supabase db reset --local     # replays every migration on the local DB
+supabase db push              # live project; the guard hook asks the user first
+```
+
+## Local database
+
+`supabase start` needs Docker. Gotcha (verified 2026-12-12): after `supabase link`, `supabase/.temp/rest-version` pins PostgREST to the cloud version (v17.1), which has no Docker image, so `start` fails with "postgrest:v17.1 not found". Move the file aside for the start, then put it back:
+
+```bash
+mv supabase/.temp/rest-version supabase/.temp/rest-version.bak
+supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+mv supabase/.temp/rest-version.bak supabase/.temp/rest-version
+```
+
+Run the app against it by passing env vars on the command line (`.env.local` may point at the cloud project): `SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=<local secret from supabase status> pnpm dev`.
+
+## Cloud project
+
+- Project `daily-expenses`, ref `kziyooqzaepzkfeocamg`, org Main Projects, region ap-southeast-1. Linked in this folder.
+- Keys: `supabase projects api-keys --project-ref kziyooqzaepzkfeocamg --reveal -o json`; without `--reveal` the secret key is masked and gives "Invalid API key".
+- DB password (only for `db push` and direct SQL): Keychain `security find-generic-password -a supabase -s daily-expenses-db-password -w`, passed as `SUPABASE_DB_PASSWORD`.
+- Read live rows only when the user asks; writes only through the app or a migration they approved.

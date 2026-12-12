@@ -1,0 +1,33 @@
+# Structure
+
+## Where things are
+
+Routes in `app/` are thin: a page renders a feature screen inside `<Suspense>`. Logic lives in `features/<feature>/` with fixed file names (`types`, `input`, `data`, `service`, `actions`, `screens/`, `components/`); see the table in `AGENTS.md`.
+
+Data flow for a write:
+
+```
+form (client component) ──► actions.ts ("use server") ──┐
+                                                        ├─► service.ts ──► input.ts (validate) ──► Supabase
+iPhone Shortcut ──► app/api/**/route.ts ──► shortcuts-api ┘
+```
+
+Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `components/`.
+
+## Add a field to expenses (example: a "paid with" field)
+
+1. Migration: `supabase/migrations/<timestamp>_<what>.sql` (topic `data`). Apply locally with `supabase db reset --local`.
+2. `features/expenses/types.ts`: add it to `Expense`. `data.ts`: add the column to `EXPENSE_COLS` and `toExpense`.
+3. `input.ts`: parse it in `parseNewExpense` and `parseExpenseChange`; add cases to `input.test.ts` first.
+4. `service.ts`: map it in `toRow`.
+5. UI: `components/expense-form.tsx` (a `Field` with `name`), `actions.ts` (`field(fd, "...")`), `components/day-list.tsx` if shown.
+6. API: `features/shortcuts-api/expenses.ts` (query param) and `serialize.ts`; document it in `endpoints.ts` and topic `shortcuts-api`.
+7. Checks from `AGENTS.md`, then look at it (topic `ui`).
+
+## Add a feature
+
+Create `features/<name>/` with only the files it needs, following the same names. Cross-feature imports go through another feature's `data.ts`, `types.ts` or `components/`, never its `service.ts` internals or `db`. Pure logic gets a `*.test.ts` next to it (Vitest picks up `features/**`).
+
+## Moving or splitting files
+
+Behaviour must not change: run `pnpm test && pnpm typecheck && pnpm lint && pnpm build` before and after. Update `AGENTS.md` Layout and this file in the same change.

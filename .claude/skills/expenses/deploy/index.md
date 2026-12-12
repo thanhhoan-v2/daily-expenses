@@ -1,0 +1,32 @@
+# Deploy
+
+Deploys are the user's call: prepare, check, give the exact commands. The guard hook asks before `vercel --prod`, `supabase db push`, Vercel production env changes and `git push`.
+
+## Vercel
+
+- Project `hephaestus/daily-expenses`; production URL https://daily-expenses-beta.vercel.app. Per-deployment URLs (`daily-expenses-<hash>-hephaestus.vercel.app`) are behind Vercel Authentication; test the alias instead.
+- Use `pnpm vercel <args>`: it runs the CLI with this repo's own login in `.vercel-cli/` (gitignored), separate from the global work login (hoan-teammint). First time: `pnpm vercel login`.
+- Env vars: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `API_TOKEN` (`APP_TIMEZONE` optional, default Asia/Ho_Chi_Minh). The team stores production vars as Sensitive: the dashboard and `env pull` show them blank; that is not a bug. Check them by behaviour (logs, a real request).
+- Gotcha (verified 2026-12-12): when an agent runs the Vercel CLI it is non-interactive, so `vercel env add NAME` with a prompt or piped stdin saves an empty value. Always pass `--value`, reading secrets from a command so they are not printed:
+
+```bash
+pnpm vercel env add API_TOKEN production --sensitive --force --yes --value "$(security find-generic-password -a daily-expenses -s daily-expenses-api-token -w)"
+```
+
+- Env changes apply only to a new deployment: `pnpm vercel --prod`.
+
+## Checks after a deploy
+
+1. `curl -s -o /dev/null -w "%{http_code}" https://daily-expenses-beta.vercel.app/` → 200.
+2. `pnpm vercel logs https://daily-expenses-beta.vercel.app --no-follow`: no "Missing SUPABASE" errors.
+3. API: `GET /api/categories?token=...` → 200 with `ok: true`.
+
+## Rollback
+
+`pnpm vercel ls daily-expenses` → pick the last good deployment → `pnpm vercel promote <url>`. A bad migration needs a new forward migration; there is no down migration.
+
+## Secrets (macOS Keychain)
+
+- `daily-expenses-db-password` (account `supabase`): Postgres password, for `db push`.
+- `daily-expenses-api-token` (account `daily-expenses`): the Shortcuts API token.
+- Supabase secret key: not stored; read it from `supabase projects api-keys --reveal` when needed.
