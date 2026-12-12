@@ -4,12 +4,12 @@ import { getCategories } from "@/features/categories/data";
 import { todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { ExpenseForm } from "../components/expense-form";
-import { getExpense } from "../data";
+import { getExpense, getNoteSuggestions } from "../data";
 
 export async function EditExpenseScreen({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await connection();
-  const [expense, categories] = await Promise.all([getExpense(id), getCategories()]);
+  const [expense, categories, suggestions] = await Promise.all([getExpense(id), getCategories(), getNoteSuggestions()]);
   if (!expense) notFound();
 
   // Keep an archived category visible when this expense still uses it.
@@ -18,6 +18,7 @@ export async function EditExpenseScreen({ params }: { params: Promise<{ id: stri
   return (
     <ExpenseForm
       categories={choices}
+      suggestions={suggestions}
       today={todayIn(appTimeZone())}
       backHref={`/?m=${expense.spentOn.slice(0, 7)}`}
       initial={{ id: expense.id, amount: expense.amount, categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "" }}

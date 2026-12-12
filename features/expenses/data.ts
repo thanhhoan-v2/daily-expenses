@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { monthRange, type Ym } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
+import { suggestNotes, type NoteSuggestions } from "./suggestions";
 import type { Expense } from "./types";
 
 /** Cache tag on every expense read; `service.ts` expires it on each write. */
@@ -55,4 +56,21 @@ export async function getLatestExpense(): Promise<Expense | null> {
   const { data, error } = await db().from("expenses").select(EXPENSE_COLS).order("created_at", { ascending: false }).limit(1);
   if (error) throw new Error(`Load latest expense: ${error.message}`);
   return data[0] ? toExpense(data[0]) : null;
+}
+
+/** Note suggestions per category, ranked from the most recent 500 notes. */
+export async function getNoteSuggestions(): Promise<NoteSuggestions> {
+  "use cache";
+  cacheTag(EXPENSES_TAG);
+  cacheLife("hours");
+  const { data, error } = await db()
+    .from("expenses")
+    .select("category_id, note, created_at")
+    .not("note", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(`Load note suggestions: ${error.message}`);
+  return suggestNotes(
+    data.map((r) => ({ categoryId: String(r.category_id), note: String(r.note), createdAt: String(r.created_at) })),
+  );
 }

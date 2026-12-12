@@ -14,17 +14,20 @@ import { CategoryPicker } from "@/features/categories/components/category-picker
 import type { Category } from "@/features/categories/types";
 import type { Ymd } from "@/lib/dates";
 import { deleteExpenseAction, saveExpenseAction, type ExpenseFormState } from "../actions";
+import type { NoteSuggestions } from "../suggestions";
 import { AmountField } from "./amount-field";
 
 export type ExpenseFormValues = { id?: string; amount: number | null; categoryId: string | null; spentOn: Ymd; note: string };
 
 export function ExpenseForm({
   categories,
+  suggestions,
   initial,
   today,
   backHref,
 }: {
   categories: Category[];
+  suggestions: NoteSuggestions;
   initial: ExpenseFormValues;
   today: Ymd;
   backHref: string;
@@ -33,6 +36,9 @@ export function ExpenseForm({
   const [pending, startTransition] = useTransition();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(initial.categoryId);
+  const [note, setNote] = useState(initial.note);
+  const typed = note.trim().toLocaleLowerCase("vi");
+  const chips = (categoryId ? (suggestions[categoryId] ?? []) : []).filter((s) => s.toLocaleLowerCase("vi") !== typed);
   const error = state.error ?? deleteError;
   const busy = saving || pending;
 
@@ -61,22 +67,39 @@ export function ExpenseForm({
       <AmountField initial={initial.amount} autoFocus={!initial.id} />
 
       <FieldGroup className="px-4">
-        <CategoryPicker name="categoryId" categories={categories} value={categoryId} onChange={setCategoryId} />
-        <Field>
-          <FieldLabel htmlFor="spentOn">Date</FieldLabel>
-          <Input id="spentOn" type="date" name="spentOn" defaultValue={initial.spentOn} max={today} required />
-        </Field>
         <Field>
           <FieldLabel htmlFor="note">Note</FieldLabel>
           <Input
             id="note"
             name="note"
-            defaultValue={initial.note}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
             maxLength={200}
             placeholder="Optional"
             autoComplete="off"
             enterKeyHint="done"
           />
+          {chips.length > 0 && (
+            <div role="group" aria-label="Suggested notes" className="flex flex-wrap gap-2">
+              {chips.map((s) => (
+                <Button
+                  key={s}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setNote(s)}
+                  className="max-w-full rounded-full px-3"
+                >
+                  <span className="truncate">{s}</span>
+                </Button>
+              ))}
+            </div>
+          )}
+        </Field>
+        <CategoryPicker name="categoryId" categories={categories} value={categoryId} onChange={setCategoryId} />
+        <Field>
+          <FieldLabel htmlFor="spentOn">Date</FieldLabel>
+          <Input id="spentOn" type="date" name="spentOn" defaultValue={initial.spentOn} max={today} required />
         </Field>
         {error && (
           <Alert variant="destructive">
