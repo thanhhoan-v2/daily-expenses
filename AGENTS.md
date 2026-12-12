@@ -1,3 +1,80 @@
+# AGENTS.md
+
+Guidance for AI coding agents in `daily-expenses`. Keep entries short and imperative; the repo skill `.claude/skills/expenses` holds the procedures.
+
+## What this is
+
+A one-person expense log for iPhone Safari (added to the home screen). Next.js 16 App Router with Cache Components on Vercel, Supabase Postgres as the database, shadcn/ui (Radix, Nova preset) on Tailwind v4. Amounts are whole Vietnamese dong; "today" is Asia/Ho_Chi_Minh. No login: the browser never talks to Supabase, the server does with the secret key. iPhone Shortcuts reach the same data through a token-protected GET API (`/api`).
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `app/` | Routes only. Each page wraps a feature screen in `<Suspense>`; `app/api/**/route.ts` files call `features/shortcuts-api`. No logic here |
+| `features/<feature>/` | Everything for one feature. Same file names in each, so you always know where to look (below) |
+| `features/expenses/` | Expenses, month summary, the expense form and home screen |
+| `features/categories/` | Categories, icon set, icon and category pickers, settings rows |
+| `features/budget/` | The one monthly budget (`settings` table, id 1) |
+| `features/settings/` | Settings screen composing budget + categories |
+| `features/shortcuts-api/` | Token check, JSON shapes and handlers for `/api/*` (iPhone Shortcuts) |
+| `components/ui/` | shadcn components. Project-specific variants live here (button `fab`/`icon-lg`, toggle `tile`, item media `tile`) |
+| `components/` | App-wide pieces that are not shadcn: `page-header.tsx`, `confirm-button.tsx` |
+| `hooks/` | Client hooks shared across features (`use-vnd-digits.ts`) |
+| `lib/` | Framework-free helpers: `money.ts`, `dates.ts`, `result.ts`, `ids.ts`, `form-data.ts`, `utils.ts` (cn); `db.ts` is the server-only Supabase client |
+| `supabase/migrations/` | Schema, in order. Never edit an applied migration; add a new one |
+| `docs/design-system.md` | Tokens, components and visual rules |
+| `.claude/` | Repo skill, commands, rules and hooks (see Agent setup) |
+
+### Inside a feature folder
+
+| File | Holds | Imports allowed |
+|---|---|---|
+| `types.ts` | Domain types | none |
+| `input.ts` (+ `.test.ts`) | Pure validation of raw strings into typed input, returning `Result` | `lib/` |
+| `data.ts` | Reads (`server-only`) and row-to-type parsing | `lib/`, own `types` |
+| `service.ts` | Writes (`server-only`): validate with `input.ts`, write, map DB errors to `Result`. The single write path for UI and API | `data`, `input`, `lib/` |
+| `actions.ts` | `"use server"` wrappers for forms: call the service, then `revalidatePath`/`refresh`/`redirect` | `service` |
+| `screens/` | Async server containers: fetch, then render components | `data`, `components` |
+| `components/` | Presentational, props-only. Client components call `actions` | `components/ui`, `lib/` |
+
+Rules: a write goes through `service.ts` so the form and the API behave the same. Validation lives in `input.ts` and has tests. Components never import `data.ts` or `db`.
+
+## Commands
+
+```bash
+pnpm dev                 # local app (needs SUPABASE_URL + SUPABASE_SECRET_KEY)
+pnpm test                # Vitest: lib/** and features/** *.test.ts
+pnpm typecheck           # next typegen + tsc
+pnpm lint
+pnpm build
+pnpm vercel <args>       # Vercel CLI with this repo's own login (.vercel-cli/, gitignored)
+supabase start           # local DB in Docker (see skill topic data for the PostgREST pin gotcha)
+```
+
+Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, and any UI change was looked at in a browser at 390px wide in light and dark.
+
+## Conventions
+
+- Next.js 16 with `cacheComponents`: request data (`searchParams`, `params`, DB reads) only inside a `<Suspense>` child; call `await connection()` before `new Date()`. Read `node_modules/next/dist/docs/` before using an API you are unsure of.
+- Forms submit through `startTransition` + `useActionState` (not `<form action>`) so React 19 does not clear the fields when the server returns an error.
+- Interface copy: sentence case, buttons say what happens ("Save expense"), errors say how to fix it. English UI; data (category names, notes) is often Vietnamese, so check diacritics render.
+- Money: integers in dong, `lib/money.ts` only. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
+- Secrets: never print or commit them. DB password and API token live in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
+- Deploys, `supabase db push` and Vercel production env changes need the user's yes; the guard hook asks.
+
+## Agent setup
+
+| Piece | Where | What it does |
+|---|---|---|
+| Skill `expenses` | `.claude/skills/expenses/SKILL.md` | Router to one topic: `structure`, `ui`, `data`, `shortcuts-api`, `deploy`, `learn`. Also `/expenses:<topic>` |
+| Rules | `.claude/rules/*.md` | Load automatically when you touch matching paths (UI, data, API) |
+| Hook: skill trigger | `.claude/hooks/skill_trigger.py` (UserPromptSubmit) | Matches request keywords to a topic and tells you to load it |
+| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push`, remote resets, Vercel prod env changes, `git push`; denies `.env*` edits |
+| Hook: check on edit | `.claude/hooks/check_on_edit.sh` (PostToolUse) | After a .ts/.tsx edit: eslint on the file, `vitest related`, `tsc`; failures come back to you |
+| Hook: learn on stop | `.claude/hooks/learn_on_stop.py` (Stop) | After a substantive turn, asks for the `learn` step and an `Expenses notes:` line |
+
+When code a skill topic describes changes, update that topic in the same change. A new topic gets a row in `SKILL.md`, a `.claude/commands/expenses/<topic>.md` wrapper and a keyword route in `skill_trigger.py`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
