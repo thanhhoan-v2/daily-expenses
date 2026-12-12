@@ -1,0 +1,48 @@
+import "server-only";
+import type { Ymd } from "@/lib/dates";
+import { db } from "@/lib/db";
+import { isUuid } from "@/lib/ids";
+import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
+import { EXPENSE_COLS, toExpense } from "./data";
+import { parseExpenseChange, parseNewExpense, type ExpenseInput, type RawExpense } from "./input";
+import type { Expense } from "./types";
+
+const GONE = "This expense no longer exists.";
+
+const toRow = (e: Partial<ExpenseInput>) => ({
+  ...(e.amount !== undefined && { amount: e.amount }),
+  ...(e.categoryId !== undefined && { category_id: e.categoryId }),
+  ...(e.spentOn !== undefined && { spent_on: e.spentOn }),
+  ...(e.note !== undefined && { note: e.note }),
+});
+
+function dbFail(where: string, error: { code?: string; message: string }) {
+  console.error(where, error);
+  return error.code === "23503" ? fail("That category no longer exists. Pick another.") : fail(NETWORK_ERROR, 500);
+}
+
+export async function createExpense(raw: RawExpense, today: Ymd): Promise<Result<Expense>> {
+  const input = parseNewExpense(raw, today);
+  if (!input.ok) return input;
+  const { data, error } = await db().from("expenses").insert(toRow(input.data)).select(EXPENSE_COLS).single();
+  if (error) return dbFail("createExpense", error);
+  return ok(toExpense(data));
+}
+
+export async function updateExpense(id: string, raw: RawExpense): Promise<Result<Expense>> {
+  if (!isUuid(id)) return fail(GONE, 404);
+  const change = parseExpenseChange(raw);
+  if (!change.ok) return change;
+  const { data, error } = await db().from("expenses").update(toRow(change.data)).eq("id", id).select(EXPENSE_COLS);
+  if (error) return dbFail("updateExpense", error);
+  if (data.length === 0) return fail(GONE, 404);
+  return ok(toExpense(data[0]));
+}
+
+export async function deleteExpense(id: string): Promise<Result<Expense>> {
+  if (!isUuid(id)) return fail(GONE, 404);
+  const { data, error } = await db().from("expenses").delete().eq("id", id).select(EXPENSE_COLS);
+  if (error) return dbFail("deleteExpense", error);
+  if (data.length === 0) return fail(GONE, 404);
+  return ok(toExpense(data[0]));
+}
