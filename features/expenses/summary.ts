@@ -55,12 +55,17 @@ export const spentBy = (today: Ymd, spentEver: number, planned: { amount: number
 export const lastMonth = (today: Ymd, planned: { spentOn: Ymd }[]): Ym =>
   planned.reduce((last, e) => (monthOf(e.spentOn) > last ? monthOf(e.spentOn) : last), monthOf(today));
 
-export type BalanceStatus = { balance: number; used: number; over: boolean };
+export type BalanceStatus = { balance: number; used: number; over: boolean; afterPlanned?: number };
 
-export function balanceStatus(balance: number | null, spentThisMonth: number): BalanceStatus | null {
+export function balanceStatus(balance: number | null, spentThisMonth: number, planned: { amount: number }[] = []): BalanceStatus | null {
   if (balance === null) return null;
   const before = balance + spentThisMonth;
-  return { balance, used: before > 0 ? Math.min(1, spentThisMonth / before) : 1, over: balance < 0 };
+  return {
+    balance,
+    used: before > 0 ? Math.min(1, spentThisMonth / before) : 1,
+    over: balance < 0,
+    ...(planned.length > 0 && { afterPlanned: balance - sum(planned) }),
+  };
 }
 
 export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e.amount, 0);

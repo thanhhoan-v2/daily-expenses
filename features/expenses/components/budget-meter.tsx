@@ -39,6 +39,17 @@ function BalanceMeter({ status }: { status: BalanceStatus }) {
           </>
         )}
       </p>
+      {status.afterPlanned !== undefined && (
+        <p className="tnum mt-1 text-sm text-muted-foreground">
+          {status.afterPlanned < 0 ? (
+            <span className="text-destructive">{formatVnd(-status.afterPlanned)} below zero after planned expenses</span>
+          ) : (
+            <>
+              <span className="text-foreground">{formatVnd(status.afterPlanned)}</span> after planned expenses
+            </>
+          )}
+        </p>
+      )}
     </div>
   );
 }

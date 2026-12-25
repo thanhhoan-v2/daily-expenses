@@ -66,12 +66,14 @@ export async function getSpentBy(today: Ymd): Promise<number> {
   return loadSpentBy(today);
 }
 
-export async function getLastMonth(today: Ymd): Promise<Ym> {
+export async function getPlanned(today: Ymd): Promise<{ amount: number; spentOn: Ymd }[]> {
   "use cache";
   cacheTag(EXPENSES_TAG);
   cacheLife("hours");
-  return lastMonth(today, await loadPlanned(today));
+  return loadPlanned(today);
 }
+
+export const getLastMonth = async (today: Ymd): Promise<Ym> => lastMonth(today, await getPlanned(today));
 
 export async function getExpense(id: string): Promise<Expense | null> {
   "use cache";

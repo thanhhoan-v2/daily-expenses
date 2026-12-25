@@ -111,6 +111,12 @@ describe("balanceStatus", () => {
     expect(balanceStatus(7500, 2500)).toEqual({ balance: 7500, used: 0.25, over: false });
   });
 
+  it("takes every planned expense off for the amount after planned, whatever the month", () => {
+    const jan = { amount: 2000 };
+    expect(balanceStatus(9900, 0, [jan])).toMatchObject({ balance: 9900, afterPlanned: 7900 });
+    expect(balanceStatus(9900, 0, [jan, { amount: 500 }, { amount: 45 }])).toMatchObject({ balance: 9900, afterPlanned: 7355 });
+  });
+
   it("fills the bar when nothing is left, and is over only below zero", () => {
     expect(balanceStatus(0, 2500)).toEqual({ balance: 0, used: 1, over: false });
     expect(balanceStatus(0, 0)).toEqual({ balance: 0, used: 1, over: false });

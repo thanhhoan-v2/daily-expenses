@@ -4,10 +4,10 @@ import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import type { Ym } from "@/lib/dates";
 import { getToday } from "@/lib/today";
-import { getLastMonth, getMonthExpenses, getSpendRanges } from "./data";
+import { getMonthExpenses, getPlanned, getSpendRanges } from "./data";
 
 /** Changes whenever anything the month screen shows changes. The open app compares it to know when to reload. */
 export async function getMonthVersion(month: Ym): Promise<string> {
-  const shown = await Promise.all([getMonthExpenses(month), getCategories(), getBudget(), getBalance(), getSpendRanges(), getLastMonth(await getToday())]);
+  const shown = await Promise.all([getMonthExpenses(month), getCategories(), getBudget(), getBalance(), getSpendRanges(), getPlanned(await getToday())]);
   return createHash("sha256").update(JSON.stringify(shown)).digest("hex").slice(0, 16);
 }
