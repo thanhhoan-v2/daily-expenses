@@ -20,11 +20,11 @@ GET /api/categories/update?category=<name|id>&name=&icon=
 GET /api/categories/delete?category=<name|id>          archives
 ```
 
-`category` matches a name case- and accent-form-insensitively, or an id. `amount` accepts `35000` or `35.000`. Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35.000 ₫ Cà phê"), failure an `error` that says how to fix it, with status 400/404/409/500.
+`category` matches a name case- and accent-form-insensitively, or an id. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget` and `remaining` are thousands; the `...Text` fields and `message` are full dong. Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35.000 ₫ Cà phê"), failure an `error` that says how to fix it, with status 400/404/409/500.
 
 ## iPhone Shortcut: quick add
 
-1. Ask for Input (Number) "How much?", with Allow Decimal Numbers off: `parseVnd` drops every non-digit, so `35000.0` becomes 350000.
+1. Ask for Input (Number) "How much?" in thousands, with Allow Decimal Numbers off: `45.5` is refused.
 2. Ask for Input (Text) "Note?" → URL Encode.
 3. Ask for Input (Date) "When?", default Current Date → Format Date, custom `yyyy-MM-dd`. Skip this step and `date` to use today.
 4. Get Contents of URL: `https://daily-expenses-beta.vercel.app/api/categories` → Get Dictionary Value `names` → Choose from List → URL Encode (Vietnamese names need it). With a single category, put its name in the link instead.
@@ -35,11 +35,12 @@ Undo: a one-step shortcut opening `.../api/expenses/delete?id=last`. Month check
 
 ## iPhone Shortcut: log a payment from a screenshot
 
-Extends the user's own shortcut (screenshot trigger, extract text, Use Model, save to the album "Tiền"). Not tested on a phone yet.
+Built from the user's own shortcut (screenshot trigger, extract text, Use Model True/False, save to the album "Tiền") by editing its JSON and signing it on the Mac. Not tested on a phone yet.
 
-- Use Model returns a Dictionary with `amount` in full dong, `note` and `category` (one of `names` from `/api/categories`); amount 0 means not a completed payment.
-- The shortcut, not the model, divides by 1.000 (the user logs in thousands), then uses Round Number: the API drops every non-digit, so `45.5` would become 455.
-- A Show Alert with Cancel comes before the add: screenshots also show prices, balances and incoming transfers.
+- The True/False question asks for a completed outgoing payment; a second Use Model returns a Dictionary with `amount` in full dong, `note` and `category` (one of `names` from `/api/categories`).
+- The add link sends `amount=<amount>d`, so 9.000 ₫ is not read as 9 million.
+- A Show Alert with Cancel comes before the add.
+- To edit a shared shortcut: `https://www.icloud.com/shortcuts/api/records/<id>` gives `fields.shortcut.value.downloadURL` (a plist); convert with `plutil`, change it, then `shortcuts sign --mode anyone --input in.shortcut --output out.shortcut`.
 
 ## Test locally
 

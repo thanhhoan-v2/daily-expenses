@@ -21,7 +21,7 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 | `destructive` | #cf2e33 | #ff6b6f | Errors, delete, over budget. Status only |
 | `rule-blue` | #2563eb | #60a5fa | Rule between the summary (or budget) and the categories |
 | `rule-amber` | #d97706 | #fbbf24 | Rule between the categories and the day list |
-| `spend-low` / `-medium` / `-high` / `-top` | #15803d / #1d4ed8 / #c2410c / #cf2e33 | #4ade80 / #60a5fa / #fb923c / #ff6b6f | Day totals by range. The limits are set in Settings; defaults 200, 500, 1.000 literal dong (`DEFAULT_SPEND_LIMITS` in `summary.ts`) |
+| `spend-low` / `-medium` / `-high` / `-top` | #15803d / #1d4ed8 / #c2410c / #cf2e33 | #4ade80 / #60a5fa / #fb923c / #ff6b6f | Day totals by range. The limits are set in Settings; defaults 200.000, 500.000 and 1.000.000 ₫ (`DEFAULT_SPEND_LIMITS` in `summary.ts`) |
 
 No brand hue. Colour carries status, the two section rules and the spending level of a day total. Single expenses and category totals stay in ink.
 
@@ -46,7 +46,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Budget used | `BudgetMeter`: the barcode, all red when over budget |
 | Category budget | One 13px line under the category on home: "200.000 ₫ left of 500.000 ₫", or red "50.000 ₫ over budget". Only categories with spending show |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
-| Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup` (₫ addon). 40px tall, 16px text |
+| Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a ".000 ₫" addon. 40px tall, 16px text |
 | Month as calendar | `MonthCalendar`: `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, coloured by `spendLevel`, with a key under the grid; the picked day stays in inverted ink. Today has an ink border, the picked day is inverted and its expenses list below. Tapping the month title opens and closes it |
 | Month as text | `Textarea` filling the screen, a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
 | Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |

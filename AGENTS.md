@@ -4,7 +4,7 @@ Guidance for AI coding agents in `daily-expenses`. Keep entries short and impera
 
 ## What this is
 
-A one-person expense log for iPhone Safari (added to the home screen). Next.js 16 App Router with Cache Components on Vercel, Supabase Postgres as the database, shadcn/ui (Radix, Nova preset) on Tailwind v4. Amounts are whole Vietnamese dong; "today" is Asia/Ho_Chi_Minh. No login: the browser never talks to Supabase, the server does with the secret key. iPhone Shortcuts reach the same data through an open GET API (`/api`).
+A one-person expense log for iPhone Safari (added to the home screen). Next.js 16 App Router with Cache Components on Vercel, Supabase Postgres as the database, shadcn/ui (Radix, Nova preset) on Tailwind v4. Amounts are whole thousands of Vietnamese dong; "today" is Asia/Ho_Chi_Minh. No login: the browser never talks to Supabase, the server does with the secret key. iPhone Shortcuts reach the same data through an open GET API (`/api`).
 
 ## Layout
 
@@ -59,7 +59,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Forms submit through `hooks/use-form-action.ts` (`startTransition` + `useActionState`, not `<form action>`) so React 19 does not clear the fields when the server returns an error. Actions take `(fd)` and return `FormState`.
 - Interface copy: sentence case, buttons say what happens ("Save expense"), errors say how to fix it. English UI; data (category names, notes) is often Vietnamese, so check diacritics render.
 - Caching: reads in `data.ts` are `"use cache"` + `cacheTag(<FEATURE>_TAG)` + `cacheLife("hours")`; every successful write in `service.ts` calls `revalidateTag(<tag>, { expire: 0 })` so the form and the API both see their own writes. A new read gets the tag; a new write expires it.
-- Money: integers in dong, `lib/money.ts` only. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
+- Money: integers in thousands of dong (45 = 45.000 ₫), `lib/money.ts` only; every formatter there prints the full amount. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
 - Secrets: never print or commit them. The DB password lives in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
 - Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Then always `git push` the current branch, without asking (user's rule, 2026-12-25; it overrides any general "pushes are the user's" rule). A push to `main` deploys to production, so a commit that needs a new migration waits until that migration is live (skill topic `deploy`). Never force-push. If a push is rejected, pull with rebase, rerun the checks and push again.
 - Deploys, `supabase db push`, Vercel production env changes and live `/api` writes need the user's yes; the guard hook asks. The live API has no token, so a plain `curl` to `/add`, `/update` or `/delete` changes real data.
