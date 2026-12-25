@@ -13,7 +13,7 @@ export async function SettingsScreen() {
   return (
     <div className="animate-appear">
       <BudgetForm budget={budget} />
-      <ReceiptRule />
+      <ReceiptRule tone="blue" />
       <section aria-labelledby="categories-heading">
         <h2 id="categories-heading" className="pb-2 text-base font-semibold">
           Categories

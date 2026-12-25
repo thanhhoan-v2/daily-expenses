@@ -37,11 +37,11 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
           <MonthTotal total={total} />
           <BudgetMeter status={budgetStatus(total, budget)} />
         </section>
-        <ReceiptRule />
+        <ReceiptRule tone="blue" />
         {total > 0 && (
           <>
             <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
-            <ReceiptRule className="mb-0" />
+            <ReceiptRule tone="amber" className="mb-0" />
           </>
         )}
       </div>

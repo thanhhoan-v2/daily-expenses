@@ -38,6 +38,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       toastOptions={{
+        // Inline because Sonner stretches toasts to full width on phones.
+        style: { width: "fit-content", maxWidth: "calc(100% - 32px)", marginInline: "auto", padding: "10px 14px" },
         classNames: {
           toast: "cn-toast",
         },

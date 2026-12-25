@@ -17,8 +17,8 @@ export function ReceiptPaper({ children, className }: { children: ReactNode; cla
   return <div className={cn("receipt-torn bg-card px-4 pb-10 pt-4 text-card-foreground", className)}>{children}</div>;
 }
 
-export function ReceiptRule({ className }: { className?: string }) {
-  return <hr className={cn("my-5 border-t-2 border-dashed", className)} />;
+export function ReceiptRule({ tone, className }: { tone: "blue" | "amber"; className?: string }) {
+  return <hr className={cn("my-5 border-t-2 border-dashed", tone === "blue" ? "border-rule-blue" : "border-rule-amber", className)} />;
 }
 
 export function Leader({ className }: { className?: string }) {

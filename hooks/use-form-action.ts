@@ -11,7 +11,11 @@ export function useFormAction(
 ) {
   const [state, run, pending] = useActionState(async (_prev: FormState, fd: FormData) => {
     const next = await action(fd);
-    if (!next.error) onSaved?.(fd);
+    if (!next.error && onSaved) {
+      // iOS keeps the keyboard open after a save, which would cover the toast.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      onSaved(fd);
+    }
     return next;
   }, { error: null });
 

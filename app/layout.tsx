@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={plexMono.variable}>
       <body className="min-h-dvh">
         <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">{children}</div>
-        <Toaster position="top-center" mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 8px)" }} />
+        <Toaster position="bottom-center" duration={2000} mobileOffset={{ left: 0, right: 0, bottom: "calc(env(safe-area-inset-bottom, 0px) + 16px)" }} />
       </body>
     </html>
   );
