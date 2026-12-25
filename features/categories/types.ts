@@ -5,4 +5,5 @@ export type Category = {
   name: string;
   icon: IconKey;
   archived: boolean;
+  monthlyBudget: number | null;
 };

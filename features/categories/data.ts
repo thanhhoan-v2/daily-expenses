@@ -10,10 +10,16 @@ export function toCategory(r: Record<string, unknown>): Category {
   if (typeof r.id !== "string" || typeof r.name !== "string" || typeof r.archived !== "boolean") {
     throw new Error(`Unexpected category row: ${JSON.stringify(r)}`);
   }
-  return { id: r.id, name: r.name, icon: isIconKey(r.icon) ? r.icon : "circle", archived: r.archived };
+  return {
+    id: r.id,
+    name: r.name,
+    icon: isIconKey(r.icon) ? r.icon : "circle",
+    archived: r.archived,
+    monthlyBudget: typeof r.monthly_budget === "number" ? r.monthly_budget : null,
+  };
 }
 
-export const CATEGORY_COLS = "id, name, icon, archived";
+export const CATEGORY_COLS = "id, name, icon, archived, monthly_budget";
 
 /** Cache tag on category reads; `service.ts` expires it on each write. */
 export const CATEGORIES_TAG = "categories";

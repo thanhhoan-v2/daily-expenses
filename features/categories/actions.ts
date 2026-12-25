@@ -23,14 +23,18 @@ export async function createCategoryInline(
 }
 
 export async function addCategoryAction(fd: FormData): Promise<FormState> {
-  const res = await createCategory({ name: field(fd, "name"), icon: field(fd, "icon") });
+  const res = await createCategory({ name: field(fd, "name"), icon: field(fd, "icon"), budget: field(fd, "budget") });
   if (!res.ok) return { error: res.error };
   done();
   return { error: null };
 }
 
 export async function updateCategoryAction(fd: FormData): Promise<FormState> {
-  const res = await updateCategory(field(fd, "id"), { name: field(fd, "name"), icon: field(fd, "icon") });
+  const res = await updateCategory(field(fd, "id"), {
+    name: field(fd, "name"),
+    icon: field(fd, "icon"),
+    budget: field(fd, "budget"),
+  });
   if (!res.ok) return { error: res.error };
   done();
   return { error: null };

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { useFormAction } from "@/hooks/use-form-action";
+import { formatVnd } from "@/lib/money";
 import { archiveCategoryAction, setDefaultCategoryAction, updateCategoryAction } from "../actions";
 import type { IconKey } from "../icons";
 import type { Category } from "../types";
@@ -53,6 +54,9 @@ export function CategoryRow({ category, isDefault }: { category: Category; isDef
           </ItemMedia>
           <ItemContent className="min-w-0">
             <ItemTitle className="block w-full truncate text-left text-base">{category.name}</ItemTitle>
+            {category.monthlyBudget !== null && (
+              <span className="tnum truncate text-left text-sm text-muted-foreground">{formatVnd(category.monthlyBudget)} a month</span>
+            )}
           </ItemContent>
           <ItemActions>
             {isDefault && <span className="text-sm text-muted-foreground">Default</span>}
@@ -67,7 +71,7 @@ export function CategoryRow({ category, isDefault }: { category: Category; isDef
         <form onSubmit={onSubmit} className="px-1 pb-5 pt-3">
           <FieldGroup>
             <input type="hidden" name="id" value={category.id} />
-            <CategoryFields idPrefix={category.id} name={category.name} icon={icon} onIconChange={setIcon} error={error ?? removeError ?? defaultError} />
+            <CategoryFields idPrefix={category.id} name={category.name} icon={icon} budget={category.monthlyBudget} onIconChange={setIcon} error={error ?? removeError ?? defaultError} />
             <Field>
               <Button type="button" variant="outline" disabled={settingDefault} onClick={toggleDefault}>
                 {isDefault ? "Stop using as default" : "Use as default"}

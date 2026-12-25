@@ -4,7 +4,7 @@ import { readMonthText, setLineCategory, writeMonthText, type MonthTextContext }
 import type { Expense } from "./types";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const cat = (n: number, name: string, archived = false): Category => ({ id: id(n), name, icon: "circle", archived });
+const cat = (n: number, name: string, archived = false): Category => ({ id: id(n), name, icon: "circle", archived, monthlyBudget: null });
 const food = cat(1, "Ăn uống");
 const travel = cat(2, "Đi lại");
 const oldGym = cat(3, "Gym", true);

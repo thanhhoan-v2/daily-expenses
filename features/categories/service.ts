@@ -4,10 +4,15 @@ import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
 import { CATEGORIES_TAG, CATEGORY_COLS, findActiveCategory, toCategory } from "./data";
-import { parseCategoryChange, parseNewCategory } from "./input";
+import { parseCategoryChange, parseNewCategory, type CategoryInput, type RawCategory } from "./input";
 import type { Category } from "./types";
 
 const DUPLICATE = "A category with that name already exists.";
+
+const toRow = ({ monthlyBudget, ...rest }: Partial<CategoryInput>) => ({
+  ...rest,
+  ...(monthlyBudget !== undefined && { monthly_budget: monthlyBudget }),
+});
 
 const changed = () => revalidateTag(CATEGORIES_TAG, { expire: 0 });
 
@@ -16,10 +21,10 @@ function dbFail(where: string, error: { code?: string; message: string }) {
   return error.code === "23505" ? fail(DUPLICATE, 409) : fail(NETWORK_ERROR, 500);
 }
 
-export async function createCategory(raw: { name?: string | null; icon?: string | null }): Promise<Result<Category>> {
+export async function createCategory(raw: RawCategory): Promise<Result<Category>> {
   const input = parseNewCategory(raw);
   if (!input.ok) return input;
-  const { data, error } = await db().from("categories").insert(input.data).select(CATEGORY_COLS).single();
+  const { data, error } = await db().from("categories").insert(toRow(input.data)).select(CATEGORY_COLS).single();
   if (error) return dbFail("createCategory", error);
   changed();
   return ok(toCategory(data));
@@ -27,12 +32,12 @@ export async function createCategory(raw: { name?: string | null; icon?: string 
 
 export async function updateCategory(
   id: string,
-  raw: { name?: string | null; icon?: string | null },
+  raw: RawCategory,
 ): Promise<Result<Category>> {
   if (!isUuid(id)) return fail("This category no longer exists.", 404);
   const change = parseCategoryChange(raw);
   if (!change.ok) return change;
-  const { data, error } = await db().from("categories").update(change.data).eq("id", id).select(CATEGORY_COLS);
+  const { data, error } = await db().from("categories").update(toRow(change.data)).eq("id", id).select(CATEGORY_COLS);
   if (error) return dbFail("updateCategory", error);
   if (data.length === 0) return fail("This category no longer exists.", 404);
   changed();

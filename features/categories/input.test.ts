@@ -36,6 +36,23 @@ describe("parseCategoryChange", () => {
   });
 });
 
+describe("monthly budget", () => {
+  it("is saved with a new category or a change", () => {
+    expect(parseNewCategory({ name: "Food", budget: "1.500.000" })).toMatchObject({ ok: true, data: { monthlyBudget: 1_500_000 } });
+    expect(parseCategoryChange({ budget: "505" })).toEqual({ ok: true, data: { monthlyBudget: 505 } });
+  });
+
+  it("is cleared by an empty value and left alone when not given", () => {
+    expect(parseCategoryChange({ budget: "" })).toEqual({ ok: true, data: { monthlyBudget: null } });
+    expect(parseCategoryChange({ name: "Food" })).toEqual({ ok: true, data: { name: "Food" } });
+  });
+
+  it("refuses zero and text", () => {
+    expect(parseCategoryChange({ budget: "0" })).toMatchObject({ ok: false, status: 400 });
+    expect(parseNewCategory({ name: "Food", budget: "abc" })).toMatchObject({ ok: false, status: 400 });
+  });
+});
+
 describe("nameKey", () => {
   it("matches names regardless of case and spacing", () => {
     expect(nameKey(" Cà Phê ")).toBe(nameKey("cà phê"));

@@ -40,7 +40,7 @@ export function AddCategory() {
       <CollapsibleContent>
         <form key={formKey} onSubmit={onSubmit} className="px-1 pb-5 pt-3">
           <FieldGroup>
-            <CategoryFields idPrefix="new" name="" icon={icon} onIconChange={setIcon} error={error} />
+            <CategoryFields idPrefix="new" name="" icon={icon} budget={null} onIconChange={setIcon} error={error} />
             <Field orientation="horizontal" className="justify-end">
               <SubmitButton pending={pending}>Add category</SubmitButton>
             </Field>
