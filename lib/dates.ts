@@ -64,3 +64,13 @@ export function formatDay(d: Ymd, today: Ymd): string {
     .map((p) => p.value)
     .join(" ");
 }
+
+export function monthGrid(ym: Ym): { blanks: number; days: Ymd[] } {
+  const first = utc(`${ym}-01`);
+  const [y, m] = ym.split("-").map(Number);
+  const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return {
+    blanks: (first.getUTCDay() + 6) % 7,
+    days: Array.from({ length: count }, (_, i) => `${ym}-${String(i + 1).padStart(2, "0")}`),
+  };
+}

@@ -21,6 +21,7 @@ const toggleVariants = cva(
         sm: "h-7 min-w-7 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         tile: "h-[72px] w-full flex-col gap-1.5 px-1 text-[13px] [&_svg:not([class*='size-'])]:size-5",
+        day: "h-12 w-full flex-col items-start justify-between gap-0 px-1 py-1 text-[11px] leading-none",
         "icon-tile": "h-11 w-full [&_svg:not([class*='size-'])]:size-5",
       },
     },

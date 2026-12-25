@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatShortVnd, formatVnd, parseShortVnd, parseVnd } from "./money";
+import { formatShortVnd, formatVnd, parseShortVnd, parseVnd, formatCompactVnd } from "./money";
 
 const nbsp = (s: string) => s.replace(/\u00a0/g, " ");
 
@@ -65,5 +65,21 @@ describe("formatShortVnd", () => {
 
   it.each([1, 999, 1000, 45_500, 999_000, 1_000_000, 1_005_000, 1_250_000, 12_345_678, 1_000_000_000_000])("reads back as %d", (n) => {
     expect(parseShortVnd(formatShortVnd(n))).toBe(n);
+  });
+});
+
+describe("formatCompactVnd", () => {
+  it.each([
+    [505, "505"],
+    [132_000, "132k"],
+    [45_500, "46k"],
+    [999_600, "1tr"],
+    [1_250_000, "1tr3"],
+    [12_500_000, "12tr5"],
+    [120_000_000, "120tr"],
+    [999_990_000, "1tỷ"],
+    [1_200_000_000, "1tỷ2"],
+  ])("shortens %d to %s", (n, text) => {
+    expect(formatCompactVnd(n)).toBe(text);
   });
 });

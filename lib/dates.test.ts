@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDay, formatMonth, isYmd, monthRange, parseMonth, shiftMonth, todayIn } from "./dates";
+import { formatDay, formatMonth, isYmd, monthRange, parseMonth, shiftMonth, todayIn, monthGrid } from "./dates";
 
 describe("todayIn", () => {
   it("uses the app timezone, not UTC", () => {
@@ -58,5 +58,21 @@ describe("formatDay", () => {
   });
   it("handles yesterday across a month boundary", () => {
     expect(formatDay("2026-11-30", "2026-12-01")).toBe("Yesterday");
+  });
+});
+
+describe("monthGrid", () => {
+  it("lines the 1st up with its weekday, Monday first", () => {
+    // 1 Dec 2026 is a Tuesday, 1 Nov 2026 a Sunday, 1 Jun 2026 a Monday.
+    expect(monthGrid("2026-12").blanks).toBe(1);
+    expect(monthGrid("2026-11").blanks).toBe(6);
+    expect(monthGrid("2026-06").blanks).toBe(0);
+  });
+
+  it("lists every day, leap years included", () => {
+    const december = monthGrid("2026-12").days;
+    expect([december[0], december[30], december.length]).toEqual(["2026-12-01", "2026-12-31", 31]);
+    expect(monthGrid("2026-02").days).toHaveLength(28);
+    expect(monthGrid("2028-02").days).toHaveLength(29);
   });
 });
