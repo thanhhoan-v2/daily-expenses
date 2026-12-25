@@ -1,21 +1,42 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Settings, SquarePen } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Settings, SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatMonth, shiftMonth, type Ym } from "@/lib/dates";
-import { monthHref, type MonthView } from "../month-view";
 
-export function MonthHeader({ month, canGoNext, view }: { month: Ym; canGoNext: boolean; view: MonthView }) {
+export function MonthHeader({
+  month,
+  canGoNext,
+  calendarOpen,
+  onToggleCalendar,
+}: {
+  month: Ym;
+  canGoNext: boolean;
+  calendarOpen: boolean;
+  onToggleCalendar: () => void;
+}) {
   return (
-    <header className="-mx-3 flex h-12 items-center">
+    <header className="-mx-3 flex h-12 shrink-0 items-center">
       <Button asChild variant="ghost" size="icon-lg">
-        <Link href={monthHref(shiftMonth(month, -1), view)} prefetch={true} aria-label="Previous month">
+        <Link href={`/?m=${shiftMonth(month, -1)}`} prefetch={true} aria-label="Previous month">
           <ChevronLeft />
         </Link>
       </Button>
-      <h1 className="min-w-[14ch] text-center text-base font-semibold">{formatMonth(month)}</h1>
+      <h1>
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={calendarOpen}
+          aria-label={`${formatMonth(month)}, calendar`}
+          onClick={onToggleCalendar}
+          className="h-11 gap-0.5 px-1 text-base font-semibold tracking-tight aria-expanded:bg-transparent"
+        >
+          {formatMonth(month)}
+          <ChevronDown className="text-subtle-foreground transition-transform duration-300 ease-out in-aria-expanded:rotate-180" />
+        </Button>
+      </h1>
       {canGoNext && (
         <Button asChild variant="ghost" size="icon-lg">
-          <Link href={monthHref(shiftMonth(month, 1), view)} aria-label="Next month">
+          <Link href={`/?m=${shiftMonth(month, 1)}`} aria-label="Next month">
             <ChevronRight />
           </Link>
         </Button>
