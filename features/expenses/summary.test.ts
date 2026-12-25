@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetStatus, groupByDay, totalsByCategory } from "./summary";
+import { budgetStatus, groupByDay, totalsByCategory, spendLevel } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -71,5 +71,20 @@ describe("budgetStatus", () => {
 
   it("treats exactly on budget as not over", () => {
     expect(budgetStatus(10_000_000, 10_000_000)!.over).toBe(false);
+  });
+});
+
+describe("spendLevel", () => {
+  it.each([
+    [1, "low"],
+    [199, "low"],
+    [200, "medium"],
+    [499, "medium"],
+    [500, "high"],
+    [999, "high"],
+    [1000, "top"],
+    [690_000, "top"],
+  ])("puts %d in %s", (total, level) => {
+    expect(spendLevel(total)).toBe(level);
   });
 });

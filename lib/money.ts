@@ -39,6 +39,10 @@ export function formatShortVnd(n: number): string {
 // Rounded to fit a calendar cell, so never use it where the exact amount matters.
 export function formatCompactVnd(n: number): string {
   if (n < 1000) return String(n);
+  if (n < 9950) {
+    const hundreds = Math.round(n / 100);
+    return `${Math.floor(hundreds / 10)}k${hundreds % 10 || ""}`;
+  }
   const thousands = Math.round(n / 1000);
   if (thousands < 1000) return `${thousands}k`;
   const [unit, name] = Math.round(n / 100_000) < 10_000 ? [1_000_000, "tr"] : [1_000_000_000, "tỷ"];

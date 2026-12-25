@@ -8,7 +8,7 @@
 @custom-variant tall (@media (min-height: 32rem));
 
 /*
- * Design tokens. A receipt in black and white: ink, paper and counter; colour only for status and section rules.
+ * Design tokens. A receipt in black and white: ink, paper and counter; colour only for status, section rules and spending levels.
  * Rules and usage: docs/design-system.md. Change a colour here, never in a component.
  */
 :root {
@@ -39,6 +39,10 @@
   --slot: #111111;
   --rule-blue: #2563eb;
   --rule-amber: #d97706;
+  --spend-low: #15803d;
+  --spend-medium: #1d4ed8;
+  --spend-high: #c2410c;
+  --spend-top: #cf2e33;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -65,6 +69,10 @@
     --slot: #3a3a3a;
     --rule-blue: #60a5fa;
     --rule-amber: #fbbf24;
+    --spend-low: #4ade80;
+    --spend-medium: #60a5fa;
+    --spend-high: #fb923c;
+    --spend-top: #ff6b6f;
   }
 }
 
@@ -93,6 +101,10 @@
   --color-slot: var(--slot);
   --color-rule-blue: var(--rule-blue);
   --color-rule-amber: var(--rule-amber);
+  --color-spend-low: var(--spend-low);
+  --color-spend-medium: var(--spend-medium);
+  --color-spend-high: var(--spend-high);
+  --color-spend-top: var(--spend-top);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

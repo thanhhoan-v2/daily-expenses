@@ -48,3 +48,14 @@ export function budgetStatus(spent: number, budget: number | null): BudgetStatus
 }
 
 export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e.amount, 0);
+
+export type SpendLevel = "low" | "medium" | "high" | "top";
+
+export const SPEND_LEVELS: { level: SpendLevel; from: number; label: string }[] = [
+  { level: "low", from: 0, label: "<200" },
+  { level: "medium", from: 200, label: "200-500" },
+  { level: "high", from: 500, label: "500-1k" },
+  { level: "top", from: 1000, label: "1k+" },
+];
+
+export const spendLevel = (total: number): SpendLevel => SPEND_LEVELS.findLast((l) => total >= l.from)?.level ?? "low";

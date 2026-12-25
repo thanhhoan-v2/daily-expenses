@@ -4,7 +4,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDay, monthGrid, type Ym, type Ymd } from "@/lib/dates";
 import { formatCompactVnd, formatVnd } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import type { DayGroup } from "../summary";
+import { SPEND_LEVELS, spendLevel, type DayGroup } from "../summary";
+import { SPEND_TEXT } from "./spend-colors";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -51,11 +52,18 @@ export function MonthCalendar({
               className={cn(day === today && "border-foreground")}
             >
               <span className={cn(day === today && "font-semibold")}>{i + 1}</span>
-              {total && <span className="tnum self-end font-semibold tracking-tighter in-data-[state=off]:text-foreground">{formatCompactVnd(total)}</span>}
+              {total && <span className={cn("tnum self-end font-semibold tracking-tighter", day !== picked && SPEND_TEXT[spendLevel(total)])}>{formatCompactVnd(total)}</span>}
             </ToggleGroupItem>
           );
         })}
       </ToggleGroup>
+      <p aria-hidden className="flex justify-between pt-2 text-[11px] font-semibold">
+        {SPEND_LEVELS.map(({ level, label }) => (
+          <span key={level} className={SPEND_TEXT[level]}>
+            {label}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }

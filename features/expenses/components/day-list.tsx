@@ -4,9 +4,11 @@ import { CategoryIcon } from "@/features/categories/components/category-icon";
 import type { Category } from "@/features/categories/types";
 import { formatDay, type Ymd } from "@/lib/dates";
 import { formatDigits } from "@/lib/money";
-import type { DayGroup } from "../summary";
+import { cn } from "@/lib/utils";
+import { spendLevel, type DayGroup } from "../summary";
 import type { Expense } from "../types";
 import { PrintedLine } from "./month-receipt";
+import { SPEND_TEXT } from "./spend-colors";
 
 export function DayList({ days, byId, today }: { days: DayGroup[]; byId: Map<string, Category>; today: Ymd }) {
   return (
@@ -15,7 +17,7 @@ export function DayList({ days, byId, today }: { days: DayGroup[]; byId: Map<str
         <section key={d.day} aria-label={formatDay(d.day, today)}>
           <div className="flex items-baseline justify-between text-base font-semibold">
             <h2>{formatDay(d.day, today)}</h2>
-            <span className="tnum">{formatDigits(d.total)}</span>
+            <span className={cn("tnum", SPEND_TEXT[spendLevel(d.total)])}>{formatDigits(d.total)}</span>
           </div>
           <ul className="mt-1">
             {d.items.map((e) => (
