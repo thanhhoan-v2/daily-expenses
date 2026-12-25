@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceStatus, budgetStatus, calendarReplacesMeters, lastMonth, spentBy, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
+import { balanceStatus, budgetStatus, lastMonth, spentBy, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -57,33 +57,18 @@ describe("budgetStatus", () => {
       budget: 10_000_000,
       spent: 4_000_000,
       remaining: 6_000_000,
-      used: 0.4,
       over: false,
     });
   });
 
-  it("reports overspend and caps the bar at full", () => {
+  it("reports overspend", () => {
     const s = budgetStatus(12_000_000, 10_000_000)!;
     expect(s.over).toBe(true);
     expect(s.remaining).toBe(-2_000_000);
-    expect(s.used).toBe(1);
   });
 
   it("treats exactly on budget as not over", () => {
     expect(budgetStatus(10_000_000, 10_000_000)!.over).toBe(false);
-  });
-});
-
-describe("calendarReplacesMeters", () => {
-  it("is only when neither the money you have nor a monthly budget is set", () => {
-    expect(calendarReplacesMeters(balanceStatus(null, 100), budgetStatus(100, null))).toBe(true);
-    expect(calendarReplacesMeters(balanceStatus(10000, 100), budgetStatus(100, null))).toBe(false);
-    expect(calendarReplacesMeters(balanceStatus(null, 100), budgetStatus(100, 5000))).toBe(false);
-    expect(calendarReplacesMeters(balanceStatus(10000, 100), budgetStatus(100, 5000))).toBe(false);
-  });
-
-  it("counts a balance of zero as set", () => {
-    expect(calendarReplacesMeters(balanceStatus(0, 0), null)).toBe(false);
   });
 });
 
@@ -117,24 +102,18 @@ describe("lastMonth", () => {
 
 describe("balanceStatus", () => {
   it("is null when the balance is not tracked", () => {
-    expect(balanceStatus(null, 100)).toBeNull();
-  });
-
-  it("compares the month with the money there was before it", () => {
-    expect(balanceStatus(7500, 2500)).toEqual({ balance: 7500, used: 0.25, over: false });
+    expect(balanceStatus(null, [])).toBeNull();
   });
 
   it("takes every planned expense off for the amount after planned, whatever the month", () => {
     const jan = { amount: 2000 };
-    expect(balanceStatus(9900, 0, [jan])).toMatchObject({ balance: 9900, afterPlanned: 7900 });
-    expect(balanceStatus(9900, 0, [jan, { amount: 500 }, { amount: 45 }])).toMatchObject({ balance: 9900, afterPlanned: 7355 });
+    expect(balanceStatus(9900, [jan])).toMatchObject({ balance: 9900, afterPlanned: 7900 });
+    expect(balanceStatus(9900, [jan, { amount: 500 }, { amount: 45 }])).toMatchObject({ balance: 9900, afterPlanned: 7355 });
   });
 
-  it("fills the bar when nothing is left, and is over only below zero", () => {
-    expect(balanceStatus(0, 2500)).toEqual({ balance: 0, used: 1, over: false });
-    expect(balanceStatus(0, 0)).toEqual({ balance: 0, used: 1, over: false });
-    expect(balanceStatus(-500, 2500)).toEqual({ balance: -500, used: 1, over: true });
-    expect(balanceStatus(-5000, 2500)).toEqual({ balance: -5000, used: 1, over: true });
+  it("is over only below zero", () => {
+    expect(balanceStatus(0, [])).toEqual({ balance: 0, over: false });
+    expect(balanceStatus(-500, [])).toEqual({ balance: -500, over: true });
   });
 });
 

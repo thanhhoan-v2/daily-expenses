@@ -104,7 +104,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 
   --animate-type: type 450ms var(--ease-out) both;
-  --animate-bar: bar 400ms var(--ease-out) both;
   --animate-blink: blink 800ms ease-in-out infinite alternate;
   --animate-appear: appear 240ms var(--ease-out) both;
   --animate-fade: fade 200ms var(--ease-out) both;
@@ -121,11 +120,6 @@
     }
     to {
       clip-path: inset(0);
-    }
-  }
-  @keyframes bar {
-    from {
-      transform: scaleY(0);
     }
   }
   @keyframes blink {

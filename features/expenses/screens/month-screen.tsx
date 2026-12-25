@@ -4,14 +4,14 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import { formatMonth } from "@/lib/dates";
-import { BudgetMeters } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
+import { MoneyLines } from "../components/money-lines";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
 import { ReloadButton } from "../components/reload-button";
 import { getMonthExpenses, getPlanned, getShownMonth, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
-import { balanceStatus, budgetStatus, calendarReplacesMeters, groupByDay, sum, totalsByCategory } from "../summary";
+import { balanceStatus, budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
 export async function MonthScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -20,10 +20,9 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
   if (month === thisMonth) await connection();
 
-  const [planned, expenses, thisMonthExpenses, categories, budget, balance, ranges, version] = await Promise.all([
+  const [planned, expenses, categories, budget, balance, ranges, version] = await Promise.all([
     getPlanned(today),
     getMonthExpenses(month),
-    getMonthExpenses(thisMonth),
     getCategories(),
     getBudget(),
     getBalance(),
@@ -33,8 +32,6 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   const byId = new Map(categories.map((c) => [c.id, c]));
   const total = sum(expenses);
   const days = groupByDay(expenses);
-  const balanceMeter = balanceStatus(balance, sum(thisMonthExpenses.filter((e) => e.spentOn <= today)), planned);
-  const budgetMeter = budgetStatus(total, budget);
 
   return (
     <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
@@ -45,21 +42,23 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
         byId={byId}
         ranges={ranges}
         version={version}
-        spent={
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-sm text-muted-foreground">Spent</p>
-              <MonthTotal total={total} />
+        totals={
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm text-muted-foreground">Spent</p>
+                <MonthTotal total={total} />
+              </div>
+              <ReloadButton month={month} version={version} />
             </div>
-            <ReloadButton month={month} version={version} />
-          </div>
+            <MoneyLines balance={balanceStatus(balance, planned)} budget={budgetStatus(total, budget)} />
+          </>
         }
-        meters={calendarReplacesMeters(balanceMeter, budgetMeter) ? null : <BudgetMeters balance={balanceMeter} budget={budgetMeter} />}
         breakdown={
           total > 0 ? (
             <>
               <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
-              <ReceiptRule tone="amber" className="mb-0 roomy:in-data-calendar-pinned:mt-3" />
+              <ReceiptRule tone="amber" className="mb-0 roomy:mt-3" />
             </>
           ) : null
         }

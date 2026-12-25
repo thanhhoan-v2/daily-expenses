@@ -53,7 +53,7 @@ export function MonthCalendar({
               aria-label={`${formatDay(day, today)}, ${total ? formatVnd(total) : "nothing spent"}`}
               style={i === 0 ? { gridColumnStart: grid.blanks + 1 } : undefined}
               className={cn(
-                sixWeeks ? "in-data-calendar-pinned:h-9" : "in-data-calendar-pinned:h-10",
+                sixWeeks && "h-9",
                 day === today && "border-foreground",
               )}
             >

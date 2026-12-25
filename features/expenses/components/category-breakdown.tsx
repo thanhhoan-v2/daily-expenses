@@ -7,7 +7,7 @@ import { budgetStatus, type CategoryTotal } from "../summary";
 export function CategoryBreakdown({ totals, byId }: { totals: CategoryTotal[]; byId: Map<string, Category> }) {
   return (
     <section aria-label="By category">
-      <ul className="flex flex-col gap-2 scroll-fade scroll-fade-10 overflow-y-auto overscroll-contain text-sm tall:max-h-[20dvh] in-data-calendar-pinned:max-h-none in-data-calendar-pinned:overflow-visible roomy:in-data-calendar-pinned:max-h-[11dvh] roomy:in-data-calendar-pinned:overflow-y-auto">
+      <ul className="flex flex-col gap-2 text-sm roomy:max-h-[11dvh] roomy:scroll-fade roomy:scroll-fade-10 roomy:overflow-y-auto">
         {totals.map((t) => {
           const category = byId.get(t.categoryId);
           return (

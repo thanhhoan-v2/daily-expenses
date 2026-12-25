@@ -37,15 +37,13 @@ export type BudgetStatus = {
   budget: number;
   spent: number;
   remaining: number;
-  /** Fraction of the budget used, clamped to 0..1 for drawing. */
-  used: number;
   over: boolean;
 };
 
 export function budgetStatus(spent: number, budget: number | null): BudgetStatus | null {
   if (budget === null || budget <= 0) return null;
   const remaining = budget - spent;
-  return { budget, spent, remaining, used: Math.min(1, Math.max(0, spent / budget)), over: remaining < 0 };
+  return { budget, spent, remaining, over: remaining < 0 };
 }
 
 /** `spentEver` counts expenses dated after today too; they come off on their date. */
@@ -55,20 +53,16 @@ export const spentBy = (today: Ymd, spentEver: number, planned: { amount: number
 export const lastMonth = (today: Ymd, planned: { spentOn: Ymd }[]): Ym =>
   planned.reduce((last, e) => (monthOf(e.spentOn) > last ? monthOf(e.spentOn) : last), monthOf(today));
 
-export type BalanceStatus = { balance: number; used: number; over: boolean; afterPlanned?: number };
+export type BalanceStatus = { balance: number; over: boolean; afterPlanned?: number };
 
-export function balanceStatus(balance: number | null, spentThisMonth: number, planned: { amount: number }[] = []): BalanceStatus | null {
+export function balanceStatus(balance: number | null, planned: { amount: number }[]): BalanceStatus | null {
   if (balance === null) return null;
-  const before = balance + spentThisMonth;
   return {
     balance,
-    used: before > 0 ? Math.min(1, spentThisMonth / before) : 1,
     over: balance < 0,
     ...(planned.length > 0 && { afterPlanned: balance - sum(planned) }),
   };
 }
-
-export const calendarReplacesMeters = (balance: BalanceStatus | null, budget: BudgetStatus | null): boolean => balance === null && budget === null;
 
 export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e.amount, 0);
 
