@@ -37,7 +37,7 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 
 ## List or calendar on home
 
-`/?m=YYYY-MM&view=calendar` shows the calendar; anything else is the list. Build these links with `monthHref` (`month-view.ts`) so the view survives a month change. Saving or closing a form goes back to `/?m=`, which is the list. There is no income in the data, so no income or difference totals.
+`MonthBody` (client) holds both. Whether the calendar is open lives in a module variable read with `useSyncExternalStore`, not in the URL: it survives a month change and a save, animates without a server round trip, and resets to the list on a full reload. The server renders the summary and the empty state and passes them in. There is no income in the data, so no income or difference totals.
 
 ## Add a feature
 

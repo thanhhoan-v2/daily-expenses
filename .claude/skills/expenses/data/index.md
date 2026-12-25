@@ -31,7 +31,7 @@ Run the app against it by passing env vars on the command line (`.env.local` may
 
 ## Browser checks without Docker (verified 2026-12-25)
 
-A small Node HTTP server that answers `/rest/v1/{categories,expenses,settings}` with JSON is enough to run the app: start it from the scratchpad and pass `SUPABASE_URL=http://127.0.0.1:<port> SUPABASE_SECRET_KEY=stub` to `pnpm exec next start`. Return one object, not an array, when `Accept` contains `pgrst.object`. It does not check constraints or real upserts; use the local database for those. Run `pnpm build` again afterwards.
+A small Node HTTP server that answers `/rest/v1/{categories,expenses,settings}` with JSON is enough to run the app: start it from the scratchpad and pass `SUPABASE_URL=http://127.0.0.1:<port> SUPABASE_SECRET_KEY=stub` to `pnpm exec next start`. Apply the `id=eq.` filter, or `/expense/[id]` fails with React error 441 (too many rows for `maybeSingle`). Return one object, not an array, when `Accept` contains `pgrst.object`. It does not check constraints or real upserts; use the local database for those. Run `pnpm build` again afterwards.
 
 ## Missing SUPABASE_URL or SUPABASE_SECRET_KEY locally
 
