@@ -52,3 +52,8 @@ export async function getDefaultCategoryId(): Promise<string | null> {
   const id = (data as { default_category_id: unknown } | null)?.default_category_id;
   return isUuid(id) ? id : null;
 }
+
+export async function getDefaultCategory(): Promise<Category | null> {
+  const [id, categories] = await Promise.all([getDefaultCategoryId(), getCategories()]);
+  return categories.find((c) => c.id === id && !c.archived) ?? null;
+}

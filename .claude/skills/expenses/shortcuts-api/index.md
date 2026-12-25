@@ -20,7 +20,7 @@ GET /api/categories/update?category=<name|id>&name=&icon=
 GET /api/categories/delete?category=<name|id>          archives
 ```
 
-`category` matches a name case- and accent-form-insensitively, or an id. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget` and `remaining` are thousands; the `...Text` fields and `message` are full dong. Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35.000 ₫ Cà phê"), failure an `error` that says how to fix it, with status 400/404/409/500.
+`category` matches a name case- and accent-form-insensitively, or an id. On `add`, a missing category or `Default` means the default category from Settings (an error if none is set). `/api/categories` returns `choices`, the names with `Default` first when one is set. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget` and `remaining` are thousands; the `...Text` fields and `message` are full dong. Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35.000 ₫ Cà phê"), failure an `error` that says how to fix it, with status 400/404/409/500.
 
 ## iPhone Shortcut: quick add
 
@@ -35,11 +35,11 @@ Undo: a one-step shortcut opening `.../api/expenses/delete?id=last`. Month check
 
 ## iPhone Shortcut: log a payment from a screenshot
 
-Built from the user's own shortcut (screenshot trigger, extract text, Use Model True/False, save to the album "Tiền") by editing its JSON and signing it on the Mac. Not tested on a phone yet.
+Built from the user's own shortcut (screenshot trigger, extract text, Use Model True/False, save to the album "Tiền") by editing its JSON and signing it on the Mac. The user ran the first version on their phone and it works (2026-12-25); the version that asks for note and category is not tested yet.
 
-- The True/False question asks for a completed outgoing payment; a second Use Model returns a Dictionary with `amount` in full dong, `note` and `category` (one of `names` from `/api/categories`).
+- The True/False question asks for a completed outgoing payment; a second Use Model returns a Dictionary with `amount` in full dong and `note`.
 - The add link sends `amount=<amount>d`, so 9.000 ₫ is not read as 9 million.
-- A Show Alert with Cancel comes before the add.
+- Ask for Input shows the amount and the guessed note, then Choose from List shows `choices`. Cancelling either one stops before the add, so there is no separate confirmation.
 - To edit a shared shortcut: `https://www.icloud.com/shortcuts/api/records/<id>` gives `fields.shortcut.value.downloadURL` (a plist); convert with `plutil`, change it, then `shortcuts sign --mode anyone --input in.shortcut --output out.shortcut`.
 
 ## Test locally

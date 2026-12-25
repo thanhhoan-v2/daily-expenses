@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { getBudget } from "@/features/budget/data";
-import { findActiveCategory, getCategories } from "@/features/categories/data";
+import { findActiveCategory, getCategories, getDefaultCategory } from "@/features/categories/data";
 import { getExpense, getLatestExpense, getMonthExpenses } from "@/features/expenses/data";
 import { createExpense, deleteExpense, updateExpense } from "@/features/expenses/service";
 import { budgetStatus, sum } from "@/features/expenses/summary";
@@ -9,6 +9,7 @@ import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { formatVnd, parseShortVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
+import { DEFAULT_CHOICE } from "./default-choice";
 import { failJson, json } from "./http";
 import { describeExpense, expenseJson } from "./serialize";
 
@@ -24,6 +25,14 @@ async function resolveCategory(ref: string | null): Promise<Result<string>> {
   if (c) return ok(c.id);
   const names = (await getCategories()).filter((k) => !k.archived).map((k) => k.name);
   return fail(`No category called "${ref}". Use one of: ${names.join(", ") || "(none yet, add one first)"}.`, 404);
+}
+
+/** For a new expense: no category, or "Default", means the default one from Settings. A category really called that wins. */
+async function resolveNewCategory(raw: string | null): Promise<Result<string>> {
+  const ref = raw?.trim() ?? "";
+  if (ref && ref.toLowerCase() !== DEFAULT_CHOICE.toLowerCase()) return resolveCategory(ref);
+  const standard = (ref && (await findActiveCategory(ref))) || (await getDefaultCategory());
+  return standard ? ok(standard.id) : fail("Add category=<name> to the URL, or set a default category in Settings.");
 }
 
 /** `id` is an expense id, or "last" for the most recently logged one. */
@@ -61,7 +70,7 @@ export async function expenseAction(action: string, request: Request): Promise<R
 
   switch (action) {
     case "add": {
-      const category = await resolveCategory(q.get("category"));
+      const category = await resolveNewCategory(q.get("category"));
       if (!category.ok) return failJson(category);
       const res = await createExpense(
         { amount: readAmount(q.get("amount")), categoryId: category.data, spentOn: q.get("date"), note: q.get("note") },

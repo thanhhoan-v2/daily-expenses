@@ -1,17 +1,27 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
-import { findActiveCategory, getCategories } from "@/features/categories/data";
+import { findActiveCategory, getCategories, getDefaultCategory } from "@/features/categories/data";
 import { archiveCategory, createCategory, updateCategory } from "@/features/categories/service";
 import { fail } from "@/lib/result";
 import { failJson, json } from "./http";
+import { DEFAULT_CHOICE } from "./default-choice";
 import { categoryJson } from "./serialize";
 
 /** GET /api/categories */
 export async function listCategories(): Promise<Response> {
   await connection();
   const active = (await getCategories()).filter((c) => !c.archived);
-  return json({ ok: true, categories: active.map(categoryJson), names: active.map((c) => c.name) });
+  const names = active.map((c) => c.name);
+  const standard = await getDefaultCategory();
+  return json({
+    ok: true,
+    categories: active.map(categoryJson),
+    names,
+    default: standard?.name ?? null,
+    // For "Choose from List": the first item can be sent back as it is.
+    choices: standard ? [DEFAULT_CHOICE, ...names] : names,
+  });
 }
 
 /** GET /api/categories/{add|update|delete}?... `category` picks an existing one by name or id. */
