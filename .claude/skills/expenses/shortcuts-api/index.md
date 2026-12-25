@@ -4,7 +4,7 @@ Plain GET links so an iPhone Shortcut can create, read, update and delete with o
 
 ## Auth
 
-Every call needs `?token=<API_TOKEN>` or `Authorization: Bearer <API_TOKEN>` (header wins). No `API_TOKEN` on the server = 503 "API is off". Wrong token = 401. The token sits in the URL, so it shows in Vercel request logs; rotate it if it leaks (topic `deploy`). The value is in the Keychain: `security find-generic-password -a daily-expenses -s daily-expenses-api-token -w`.
+None, by the user's decision (2026-12-25): the app has no login either, so the URL is the only protection. Anyone who has it can read, add, change and delete.
 
 ## Endpoints
 
@@ -24,14 +24,14 @@ GET /api/categories/delete?category=<name|id>          archives
 
 ## iPhone Shortcut: quick add
 
-1. Get Contents of URL: `https://daily-expenses-beta.vercel.app/api/categories?token=<token>` → Get Dictionary Value `names` → Choose from List.
+1. Get Contents of URL: `https://daily-expenses-beta.vercel.app/api/categories` → Get Dictionary Value `names` → Choose from List.
 2. Ask for Input (Number) "Amount".
 3. URL Encode the chosen category (Vietnamese names need it).
-4. Get Contents of URL: `https://daily-expenses-beta.vercel.app/api/expenses/add?amount=<Provided Input>&category=<URL Encoded Text>&token=<token>`.
+4. Get Contents of URL: `https://daily-expenses-beta.vercel.app/api/expenses/add?amount=<Provided Input>&category=<URL Encoded Text>`.
 5. Get Dictionary Value `message` → Show Notification.
 
-Undo: a one-step shortcut opening `.../api/expenses/delete?id=last&token=<token>`. Month check: `.../api/expenses?token=<token>` → `message`.
+Undo: a one-step shortcut opening `.../api/expenses/delete?id=last`. Month check: `.../api/expenses` → `message`.
 
 ## Test locally
 
-Start the app with `API_TOKEN=local-test-token` and curl each endpoint (quote URLs in zsh, `?` globs). Check status codes and `message`, then confirm the row in the DB or the home screen.
+Start the app and curl each endpoint (quote URLs in zsh, `?` globs). Check status codes and `message`, then confirm the row in the DB or the home screen.

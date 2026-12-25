@@ -4,7 +4,7 @@ Guidance for AI coding agents in `daily-expenses`. Keep entries short and impera
 
 ## What this is
 
-A one-person expense log for iPhone Safari (added to the home screen). Next.js 16 App Router with Cache Components on Vercel, Supabase Postgres as the database, shadcn/ui (Radix, Nova preset) on Tailwind v4. Amounts are whole Vietnamese dong; "today" is Asia/Ho_Chi_Minh. No login: the browser never talks to Supabase, the server does with the secret key. iPhone Shortcuts reach the same data through a token-protected GET API (`/api`).
+A one-person expense log for iPhone Safari (added to the home screen). Next.js 16 App Router with Cache Components on Vercel, Supabase Postgres as the database, shadcn/ui (Radix, Nova preset) on Tailwind v4. Amounts are whole Vietnamese dong; "today" is Asia/Ho_Chi_Minh. No login: the browser never talks to Supabase, the server does with the secret key. iPhone Shortcuts reach the same data through an open GET API (`/api`).
 
 ## Layout
 
@@ -16,7 +16,7 @@ A one-person expense log for iPhone Safari (added to the home screen). Next.js 1
 | `features/categories/` | Categories, icon set, icon and category pickers, settings rows |
 | `features/budget/` | The one monthly budget (`settings` table, id 1) |
 | `features/settings/` | Settings screen composing budget + categories |
-| `features/shortcuts-api/` | Token check, JSON shapes and handlers for `/api/*` (iPhone Shortcuts) |
+| `features/shortcuts-api/` | JSON shapes and handlers for `/api/*` (iPhone Shortcuts) |
 | `components/ui/` | shadcn components. Project-specific variants live here (button `fab`/`icon-lg`, toggle `tile`, item media `tile`) |
 | `components/` | App-wide pieces that are not shadcn: `page-header.tsx`, `confirm-button.tsx` |
 | `hooks/` | Client hooks shared across features (`use-vnd-digits.ts`) |
@@ -60,7 +60,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Interface copy: sentence case, buttons say what happens ("Save expense"), errors say how to fix it. English UI; data (category names, notes) is often Vietnamese, so check diacritics render.
 - Caching: reads in `data.ts` are `"use cache"` + `cacheTag(<FEATURE>_TAG)` + `cacheLife("hours")`; every successful write in `service.ts` calls `revalidateTag(<tag>, { expire: 0 })` so the form and the API both see their own writes. A new read gets the tag; a new write expires it.
 - Money: integers in dong, `lib/money.ts` only. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
-- Secrets: never print or commit them. DB password and API token live in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
+- Secrets: never print or commit them. The DB password lives in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
 - Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Commit only, never push.
 - Deploys, `supabase db push` and Vercel production env changes need the user's yes; the guard hook asks.
 

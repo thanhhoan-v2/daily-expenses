@@ -9,19 +9,19 @@ Next.js 16 (App Router, Cache Components) on Vercel, Supabase Postgres as the da
 - Code is grouped by feature in `features/` (expenses, categories, budget, settings, shortcuts-api); `app/` only has routes. `AGENTS.md` has the full map.
 - The browser never talks to Supabase. Pages read on the server and writes go through each feature's `service.ts`, used by both the screens and the API, with the secret key.
 - Every table has row level security on with no policies, so the public (anon / publishable) key cannot read or write anything.
-- No login: anyone with the URL can use the app. The `/api` endpoints for iPhone Shortcuts need `API_TOKEN`.
+- No login: anyone with the URL can use the app and the `/api` endpoints for iPhone Shortcuts.
 - "Today" is taken in `APP_TIMEZONE` (default `Asia/Ho_Chi_Minh`), not the server's UTC clock.
 - UI is shadcn/ui with the tokens in `docs/design-system.md`.
 
 ## iPhone Shortcuts
 
-Every action is a GET link with `token=<API_TOKEN>`; `GET /api` lists them all. Examples:
+Every action is a GET link; `GET /api` lists them all. Examples:
 
 ```text
-/api/expenses/add?amount=35000&category=Cà phê&note=latte&token=...
-/api/expenses/delete?id=last&token=...
-/api/expenses?token=...            (this month, with total and budget left)
-/api/categories/add?name=Ăn trưa&icon=utensils&token=...
+/api/expenses/add?amount=35000&category=Cà phê&note=latte
+/api/expenses/delete?id=last
+/api/expenses            (this month, with total and budget left)
+/api/categories/add?name=Ăn trưa&icon=utensils
 ```
 
 Replies are JSON with a ready-made `message` for a notification. A step-by-step quick-add Shortcut is in `.claude/skills/expenses/shortcuts-api/index.md`.
@@ -66,7 +66,6 @@ pnpm build
    pnpm vercel link
    pnpm vercel env add SUPABASE_URL production
    pnpm vercel env add SUPABASE_SECRET_KEY production
-   pnpm vercel env add API_TOKEN production
    pnpm vercel env add APP_TIMEZONE production
    pnpm vercel --prod
    ```
