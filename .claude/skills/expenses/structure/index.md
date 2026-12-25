@@ -31,3 +31,9 @@ Create `features/<name>/` with only the files it needs, following the same names
 ## Moving or splitting files
 
 Behaviour must not change: run `pnpm test && pnpm typecheck && pnpm lint && pnpm build` before and after. Update `AGENTS.md` Layout and this file in the same change.
+
+## Preloaded screens
+
+The home screen preloads the add form and the previous month with `<Link prefetch={true}>`. The current month stays behind `connection()` so Shortcut writes show up on the next navigation. `/new` awaits `searchParams` only to keep the build off the database.
+
+To check preloading (verified 2026-12-25): run a production build (`next dev` does not preload), open `/`, wait a few seconds, set the browser offline, tap. A preloaded screen still opens with its data.
