@@ -32,5 +32,6 @@ On phones Sonner makes the toaster 100% wide and then shifts it by the left offs
 
 1. `pnpm build && pnpm start` (or `pnpm dev`) against the local DB (topic `data`).
 2. Open it at 390x844 mobile with touch, light and dark (chrome-devtools MCP `emulate`, or Safari responsive mode). Check every state you touched: empty, error, loading, long Vietnamese names.
+   When you pin something on home, also check the worst case: a six-week month (November 2026) with five or more categories, at 390x844 and 375x667. Measure the day list's `clientHeight`; a screenshot hides that only 24px of it scrolls. Emulation has no safe areas, so an installed iPhone app has about 80px less (verified 2026-12-25).
 3. Screenshots go in the scratchpad, never in the repo. The chrome-devtools MCP cannot save there (`filePath` must be inside the workspace, verified 2026-12-25): omit `filePath` and it returns the image inline.
 4. A real iPhone is the only check for safe areas, the keyboard and Add to Home Screen; say so if you could not test on one.
