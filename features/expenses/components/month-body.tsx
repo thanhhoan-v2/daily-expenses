@@ -92,8 +92,8 @@ export function MonthBody({
           </div>
         )}
       </section>
-      <ReceiptRule tone="blue" className={breakdown ? undefined : "mb-0"} />
-      {breakdown}
+      <ReceiptRule tone="blue" className={breakdown && !calendarInSummary ? undefined : "mb-0"} />
+      {!calendarInSummary && breakdown}
     </>
   );
   const list = (
@@ -124,12 +124,15 @@ export function MonthBody({
       </Collapsible>
 
       {calendarInSummary && !open ? (
-        <div data-scrolls-whole className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6">
-          {summary}
-          <div key={onlyDay ?? "month"} onAnimationEnd={() => setEntering(false)} className={cn("pt-5", entering && "animate-appear")}>
-            {list}
+        <>
+          <div className="shrink-0">{summary}</div>
+          <div data-scrolls-whole className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5">
+            {breakdown}
+            <div key={onlyDay ?? "month"} onAnimationEnd={() => setEntering(false)} className={cn(breakdown && "pt-5", entering && "animate-appear")}>
+              {list}
+            </div>
           </div>
-        </div>
+        </>
       ) : (
         <div
           key={open ? picked : "month"}
