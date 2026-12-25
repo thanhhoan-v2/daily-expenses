@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import { ReceiptRule } from "@/components/receipt";
 import { BudgetForm } from "@/features/budget/components/budget-form";
-import { getBudget } from "@/features/budget/data";
+import { getBudgetSettings } from "@/features/budget/data";
+import { categoryBudgetTotal } from "@/features/budget/input";
 import { AddCategory } from "@/features/categories/components/add-category";
 import { CategoryRow } from "@/features/categories/components/category-row";
 import { getCategories, getDefaultCategoryId } from "@/features/categories/data";
@@ -11,7 +12,7 @@ import { getSpendRanges } from "@/features/expenses/data";
 export async function SettingsScreen() {
   await connection();
   const [budget, categories, defaultId, ranges] = await Promise.all([
-    getBudget(),
+    getBudgetSettings(),
     getCategories(),
     getDefaultCategoryId(),
     getSpendRanges(),
@@ -19,7 +20,7 @@ export async function SettingsScreen() {
   const active = categories.filter((c) => !c.archived);
   return (
     <div className="animate-fade">
-      <BudgetForm budget={budget} />
+      <BudgetForm settings={budget} categoryTotal={categoryBudgetTotal(categories)} />
       <ReceiptRule tone="amber" />
       <section aria-labelledby="colors-heading">
         <h2 id="colors-heading" className="pb-4 text-base font-semibold">
