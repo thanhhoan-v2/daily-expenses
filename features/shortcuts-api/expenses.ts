@@ -4,12 +4,14 @@ import { getBudget } from "@/features/budget/data";
 import { findActiveCategory, getCategories, getDefaultCategory } from "@/features/categories/data";
 import { getExpense, getLatestExpense, getMonthExpenses } from "@/features/expenses/data";
 import { createExpense, deleteExpense, updateExpense } from "@/features/expenses/service";
+import type { Category } from "@/features/categories/types";
+import type { Expense } from "@/features/expenses/types";
 import { budgetStatus, sum } from "@/features/expenses/summary";
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
-import { formatVnd, parseShortVnd } from "@/lib/money";
+import { formatShortVnd, formatVnd, parseShortVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
-import { DEFAULT_CHOICE } from "./default-choice";
+import { isDefaultChoice } from "./default-choice";
 import { failJson, json } from "./http";
 import { describeExpense, expenseJson } from "./serialize";
 
@@ -30,7 +32,7 @@ async function resolveCategory(ref: string | null): Promise<Result<string>> {
 /** For a new expense: no category, or "Default", means the default one from Settings. A category really called that wins. */
 async function resolveNewCategory(raw: string | null): Promise<Result<string>> {
   const ref = raw?.trim() ?? "";
-  if (ref && ref.toLowerCase() !== DEFAULT_CHOICE.toLowerCase()) return resolveCategory(ref);
+  if (ref && !isDefaultChoice(ref)) return resolveCategory(ref);
   const standard = (ref && (await findActiveCategory(ref))) || (await getDefaultCategory());
   return standard ? ok(standard.id) : fail("Add category=<name> to the URL, or set a default category in Settings.");
 }
@@ -58,10 +60,20 @@ export async function listExpenses(request: Request): Promise<Response> {
     budget,
     remaining: status?.remaining ?? null,
     message: status
-      ? `Spent ${formatVnd(total)}, ${status.over ? `${formatVnd(-status.remaining)} over` : `${formatVnd(status.remaining)} left`}`
-      : `Spent ${formatVnd(total)}`,
+      ? `Spent ${formatShortVnd(total)}, ${status.over ? `${formatShortVnd(-status.remaining)} over` : `${formatShortVnd(status.remaining)} left`}`
+      : `Spent ${formatShortVnd(total)}`,
     expenses: expenses.map((e) => expenseJson(e, byId)),
   });
+}
+
+/** Notification text: "Em · phở bò", then what is left of the month's budget. */
+async function describeAdded(e: Expense, byId: Map<string, Category>): Promise<string> {
+  const [expenses, budget] = await Promise.all([getMonthExpenses(monthOf(e.spentOn)), getBudget()]);
+  const status = budgetStatus(sum(expenses), budget);
+  const what = [byId.get(e.categoryId)?.name, e.note].filter(Boolean).join(" · ");
+  if (!status) return what;
+  const left = formatShortVnd(Math.abs(status.remaining));
+  return `${what}\n${status.over ? `${left} over budget` : `${left} left`} this month`;
 }
 
 /** GET /api/expenses/{add|get|update|delete}?... */
@@ -79,7 +91,16 @@ export async function expenseAction(action: string, request: Request): Promise<R
       if (!res.ok) return failJson(res);
       revalidatePath("/");
       const byId = await byIdMap();
-      return json({ ok: true, message: `Added ${describeExpense(res.data, byId)}`, expense: expenseJson(res.data, byId) }, 201);
+      return json(
+        {
+          ok: true,
+          message: `Added ${describeExpense(res.data, byId)}`,
+          title: `Added ${formatShortVnd(res.data.amount)}`,
+          body: await describeAdded(res.data, byId),
+          expense: expenseJson(res.data, byId),
+        },
+        201,
+      );
     }
     case "get": {
       const id = await resolveExpenseId(q.get("id"));

@@ -25,7 +25,8 @@ const SUFFIXES: Record<string, number> = { k: 1_000, tr: 1_000_000, m: 1_000_000
 // A bare number under 10.000 is thousands (45, 1800). Written in full (45.000, 45000, 9000đ) it is dong, rounded to a thousand.
 export function parseShortVnd(input: string): number | null {
   const s = input.toLowerCase();
-  const short = /^(\d+)(?:[.,](\d{1,2}))?(k|tr|m)$/.exec(s) ?? /^(\d+)()(k|tr|m)(\d{1,3})$/.exec(s);
+  // Shortcuts may group a long number: 1.250k is 1250k.
+  const short = /^(\d+)(?:[.,](\d{1,2}))?(k|tr|m)$/.exec(s.replace(/^(\d{1,3})[.,](\d{3})k$/, "$1$2k")) ?? /^(\d+)()(k|tr|m)(\d{1,3})$/.exec(s);
   if (short) {
     const size = SUFFIXES[short[3]];
     const thousandths = Number((short[4] ?? short[2] ?? "").padEnd(3, "0"));

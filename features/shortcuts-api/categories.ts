@@ -5,7 +5,7 @@ import { findActiveCategory, getCategories, getDefaultCategory } from "@/feature
 import { archiveCategory, createCategory, updateCategory } from "@/features/categories/service";
 import { fail } from "@/lib/result";
 import { failJson, json } from "./http";
-import { DEFAULT_CHOICE } from "./default-choice";
+import { defaultChoice } from "./default-choice";
 import { categoryJson } from "./serialize";
 
 /** GET /api/categories */
@@ -20,7 +20,7 @@ export async function listCategories(): Promise<Response> {
     names,
     default: standard?.name ?? null,
     // For "Choose from List": the first item can be sent back as it is.
-    choices: standard ? [DEFAULT_CHOICE, ...names] : names,
+    choices: standard ? [defaultChoice(standard.name), ...names.filter((n) => n !== standard.name)] : names,
   });
 }
 

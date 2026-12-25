@@ -1,6 +1,6 @@
 import type { Category } from "@/features/categories/types";
 import type { Expense } from "@/features/expenses/types";
-import { formatVnd } from "@/lib/money";
+import { formatShortVnd, formatVnd } from "@/lib/money";
 
 /** API shape of an expense. `amountText` and `message` are ready for a Shortcuts notification. */
 export function expenseJson(e: Expense, byId: Map<string, Category>) {
@@ -19,5 +19,5 @@ export const categoryJson = (c: Category) => ({ id: c.id, name: c.name, icon: c.
 
 export function describeExpense(e: Expense, byId: Map<string, Category>): string {
   const name = byId.get(e.categoryId)?.name;
-  return name ? `${formatVnd(e.amount)} ${name}` : formatVnd(e.amount);
+  return name ? `${formatShortVnd(e.amount)} ${name}` : formatShortVnd(e.amount);
 }

@@ -40,6 +40,9 @@ describe("parseShortVnd", () => {
     ["1800", 1800],
     ["9000đ", 9],
     ["9.000", 9],
+    ["1.250k", 1250],
+    ["1,250k", 1250],
+    ["1250k", 1250],
     ["1tr", 1000],
     ["1tr2", 1200],
     ["1tr25", 1250],
@@ -56,7 +59,7 @@ describe("parseShortVnd", () => {
     expect(parseShortVnd("200đ")).toBe(1);
   });
 
-  it.each(["0", "0k", "0đ", "k", "phở", "1.200k", "4.50", "45.5", "45kg", ""])("refuses %s", (text) => {
+  it.each(["0", "0k", "0đ", "k", "phở", "1.200tr", "4.50", "45.5", "45kg", ""])("refuses %s", (text) => {
     expect(parseShortVnd(text)).toBeNull();
   });
 });
