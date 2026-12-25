@@ -18,7 +18,7 @@ export async function SettingsScreen() {
   ]);
   const active = categories.filter((c) => !c.archived);
   return (
-    <div className="animate-appear">
+    <div className="animate-fade">
       <BudgetForm budget={budget} />
       <ReceiptRule tone="amber" />
       <section aria-labelledby="colors-heading">

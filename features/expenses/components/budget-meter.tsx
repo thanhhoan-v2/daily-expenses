@@ -10,7 +10,7 @@ export function BudgetMeter({ status }: { status: BudgetStatus | null }) {
     return (
       <Link
         href="/settings"
-        transitionTypes={["forward"]}
+        transitionTypes={["swap"]}
         className="mt-1 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4"
       >
         Set a monthly budget

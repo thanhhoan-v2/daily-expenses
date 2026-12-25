@@ -47,7 +47,7 @@ export function MonthHeader({
         </Link>
       </Button>
       <Button asChild variant="ghost" size="icon-lg">
-        <Link href="/settings" transitionTypes={["forward"]} aria-label="Settings">
+        <Link href="/settings" transitionTypes={["swap"]} aria-label="Settings">
           <Settings />
         </Link>
       </Button>

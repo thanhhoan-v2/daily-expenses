@@ -10,7 +10,7 @@ export function SettingsHeader() {
         title="Settings"
         leading={
           <Button asChild variant="ghost" size="icon-lg">
-            <Link href="/" transitionTypes={["back"]} aria-label="Back">
+            <Link href="/" transitionTypes={["swap"]} aria-label="Back">
               <ChevronLeft />
             </Link>
           </Button>

@@ -75,7 +75,7 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 | First view, or another month | The receipt fades in in place (200ms), no slide; barcode bars grow one after another |
 | After a save or delete | No reprint: the total counts from the old amount, a new line wipes in from the left (450ms) |
 | Opening / closing a form | Sheet slides up (380ms) / down (280ms) over the still home screen |
-| Settings | Slides in from the right, back out to the right (340ms) |
+| Settings, both ways | Swaps in place: the new paper fades in and settles from 98% to full size (280ms) while the old one fades out. No sideways slide (removed at the user's request, 2026-12-25) |
 | Opening / closing the calendar, settings rows | `Collapsible`: height and opacity over 320ms with `--ease-fold`; the summary folds up while the calendar unfolds. The arrow turns in step |
 | Picking a day | The day's expenses below appear (`animate-appear`) |
 | Press | Buttons and tiles scale to 0.97 |
@@ -85,7 +85,7 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 - Anything the user can reverse halfway (folds, toggles) uses a transition, not keyframes.
 - No `steps()`: motion is continuous (user's choice, 2026-12-25).
 - What to animate on home is decided by `receiptChange` (tested), not by the components.
-- Screen moves: wrap the page in `Screen` and give the link `transitionTypes={["sheet-open" | "sheet-close" | "forward" | "back"]}`. The browser's own back gesture does not animate (React skips it).
+- Screen moves: wrap the page in `Screen` and give the link `transitionTypes={["sheet-open" | "sheet-close" | "swap"]}`. The browser's own back gesture does not animate (React skips it).
 - `prefers-reduced-motion` is ignored on purpose: every animation plays in full even with Reduce Motion on. Do not add a fallback. Sonner has its own, undone at the end of `globals.css`; check any new library for one.
 
 ## Copy
