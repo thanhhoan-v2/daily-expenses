@@ -9,7 +9,7 @@ import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { formatVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
-import { denied, failJson, json } from "./http";
+import { failJson, json } from "./http";
 import { describeExpense, expenseJson } from "./serialize";
 
 const byIdMap = async () => new Map((await getCategories()).map((c) => [c.id, c]));
@@ -33,8 +33,6 @@ async function resolveExpenseId(ref: string | null): Promise<Result<string>> {
 
 /** GET /api/expenses?month=YYYY-MM (default this month). */
 export async function listExpenses(request: Request): Promise<Response> {
-  const no = denied(request);
-  if (no) return no;
   const q = new URL(request.url).searchParams;
   const month = parseMonth(q.get("month")) ?? monthOf(todayIn(appTimeZone()));
   const [expenses, byId, budget] = await Promise.all([getMonthExpenses(month), byIdMap(), getBudget()]);
@@ -56,8 +54,6 @@ export async function listExpenses(request: Request): Promise<Response> {
 
 /** GET /api/expenses/{add|get|update|delete}?... */
 export async function expenseAction(action: string, request: Request): Promise<Response> {
-  const no = denied(request);
-  if (no) return no;
   const q = new URL(request.url).searchParams;
 
   switch (action) {
