@@ -1,7 +1,7 @@
 /** Served at GET /api so a person or agent can see what the API does. Keep in sync with the route files. */
 export const ENDPOINTS = {
   expenses: {
-    "GET /api/expenses?month=YYYY-MM": "List a month (default this month) with total and budget left.",
+    "GET /api/expenses?month=YYYY-MM": "List a month (default this month) with total, budget left and balance (the money you have now, all months together; null when not tracked).",
     "GET /api/expenses/add?amount=35000&category=Coffee&note=&date=YYYY-MM-DD": "Add. amount: 35, 35k, 35.000 or 35000đ all mean 35.000 ₫; a bare number under 10000 is thousands. category is a name or id; leave it out (or send Default) for the default category set in Settings. date defaults to today.",
     "GET /api/expenses/add?text=45k phở bò #Em&date=": "Add from one line, as in the text editor. Without #category: the one last used for that note, else the default.",
     "GET /api/expenses/get?id=<id|last>": "One expense.",

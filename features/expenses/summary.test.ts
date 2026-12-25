@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetStatus, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
+import { balanceStatus, budgetStatus, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -71,6 +71,23 @@ describe("budgetStatus", () => {
 
   it("treats exactly on budget as not over", () => {
     expect(budgetStatus(10_000_000, 10_000_000)!.over).toBe(false);
+  });
+});
+
+describe("balanceStatus", () => {
+  it("is null when the balance is not tracked", () => {
+    expect(balanceStatus(null, 100)).toBeNull();
+  });
+
+  it("compares the month with the money there was before it", () => {
+    expect(balanceStatus(7500, 2500)).toEqual({ balance: 7500, used: 0.25, over: false });
+  });
+
+  it("fills the bar when nothing is left, and is over only below zero", () => {
+    expect(balanceStatus(0, 2500)).toEqual({ balance: 0, used: 1, over: false });
+    expect(balanceStatus(0, 0)).toEqual({ balance: 0, used: 1, over: false });
+    expect(balanceStatus(-500, 2500)).toEqual({ balance: -500, used: 1, over: true });
+    expect(balanceStatus(-5000, 2500)).toEqual({ balance: -5000, used: 1, over: true });
   });
 });
 

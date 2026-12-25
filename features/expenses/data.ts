@@ -45,6 +45,21 @@ export async function getMonthExpenses(ym: Ym): Promise<Expense[]> {
   return data.map(toExpense);
 }
 
+export async function loadSpentEver(): Promise<number> {
+  const { data, error } = await db().from("expense_total").select("total").single();
+  if (error) throw new Error(`Load total spent: ${error.message}`);
+  const total = (data as { total: unknown }).total;
+  if (typeof total !== "number") throw new Error(`Unexpected total spent: ${JSON.stringify(data)}`);
+  return total;
+}
+
+export async function getSpentEver(): Promise<number> {
+  "use cache";
+  cacheTag(EXPENSES_TAG);
+  cacheLife("hours");
+  return loadSpentEver();
+}
+
 export async function getExpense(id: string): Promise<Expense | null> {
   "use cache";
   cacheTag(EXPENSES_TAG);

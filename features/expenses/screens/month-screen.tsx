@@ -1,18 +1,18 @@
 import { connection } from "next/server";
 import { ReceiptRule } from "@/components/receipt";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { getBudget } from "@/features/budget/data";
+import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import { formatMonth, monthOf, parseMonth } from "@/lib/dates";
 import { getToday } from "@/lib/today";
-import { BudgetMeter } from "../components/budget-meter";
+import { BudgetMeters } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
 import { ReloadButton } from "../components/reload-button";
 import { getMonthExpenses, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
-import { budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
+import { balanceStatus, budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
 export async function MonthScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -24,10 +24,12 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
   if (month === thisMonth) await connection();
 
-  const [expenses, categories, budget, ranges, version] = await Promise.all([
+  const [expenses, thisMonthExpenses, categories, budget, balance, ranges, version] = await Promise.all([
     getMonthExpenses(month),
+    getMonthExpenses(thisMonth),
     getCategories(),
     getBudget(),
+    getBalance(),
     getSpendRanges(),
     getMonthVersion(month),
   ]);
@@ -55,7 +57,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
                 </div>
                 <ReloadButton month={month} version={version} />
               </div>
-              <BudgetMeter status={budgetStatus(total, budget)} />
+              <BudgetMeters balance={balanceStatus(balance, sum(thisMonthExpenses))} budget={budgetStatus(total, budget)} />
             </section>
             <ReceiptRule tone="blue" className={total > 0 ? undefined : "mb-0"} />
             {total > 0 && (

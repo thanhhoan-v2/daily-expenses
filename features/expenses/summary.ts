@@ -48,6 +48,14 @@ export function budgetStatus(spent: number, budget: number | null): BudgetStatus
   return { budget, spent, remaining, used: Math.min(1, Math.max(0, spent / budget)), over: remaining < 0 };
 }
 
+export type BalanceStatus = { balance: number; used: number; over: boolean };
+
+export function balanceStatus(balance: number | null, spentThisMonth: number): BalanceStatus | null {
+  if (balance === null) return null;
+  const before = balance + spentThisMonth;
+  return { balance, used: before > 0 ? Math.min(1, spentThisMonth / before) : 1, over: balance < 0 };
+}
+
 export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e.amount, 0);
 
 /** Days from this total (in thousands) up to the next range get this color, a #rrggbb hex. */

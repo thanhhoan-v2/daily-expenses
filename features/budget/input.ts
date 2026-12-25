@@ -1,18 +1,28 @@
 import { parseVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
-import type { BudgetSettings } from "./types";
+import type { BalanceChange } from "./types";
 
-/** With the categories as source the typed amount is not looked at; undefined leaves the saved one alone. */
-export function parseBudget(raw: { source: string; amount: string }): Result<Omit<BudgetSettings, "amount"> & { amount?: number | null }> {
-  if (raw.source === "categories") return ok({ source: "categories" });
-  const text = raw.amount.trim();
-  const amount = text === "" ? null : parseVnd(text);
-  if (text !== "" && amount === null) return fail("Enter a budget above 0, or leave it empty for no budget.");
-  return ok({ source: "amount", amount });
+/** Empty means no monthly budget. */
+export function parseBudget(raw: string): Result<number | null> {
+  const text = raw.trim();
+  if (text === "") return ok(null);
+  const amount = parseVnd(text);
+  return amount === null ? fail("Enter a budget above 0, or leave it empty for no budget.") : ok(amount);
 }
 
-/** Null when no category has a budget: then there is no total either. */
-export function categoryBudgetTotal(categories: { archived: boolean; monthlyBudget: number | null }[]): number | null {
-  const total = categories.reduce((t, c) => t + (c.archived ? 0 : (c.monthlyBudget ?? 0)), 0);
-  return total > 0 ? total : null;
+export function parseBalanceChange(raw: { kind: string; amount: string }): Result<BalanceChange> {
+  const text = raw.amount.trim();
+  const amount = parseVnd(text);
+  if (raw.kind === "add") return amount === null ? fail("Enter the amount to add, above 0.") : ok({ kind: "add", amount });
+  if (text === "") return ok({ kind: "set", balance: null });
+  if (/^0+$/.test(text)) return ok({ kind: "set", balance: 0 });
+  return amount === null ? fail("Enter the money you have now, or leave it empty to stop tracking it.") : ok({ kind: "set", balance: amount });
+}
+
+/** `moneyIn` is all the money ever put in, `spent` every expense ever logged. */
+export const balanceOf = (moneyIn: number | null, spent: number): number | null => (moneyIn === null ? null : moneyIn - spent);
+
+export function moneyInAfter(change: BalanceChange, moneyIn: number | null, spent: number): number | null {
+  if (change.kind === "add") return (moneyIn ?? spent) + change.amount;
+  return change.balance === null ? null : change.balance + spent;
 }

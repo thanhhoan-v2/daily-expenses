@@ -1,52 +1,78 @@
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { formatVnd } from "@/lib/money";
 import { barcode } from "../barcode";
-import type { BudgetStatus } from "../summary";
+import type { BalanceStatus, BudgetStatus } from "../summary";
 
-export function BudgetMeter({ status }: { status: BudgetStatus | null }) {
-  if (!status) {
-    return (
-      <Link
-        href="/settings"
-        transitionTypes={["swap"]}
-        className="mt-1 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4"
-      >
-        Set a total budget
-      </Link>
-    );
-  }
+export function BudgetMeters({ balance, budget }: { balance: BalanceStatus | null; budget: BudgetStatus | null }) {
+  return (
+    <>
+      {balance ? <BalanceMeter status={balance} /> : <SetBalanceLink />}
+      {budget && <MonthlyBudgetMeter status={budget} />}
+    </>
+  );
+}
+
+function SetBalanceLink() {
+  return (
+    <Link
+      href="/settings"
+      transitionTypes={["swap"]}
+      className="mt-1 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4"
+    >
+      Set the money you have
+    </Link>
+  );
+}
+
+function BalanceMeter({ status }: { status: BalanceStatus }) {
   return (
     <div className="mt-4">
-      <div
-        role="meter"
-        aria-label="Budget used"
-        aria-valuemin={0}
-        aria-valuemax={status.budget}
-        aria-valuenow={Math.min(status.spent, status.budget)}
-        className="flex h-11 gap-0.5"
-      >
-        {barcode(status.used).map((bar, i) => (
-          <span
-            key={i}
-            className={cn(
-              "origin-bottom in-data-printing:animate-bar",
-              !bar.filled ? "bg-foreground/15" : status.over ? "bg-destructive" : "bg-foreground",
-            )}
-            style={{ flexGrow: bar.width, animationDelay: `${40 + i * 6}ms` } as CSSProperties}
-          />
-        ))}
-      </div>
+      <Barcode used={status.used} over={status.over} aria-label="Money used this month" />
       <p className="tnum mt-2 text-sm text-muted-foreground">
         {status.over ? (
-          <span className="text-destructive">{formatVnd(-status.remaining)} over budget</span>
+          <span className="text-destructive">{formatVnd(-status.balance)} below zero</span>
         ) : (
           <>
-            <span className="text-foreground">{formatVnd(status.remaining)}</span> left of {formatVnd(status.budget)}
+            You have <span className="text-foreground">{formatVnd(status.balance)}</span>
           </>
         )}
       </p>
+    </div>
+  );
+}
+
+function MonthlyBudgetMeter({ status }: { status: BudgetStatus }) {
+  return (
+    <div className="mt-4">
+      <Barcode used={status.used} over={status.over} aria-label="Monthly budget used" />
+      <p className="tnum mt-2 text-sm text-muted-foreground">
+        {status.over ? (
+          <span className="text-destructive">{formatVnd(-status.remaining)} over monthly budget</span>
+        ) : (
+          <>
+            <span className="text-foreground">{formatVnd(status.remaining)}</span> left of {formatVnd(status.budget)} a month
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function Barcode({ used, over, ...props }: { used: number; over: boolean } & ComponentProps<"div">) {
+  return (
+    <div role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used * 100)} className="flex h-11 gap-0.5" {...props}>
+      {barcode(used).map((bar, i) => (
+        <span
+          key={i}
+          className={cn(
+            "origin-bottom in-data-printing:animate-bar",
+            !bar.filled ? "bg-foreground/15" : over ? "bg-destructive" : "bg-foreground",
+          )}
+          style={{ flexGrow: bar.width, animationDelay: `${40 + i * 6}ms` } as CSSProperties}
+        />
+      ))}
     </div>
   );
 }

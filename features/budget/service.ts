@@ -1,21 +1,36 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
+import { loadSpentEver } from "@/features/expenses/data";
 import { db } from "@/lib/db";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
-import { BUDGET_TAG } from "./data";
-import { parseBudget } from "./input";
+import { BUDGET_TAG, loadMoney } from "./data";
+import { moneyInAfter, parseBalanceChange, parseBudget } from "./input";
 
-export async function setBudget(raw: { source: string; amount: string }): Promise<Result<null>> {
-  const budget = parseBudget(raw);
-  if (!budget.ok) return budget;
-  const { source, amount } = budget.data;
-  const { error } = await db()
-    .from("settings")
-    .upsert({ id: 1, budget_from_categories: source === "categories", ...(amount !== undefined && { monthly_budget: amount }) });
+async function save(row: { monthly_budget: number | null } | { money_in: number | null }): Promise<Result<null>> {
+  const { error } = await db().from("settings").upsert({ id: 1, ...row });
   if (error) {
-    console.error("setBudget", error);
+    console.error("save settings", error);
     return fail(NETWORK_ERROR, 500);
   }
   revalidateTag(BUDGET_TAG, { expire: 0 });
   return ok(null);
+}
+
+export async function setBudget(raw: string): Promise<Result<null>> {
+  const budget = parseBudget(raw);
+  return budget.ok ? save({ monthly_budget: budget.data }) : budget;
+}
+
+export async function changeBalance(raw: { kind: string; amount: string }): Promise<Result<null>> {
+  const change = parseBalanceChange(raw);
+  if (!change.ok) return change;
+  let moneyIn: number | null;
+  try {
+    const [money, spent] = await Promise.all([loadMoney(), loadSpentEver()]);
+    moneyIn = moneyInAfter(change.data, money.moneyIn, spent);
+  } catch (error) {
+    console.error("changeBalance", error);
+    return fail(NETWORK_ERROR, 500);
+  }
+  return save({ money_in: moneyIn });
 }

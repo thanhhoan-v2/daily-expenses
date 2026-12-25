@@ -1,29 +1,33 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { getCategories } from "@/features/categories/data";
+import { getSpentEver } from "@/features/expenses/data";
 import { db } from "@/lib/db";
-import { categoryBudgetTotal } from "./input";
-import type { BudgetSettings } from "./types";
+import { balanceOf } from "./input";
 
-/** Cache tag on the budget read; `service.ts` expires it on each write. */
 export const BUDGET_TAG = "budget";
 
-export async function getBudgetSettings(): Promise<BudgetSettings> {
-  "use cache";
-  cacheTag(BUDGET_TAG);
-  cacheLife("hours");
-  const { data, error } = await db().from("settings").select("monthly_budget, budget_from_categories").eq("id", 1).maybeSingle();
+export async function loadMoney(): Promise<{ monthlyBudget: number | null; moneyIn: number | null }> {
+  const { data, error } = await db().from("settings").select("monthly_budget, money_in").eq("id", 1).maybeSingle();
   if (error) throw new Error(`Load budget: ${error.message}`);
-  const row = data as { monthly_budget: unknown; budget_from_categories: unknown } | null;
-  const amount = row?.monthly_budget;
+  const row = data as { monthly_budget: unknown; money_in: unknown } | null;
+  const budget = row?.monthly_budget;
+  const moneyIn = row?.money_in;
   return {
-    source: row?.budget_from_categories === true ? "categories" : "amount",
-    amount: typeof amount === "number" && amount > 0 ? amount : null,
+    monthlyBudget: typeof budget === "number" && budget > 0 ? budget : null,
+    moneyIn: typeof moneyIn === "number" ? moneyIn : null,
   };
 }
 
-/** The total budget for a month, whichever way it is set. */
-export async function getBudget(): Promise<number | null> {
-  const { source, amount } = await getBudgetSettings();
-  return source === "categories" ? categoryBudgetTotal(await getCategories()) : amount;
+async function getMoney() {
+  "use cache";
+  cacheTag(BUDGET_TAG);
+  cacheLife("hours");
+  return loadMoney();
+}
+
+export const getBudget = async (): Promise<number | null> => (await getMoney()).monthlyBudget;
+
+export async function getBalance(): Promise<number | null> {
+  const [{ moneyIn }, spent] = await Promise.all([getMoney(), getSpentEver()]);
+  return balanceOf(moneyIn, spent);
 }

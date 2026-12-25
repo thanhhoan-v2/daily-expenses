@@ -1,6 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { getBudget } from "@/features/budget/data";
+import { getBalance, getBudget } from "@/features/budget/data";
 import { findActiveCategory, getCategories, getDefaultCategory, getDefaultCategoryId } from "@/features/categories/data";
 import { getCategoryByNote, getExpense, getLatestExpense, getMonthExpenses } from "@/features/expenses/data";
 import type { RawExpense } from "@/features/expenses/input";
@@ -51,7 +51,7 @@ async function resolveExpenseId(ref: string | null): Promise<Result<string>> {
 export async function listExpenses(request: Request): Promise<Response> {
   const q = new URL(request.url).searchParams;
   const month = parseMonth(q.get("month")) ?? monthOf(todayIn(appTimeZone()));
-  const [expenses, byId, budget] = await Promise.all([getMonthExpenses(month), byIdMap(), getBudget()]);
+  const [expenses, byId, budget, balance] = await Promise.all([getMonthExpenses(month), byIdMap(), getBudget(), getBalance()]);
   const total = sum(expenses);
   const status = budgetStatus(total, budget);
   return json({
@@ -61,6 +61,7 @@ export async function listExpenses(request: Request): Promise<Response> {
     totalText: formatVnd(total),
     budget,
     remaining: status?.remaining ?? null,
+    balance,
     message: status
       ? `Spent ${formatVnd(total)}, ${status.over ? `${formatVnd(-status.remaining)} over` : `${formatVnd(status.remaining)} left`}`
       : `Spent ${formatVnd(total)}`,
@@ -83,14 +84,15 @@ async function readNewExpense(q: URLSearchParams): Promise<Result<RawExpense>> {
   return fail(`${line.message[0].toUpperCase()}${line.message.slice(1)} Categories: ${names.join(", ") || "none yet"}.`);
 }
 
-/** Notification text: "Em · phở bò", then what is left of the month's budget. */
+/** Notification text: "Em · phở bò", then the money left and what is left of the month's budget, each only when set. */
 async function describeAdded(e: Expense, byId: Map<string, Category>): Promise<string> {
-  const [expenses, budget] = await Promise.all([getMonthExpenses(monthOf(e.spentOn)), getBudget()]);
+  const [expenses, budget, balance] = await Promise.all([getMonthExpenses(monthOf(e.spentOn)), getBudget(), getBalance()]);
   const status = budgetStatus(sum(expenses), budget);
   const what = [byId.get(e.categoryId)?.name, e.note].filter(Boolean).join(" · ");
-  if (!status) return what;
-  const left = formatVnd(Math.abs(status.remaining));
-  return `${what}\n${status.over ? `${left} over budget` : `${left} left`} this month`;
+  const lines = [what];
+  if (balance !== null) lines.push(balance < 0 ? `${formatVnd(-balance)} below zero` : `You have ${formatVnd(balance)}`);
+  if (status) lines.push(status.over ? `${formatVnd(-status.remaining)} over budget this month` : `${formatVnd(status.remaining)} left this month`);
+  return lines.join("\n");
 }
 
 /** GET /api/expenses/{add|get|update|delete}?... */
