@@ -2,7 +2,7 @@ import { isYmd, type Ymd } from "@/lib/dates";
 import { isUuid } from "@/lib/ids";
 import { parseVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
-import type { SpendLimits } from "./summary";
+import type { SpendRange } from "./summary";
 
 export type ExpenseInput = { amount: number; categoryId: string; spentOn: Ymd; note: string | null };
 
@@ -71,13 +71,22 @@ export function parseMonthEdit(raw: RawMonthEdit, today: Ymd): Result<MonthEdit>
   return ok({ save, remove: raw.remove });
 }
 
-/** All empty means the defaults (null). */
-export function parseSpendLimits(raw: [string, string, string]): Result<SpendLimits | null> {
-  if (raw.every((r) => r.trim() === "")) return ok(null);
-  const [medium, high, top] = raw.map(parseVnd);
-  if (medium === null || high === null || top === null) return fail("Fill in all three amounts, or leave them all empty for the defaults.");
-  if (medium >= high || high >= top) return fail("Make each amount higher than the one above it.");
-  return ok([medium, high, top]);
+const MAX_RANGES = 10;
+const HEX = /^#[0-9a-f]{6}$/;
+
+/** The first range always starts at 0; the others may come in any order. */
+export function parseSpendRanges(raw: { from: string; color: string }[]): Result<SpendRange[]> {
+  if (raw.length === 0 || raw.length > MAX_RANGES) return fail(`Use 1 to ${MAX_RANGES} ranges.`);
+  const ranges: SpendRange[] = [];
+  for (const [i, r] of raw.entries()) {
+    const from = i === 0 ? 0 : parseVnd(r.from);
+    if (from === null) return fail("Enter an amount above 0 ₫ for every range, or remove the empty one.");
+    const color = r.color.toLowerCase();
+    if (!HEX.test(color)) return fail("Pick a color for every range.");
+    if (ranges.some((other) => other.from === from)) return fail("Two ranges start at the same amount. Change or remove one.");
+    ranges.push({ from, color });
+  }
+  return ok(ranges.sort((a, b) => a.from - b.from));
 }
 
 function parseAmount(raw: string): Result<number> {

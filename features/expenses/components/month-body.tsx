@@ -6,7 +6,7 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import type { Category } from "@/features/categories/types";
 import { formatDay, monthOf, type Ym, type Ymd } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { DayGroup, SpendLimits } from "../summary";
+import type { DayGroup, SpendRange } from "../summary";
 import { DayList } from "./day-list";
 import { MonthCalendar } from "./month-calendar";
 import { MonthHeader } from "./month-header";
@@ -29,7 +29,7 @@ export function MonthBody({
   today,
   days,
   byId,
-  limits,
+  ranges,
   summary,
   empty,
 }: {
@@ -38,7 +38,7 @@ export function MonthBody({
   today: Ymd;
   days: DayGroup[];
   byId: Map<string, Category>;
-  limits: SpendLimits;
+  ranges: SpendRange[];
   summary: ReactNode;
   empty: ReactNode;
 }) {
@@ -69,7 +69,7 @@ export function MonthBody({
       <Collapsible open={open} className="-mx-1 shrink-0">
         <CollapsibleContent>
           <div className="px-1 pt-3">
-            <MonthCalendar month={month} days={days} today={today} limits={limits} picked={picked} onPick={pick} />
+            <MonthCalendar month={month} days={days} today={today} ranges={ranges} picked={picked} onPick={pick} />
           </div>
           <ReceiptRule tone="amber" className="mx-1 mb-0" />
         </CollapsibleContent>
@@ -80,8 +80,8 @@ export function MonthBody({
         onAnimationEnd={() => setEntering(false)}
         className={cn("-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5", entering && "animate-appear")}
       >
-        {!open && (days.length > 0 ? <DayList days={days} byId={byId} today={today} limits={limits} /> : empty)}
-        {open && pickedDay.length > 0 && <DayList days={pickedDay} byId={byId} today={today} limits={limits} />}
+        {!open && (days.length > 0 ? <DayList days={days} byId={byId} today={today} ranges={ranges} /> : empty)}
+        {open && pickedDay.length > 0 && <DayList days={pickedDay} byId={byId} today={today} ranges={ranges} />}
         {open && pickedDay.length === 0 && (
           <p className="text-sm text-muted-foreground">{picked ? `${formatDay(picked, today)}: nothing spent` : "Nothing spent this month"}</p>
         )}

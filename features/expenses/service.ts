@@ -4,8 +4,8 @@ import type { Ymd } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
-import { EXPENSE_COLS, EXPENSES_TAG, SPEND_LIMITS_TAG, toExpense } from "./data";
-import { parseExpenseChange, parseMonthEdit, parseNewExpense, parseSpendLimits, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
+import { EXPENSE_COLS, EXPENSES_TAG, SPEND_RANGES_TAG, toExpense } from "./data";
+import { parseExpenseChange, parseMonthEdit, parseNewExpense, parseSpendRanges, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
 import type { Expense } from "./types";
 
 const GONE = "This expense no longer exists.";
@@ -72,11 +72,11 @@ export async function saveMonthEdit(raw: RawMonthEdit, today: Ymd): Promise<Resu
   return ok(null);
 }
 
-export async function setSpendLimits(raw: [string, string, string]): Promise<Result<null>> {
-  const limits = parseSpendLimits(raw);
-  if (!limits.ok) return limits;
-  const { error } = await db().from("settings").upsert({ id: 1, spend_limits: limits.data });
-  if (error) return dbFail("setSpendLimits", error);
-  revalidateTag(SPEND_LIMITS_TAG, { expire: 0 });
+export async function setSpendRanges(raw: { from: string; color: string }[]): Promise<Result<null>> {
+  const ranges = parseSpendRanges(raw);
+  if (!ranges.ok) return ranges;
+  const { error } = await db().from("settings").upsert({ id: 1, spend_ranges: ranges.data });
+  if (error) return dbFail("setSpendRanges", error);
+  revalidateTag(SPEND_RANGES_TAG, { expire: 0 });
   return ok(null);
 }

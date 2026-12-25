@@ -3,8 +3,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { monthRange, type Ym } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
+import { parseSpendRanges } from "./input";
 import { lastCategoryByNote, suggestNotes, type NoteSuggestions, type NoteUse } from "./suggestions";
-import { DEFAULT_SPEND_LIMITS, type SpendLimits } from "./summary";
+import { DEFAULT_SPEND_RANGES, type SpendRange } from "./summary";
 import type { Expense } from "./types";
 
 /** Cache tag on every expense read; `service.ts` expires it on each write. */
@@ -80,15 +81,18 @@ export const getNoteSuggestions = async (): Promise<NoteSuggestions> => suggestN
 
 export const getCategoryByNote = async (): Promise<Map<string, string>> => lastCategoryByNote(await getNoteUses());
 
-export const SPEND_LIMITS_TAG = "spend-limits";
+export const SPEND_RANGES_TAG = "spend-ranges";
 
-/** null when the user has not set their own. */
-export async function getSpendLimits(): Promise<SpendLimits | null> {
+export async function getSpendRanges(): Promise<SpendRange[]> {
   "use cache";
-  cacheTag(SPEND_LIMITS_TAG);
+  cacheTag(SPEND_RANGES_TAG);
   cacheLife("hours");
-  const { data, error } = await db().from("settings").select("spend_limits").eq("id", 1).maybeSingle();
-  if (error) throw new Error(`Load spend limits: ${error.message}`);
-  const v = (data as { spend_limits: unknown } | null)?.spend_limits;
-  return Array.isArray(v) && v.length === DEFAULT_SPEND_LIMITS.length && v.every((n) => typeof n === "number") ? (v as SpendLimits) : null;
+  const { data, error } = await db().from("settings").select("spend_ranges").eq("id", 1).maybeSingle();
+  if (error) throw new Error(`Load spend ranges: ${error.message}`);
+  const saved = (data as { spend_ranges: unknown } | null)?.spend_ranges;
+  if (saved == null) return DEFAULT_SPEND_RANGES;
+  if (!Array.isArray(saved)) throw new Error(`Unexpected spend ranges: ${JSON.stringify(saved)}`);
+  const ranges = parseSpendRanges(saved.map((r) => ({ from: String(r?.from), color: String(r?.color) })));
+  if (!ranges.ok) throw new Error(`Unexpected spend ranges: ${JSON.stringify(saved)}`);
+  return ranges.data;
 }

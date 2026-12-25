@@ -21,7 +21,7 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 | `destructive` | #cf2e33 | #ff6b6f | Errors, delete, over budget. Status only |
 | `rule-blue` | #2563eb | #60a5fa | Rule between the summary (or budget) and the categories |
 | `rule-amber` | #d97706 | #fbbf24 | Rule between the categories and the day list |
-| `spend-low` / `-medium` / `-high` / `-top` | #15803d / #1d4ed8 / #c2410c / #cf2e33 | #4ade80 / #60a5fa / #fb923c / #ff6b6f | Day totals by range. The limits are set in Settings; defaults 200.000, 500.000 and 1.000.000 ₫ (`DEFAULT_SPEND_LIMITS` in `summary.ts`) |
+| `text-spend` | the picked color, lightness at most 0.53 | lightness at least 0.75 | Day totals by range. The user picks ranges and colors in Settings (`SpendRange`, defaults in `summary.ts`); `spendStyle` sets the color and the class keeps it readable |
 
 No brand hue. Colour carries status, the two section rules and the spending level of a day total. Single expenses and category totals stay in ink.
 

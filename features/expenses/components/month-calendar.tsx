@@ -4,8 +4,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDay, monthGrid, type Ym, type Ymd } from "@/lib/dates";
 import { formatCompactVnd, formatVnd } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { spendLevel, spendRanges, type DayGroup, type SpendLimits } from "../summary";
-import { SPEND_TEXT } from "./spend-colors";
+import { rangeLabels, spendColor, type DayGroup, type SpendRange } from "../summary";
+import { spendStyle } from "./spend-style";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -13,14 +13,14 @@ export function MonthCalendar({
   month,
   days,
   today,
-  limits,
+  ranges,
   picked,
   onPick,
 }: {
   month: Ym;
   days: DayGroup[];
   today: Ymd;
-  limits: SpendLimits;
+  ranges: SpendRange[];
   picked: Ymd | null;
   onPick: (day: Ymd) => void;
 }) {
@@ -54,14 +54,21 @@ export function MonthCalendar({
               className={cn(day === today && "border-foreground")}
             >
               <span className={cn(day === today && "font-semibold")}>{i + 1}</span>
-              {total && <span className={cn("tnum self-end font-semibold tracking-tighter", day !== picked && SPEND_TEXT[spendLevel(total, limits)])}>{formatCompactVnd(total)}</span>}
+              {total && (
+                <span
+                  style={spendStyle(spendColor(total, ranges))}
+                  className={cn("tnum self-end font-semibold tracking-tighter", day !== picked && "text-spend")}
+                >
+                  {formatCompactVnd(total)}
+                </span>
+              )}
             </ToggleGroupItem>
           );
         })}
       </ToggleGroup>
-      <p aria-hidden className="flex justify-between pt-2 text-[11px] font-semibold">
-        {spendRanges(limits).map(({ level, label }) => (
-          <span key={level} className={SPEND_TEXT[level]}>
+      <p aria-hidden className="flex flex-wrap justify-between gap-x-3 gap-y-1 pt-2 text-[11px] font-semibold">
+        {rangeLabels(ranges).map((label, i) => (
+          <span key={label} style={spendStyle(ranges[i].color)} className="text-spend">
             {label}
           </span>
         ))}

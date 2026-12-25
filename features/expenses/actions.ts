@@ -7,7 +7,7 @@ import { appTimeZone } from "@/lib/db";
 import { field } from "@/lib/form-data";
 import type { FormState } from "@/lib/result";
 import type { RawMonthEdit } from "./input";
-import { createExpense, deleteExpense, saveMonthEdit, setSpendLimits, updateExpense } from "./service";
+import { createExpense, deleteExpense, saveMonthEdit, setSpendRanges, updateExpense } from "./service";
 
 /** Create, or update when the form carries an id. Success goes back to that month. */
 export async function saveExpenseAction(fd: FormData): Promise<FormState> {
@@ -35,8 +35,9 @@ export async function saveMonthEditAction(edit: RawMonthEdit, month: string): Pr
   redirect(m ? `/?m=${m}` : "/");
 }
 
-export async function saveSpendLimitsAction(fd: FormData): Promise<FormState> {
-  const res = await setSpendLimits([field(fd, "medium"), field(fd, "high"), field(fd, "top")]);
+export async function saveSpendRangesAction(fd: FormData): Promise<FormState> {
+  const colors = fd.getAll("color").map(String);
+  const res = await setSpendRanges(fd.getAll("from").map((from, i) => ({ from: String(from), color: colors[i] ?? "" })));
   if (!res.ok) return { error: res.error };
   revalidatePath("/");
   refresh();

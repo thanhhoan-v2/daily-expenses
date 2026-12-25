@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExpenseChange, parseNewExpense, parseMonthEdit, parseSpendLimits } from "./input";
+import { parseExpenseChange, parseNewExpense, parseMonthEdit, parseSpendRanges } from "./input";
 
 const CAT = "5e7aa258-05a7-4487-98fc-6f9afb1e7109";
 const today = "2026-12-12";
@@ -71,21 +71,33 @@ describe("parseMonthEdit", () => {
   });
 });
 
-describe("parseSpendLimits", () => {
-  it("reads three rising amounts", () => {
-    expect(parseSpendLimits(["50000", "200.000", "1.000.000"])).toEqual({ ok: true, data: [50_000, 200_000, 1_000_000] });
+describe("parseSpendRanges", () => {
+  const r = (from: string, color = "#16a34a") => ({ from, color });
+
+  it("starts the first range at 0 and sorts the rest", () => {
+    expect(parseSpendRanges([r(""), r("1.000", "#DC2626"), r("200")])).toEqual({
+      ok: true,
+      data: [
+        { from: 0, color: "#16a34a" },
+        { from: 200, color: "#16a34a" },
+        { from: 1000, color: "#dc2626" },
+      ],
+    });
   });
 
-  it("goes back to the defaults when all are empty", () => {
-    expect(parseSpendLimits(["", " ", ""])).toEqual({ ok: true, data: null });
+  it("allows one range, and up to ten", () => {
+    expect(parseSpendRanges([r("")]).ok).toBe(true);
+    expect(parseSpendRanges(Array.from({ length: 10 }, (_, i) => r(String(i)))).ok).toBe(true);
+    expect(parseSpendRanges(Array.from({ length: 11 }, (_, i) => r(String(i)))).ok).toBe(false);
+    expect(parseSpendRanges([]).ok).toBe(false);
   });
 
   it.each([
-    [["200", "", "1000"]],
-    [["0", "500", "1000"]],
-    [["500", "200", "1000"]],
-    [["200", "500", "500"]],
-  ] as [[string, string, string]][])("refuses %j", (raw) => {
-    expect(parseSpendLimits(raw).ok).toBe(false);
+    ["an empty amount", [r(""), r("")]],
+    ["a repeated amount", [r(""), r("200"), r("200")]],
+    ["a bad color", [r("", "red")]],
+    ["markup in a color", [r("", "#fff;}")]],
+  ])("refuses %s", (_, raw) => {
+    expect(parseSpendRanges(raw).ok).toBe(false);
   });
 });

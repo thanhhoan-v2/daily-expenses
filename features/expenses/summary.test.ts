@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetStatus, groupByDay, totalsByCategory, DEFAULT_SPEND_LIMITS, spendLevel, spendRanges } from "./summary";
+import { budgetStatus, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -74,24 +74,30 @@ describe("budgetStatus", () => {
   });
 });
 
-describe("spendLevel", () => {
+describe("spendColor", () => {
+  const [green, blue, orange, red] = DEFAULT_SPEND_RANGES.map((r) => r.color);
+
   it.each([
-    [1, "low"],
-    [199, "low"],
-    [200, "medium"],
-    [499, "medium"],
-    [500, "high"],
-    [999, "high"],
-    [1000, "top"],
-    [690_000, "top"],
-  ])("puts %d in %s", (total, level) => {
-    expect(spendLevel(total, DEFAULT_SPEND_LIMITS)).toBe(level);
+    [1, green],
+    [199, green],
+    [200, blue],
+    [500, orange],
+    [999, orange],
+    [1000, red],
+    [690_000, red],
+  ])("gives %d the color of its range", (total, color) => {
+    expect(spendColor(total, DEFAULT_SPEND_RANGES)).toBe(color);
+  });
+
+  it("works with a single range", () => {
+    expect(spendColor(50, [{ from: 0, color: "#123456" }])).toBe("#123456");
   });
 });
 
-describe("spendRanges", () => {
-  it("labels the ranges from the limits", () => {
-    expect(spendRanges(DEFAULT_SPEND_LIMITS).map((r) => r.label)).toEqual(["<200k", "200k-500k", "500k-1tr", "1tr+"]);
-    expect(spendRanges([50, 1500, 20_000]).map((r) => r.label)).toEqual(["<50k", "50k-1tr5", "1tr5-20tr", "20tr+"]);
+describe("rangeLabels", () => {
+  it("describes any number of ranges", () => {
+    expect(rangeLabels(DEFAULT_SPEND_RANGES)).toEqual(["<200k", "200k-500k", "500k-1tr", "1tr+"]);
+    expect(rangeLabels(DEFAULT_SPEND_RANGES.slice(0, 2))).toEqual(["<200k", "200k+"]);
+    expect(rangeLabels(DEFAULT_SPEND_RANGES.slice(0, 1))).toEqual(["Every day"]);
   });
 });

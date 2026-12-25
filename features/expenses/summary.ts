@@ -50,25 +50,24 @@ export function budgetStatus(spent: number, budget: number | null): BudgetStatus
 
 export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e.amount, 0);
 
-export type SpendLevel = "low" | "medium" | "high" | "top";
+/** Days from this total (in thousands) up to the next range get this color, a #rrggbb hex. */
+export type SpendRange = { from: number; color: string };
 
-/** Where medium, high and top start, in dong. */
-export type SpendLimits = [medium: number, high: number, top: number];
+/** Sorted, and the first one starts at 0. */
+export const DEFAULT_SPEND_RANGES: SpendRange[] = [
+  { from: 0, color: "#16a34a" },
+  { from: 200, color: "#2563eb" },
+  { from: 500, color: "#ea580c" },
+  { from: 1000, color: "#dc2626" },
+];
 
-export const DEFAULT_SPEND_LIMITS: SpendLimits = [200, 500, 1000];
+export const spendColor = (total: number, ranges: SpendRange[]) => (ranges.findLast((r) => total >= r.from) ?? ranges[0]).color;
 
-export function spendLevel(total: number, [medium, high, top]: SpendLimits): SpendLevel {
-  if (total >= top) return "top";
-  if (total >= high) return "high";
-  return total >= medium ? "medium" : "low";
-}
-
-export function spendRanges(limits: SpendLimits): { level: SpendLevel; label: string }[] {
-  const [medium, high, top] = limits.map(formatShortVnd);
-  return [
-    { level: "low", label: `<${medium}` },
-    { level: "medium", label: `${medium}-${high}` },
-    { level: "high", label: `${high}-${top}` },
-    { level: "top", label: `${top}+` },
-  ];
+export function rangeLabels(ranges: SpendRange[]): string[] {
+  if (ranges.length === 1) return ["Every day"];
+  return ranges.map(({ from }, i) => {
+    if (i === 0) return `<${formatShortVnd(ranges[1].from)}`;
+    const next = ranges[i + 1];
+    return next ? `${formatShortVnd(from)}-${formatShortVnd(next.from)}` : `${formatShortVnd(from)}+`;
+  });
 }
