@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExpenseChange, parseNewExpense } from "./input";
+import { parseExpenseChange, parseNewExpense, parseMonthEdit } from "./input";
 
 const CAT = "5e7aa258-05a7-4487-98fc-6f9afb1e7109";
 const today = "2026-12-12";
@@ -49,5 +49,24 @@ describe("parseExpenseChange", () => {
     expect(parseExpenseChange({})).toMatchObject({ ok: false });
     expect(parseExpenseChange({ amount: "abc" })).toMatchObject({ ok: false });
     expect(parseExpenseChange({ categoryId: "Food" })).toMatchObject({ ok: false });
+  });
+});
+
+describe("parseMonthEdit", () => {
+  const a = "11111111-1111-4111-8111-111111111111";
+  const row = { id: a, amount: "45000", categoryId: a, spentOn: "2026-12-24", note: "" };
+
+  it("validates every expense like the form does", () => {
+    expect(parseMonthEdit({ save: [row], remove: [a] }, "2026-12-25")).toEqual({
+      ok: true,
+      data: { save: [{ id: a, amount: 45000, categoryId: a, spentOn: "2026-12-24", note: null }], remove: [a] },
+    });
+    expect(parseMonthEdit({ save: [row, { ...row, amount: "0" }], remove: [] }, "2026-12-25").ok).toBe(false);
+  });
+
+  it("refuses bad ids and an empty edit", () => {
+    expect(parseMonthEdit({ save: [{ ...row, id: "x" }], remove: [] }, "2026-12-25").ok).toBe(false);
+    expect(parseMonthEdit({ save: [], remove: ["x"] }, "2026-12-25").ok).toBe(false);
+    expect(parseMonthEdit({ save: [], remove: [] }, "2026-12-25").ok).toBe(false);
   });
 });

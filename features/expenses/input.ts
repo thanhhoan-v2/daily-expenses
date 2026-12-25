@@ -13,6 +13,10 @@ export type RawExpense = {
   note?: string | null;
 };
 
+/** Expenses to write, each with its id, and ids to delete. New ones get their id in the browser, so a retry can't add them twice. */
+export type RawMonthEdit = { save: (RawExpense & { id: string })[]; remove: string[] };
+export type MonthEdit = { save: (ExpenseInput & { id: string })[]; remove: string[] };
+
 const MAX_NOTE = 200;
 
 /** A new expense. The date defaults to today; an empty note is stored as null. */
@@ -51,6 +55,19 @@ export function parseExpenseChange(raw: RawExpense): Result<Partial<ExpenseInput
   }
   if (Object.keys(out).length === 0) return fail("Nothing to change: give an amount, category, date or note.");
   return ok(out);
+}
+
+export function parseMonthEdit(raw: RawMonthEdit, today: Ymd): Result<MonthEdit> {
+  const save: MonthEdit["save"] = [];
+  for (const { id, ...fields } of raw.save) {
+    if (!isUuid(id)) return fail("Reload the page and try again.");
+    const expense = parseNewExpense(fields, today);
+    if (!expense.ok) return expense;
+    save.push({ id, ...expense.data });
+  }
+  if (!raw.remove.every(isUuid)) return fail("Reload the page and try again.");
+  if (save.length + raw.remove.length === 0) return fail("Nothing to change.");
+  return ok({ save, remove: raw.remove });
 }
 
 function parseAmount(raw: string): Result<number> {

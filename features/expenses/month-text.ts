@@ -1,0 +1,149 @@
+import type { Category } from "@/features/categories/types";
+import { isYmd, monthOf, type Ym, type Ymd } from "@/lib/dates";
+import { formatShortVnd, parseShortVnd } from "@/lib/money";
+import { parseNewExpense, type ExpenseInput } from "./input";
+import { noteKey } from "./suggestions";
+import type { Expense } from "./types";
+
+export type MonthTextContext = {
+  month: Ym;
+  today: Ymd;
+  expenses: Expense[];
+  categories: Category[];
+  // By noteKey.
+  guesses: Map<string, string>;
+};
+
+export type MonthPlan = {
+  added: ExpenseInput[];
+  changed: (ExpenseInput & { id: string })[];
+  removed: string[];
+};
+
+export type MonthReading = { ok: true; plan: MonthPlan } | { ok: false; line: number; message: string };
+
+const DAY = /^(\d{1,2})\/(\d{1,2})$/;
+
+const dayHeading = (d: Ymd) => `${d.slice(8)}/${d.slice(5, 7)}`;
+const oneLine = (note: string | null) => (note ?? "").replace(/\s+/g, " ").trim();
+const keyByCategory = (categories: Category[]) => new Map(categories.map((c) => [c.id, noteKey(c.name)]));
+
+export function writeMonthText({ month, today, expenses, categories }: Omit<MonthTextContext, "guesses">): { text: string; caret: number } {
+  const names = new Map(categories.map((c) => [c.id, c.name]));
+  const days = new Map<Ymd, string[]>();
+  if (month === monthOf(today)) days.set(today, [""]);
+  for (const e of expenses) {
+    const line = [formatShortVnd(e.amount), oneLine(e.note), `#${oneLine(names.get(e.categoryId) ?? "Unknown")}`].filter(Boolean).join(" ");
+    days.set(e.spentOn, [...(days.get(e.spentOn) ?? []), line]);
+  }
+  const text = [...days].map(([day, lines]) => [dayHeading(day), ...lines].join("\n")).join("\n\n");
+  return { text, caret: text.indexOf("\n") + 1 };
+}
+
+// Compares with the expenses the text was written from, not the database, so one added meanwhile by a Shortcut is not taken for a deleted line.
+export function readMonthText(text: string, ctx: MonthTextContext): MonthReading {
+  const used = new Set(ctx.expenses.map((e) => e.categoryId));
+  const usedDays = new Set(ctx.expenses.map((e) => e.spentOn));
+  // Active ones last, so they win when an archived category has the same name.
+  const usable = ctx.categories.filter((c) => !c.archived || used.has(c.id)).sort((a, b) => Number(b.archived) - Number(a.archived));
+  const idByName = new Map(usable.map((c) => [noteKey(c.name), c.id]));
+  const usableIds = new Set(usable.map((c) => c.id));
+
+  const typed: ExpenseInput[] = [];
+  let day: Ymd | null = ctx.month === monthOf(ctx.today) ? ctx.today : null;
+
+  for (const [line, raw] of text.normalize("NFC").split("\n").entries()) {
+    const content = raw.trim();
+    if (!content) continue;
+    const stop = (message: string): MonthReading => ({ ok: false, line, message: `"${shorten(content)}": ${message}` });
+
+    const heading = DAY.exec(content);
+    if (heading) {
+      const date = `${ctx.month.slice(0, 4)}-${heading[2].padStart(2, "0")}-${heading[1].padStart(2, "0")}`;
+      if (monthOf(date) !== ctx.month) return stop(`use a day in this month, like 01/${ctx.month.slice(5)}.`);
+      if (!isYmd(date)) return stop("this is not a real date.");
+      if (date > ctx.today && !usedDays.has(date)) return stop("this day is in the future.");
+      day = date;
+      continue;
+    }
+    if (!day) return stop(`put a day above it, like 01/${ctx.month.slice(5)}.`);
+
+    const { body, category } = splitCategory(content, (name) => idByName.has(noteKey(name)));
+    const money = splitAmount(body);
+    if (!money) return stop("start with an amount, like 45 or 45k.");
+
+    const guess = ctx.guesses.get(noteKey(money.note));
+    const categoryId = category === null ? (guess && usableIds.has(guess) ? guess : null) : (idByName.get(noteKey(category)) ?? null);
+    if (!categoryId) return stop(category ? `there is no category called ${category}.` : "add a category, like #name.");
+
+    const input = parseNewExpense({ amount: String(money.amount), categoryId, spentOn: day, note: money.note }, ctx.today);
+    if (!input.ok) return stop(input.error);
+    typed.push(input.data);
+  }
+  return { ok: true, plan: planChanges(ctx, typed) };
+}
+
+export function setLineCategory(text: string, caret: number, name: string, categories: Category[]): { text: string; caret: number } {
+  const start = text.lastIndexOf("\n", caret - 1) + 1;
+  const newline = text.indexOf("\n", caret);
+  const end = newline === -1 ? text.length : newline;
+  const content = text.slice(start, end).trim();
+  if (!content || DAY.test(content)) return { text, caret };
+  const known = new Set(categories.map((c) => noteKey(c.name)));
+  const line = `${splitCategory(content, (n) => known.has(noteKey(n))).body} #${name}`.trim();
+  return { text: text.slice(0, start) + line + text.slice(end), caret: start + line.length };
+}
+
+// Notes and category names can both hold a "#", so the first one that starts a known name wins.
+function splitCategory(content: string, isKnown: (name: string) => boolean): { body: string; category: string | null } {
+  const marks = [...content.matchAll(/(?<=^|\s)#/g)].map((m) => m.index);
+  if (marks.length === 0) return { body: content, category: null };
+  const at = marks.find((i) => isKnown(content.slice(i + 1))) ?? marks[marks.length - 1];
+  return { body: content.slice(0, at).trim(), category: content.slice(at + 1).trim() };
+}
+
+function splitAmount(body: string): { amount: number; note: string } | null {
+  const words = body.split(/\s+/);
+  const first = parseShortVnd(words[0]);
+  if (first !== null) return { amount: first, note: words.slice(1).join(" ") };
+  const last = parseShortVnd(words[words.length - 1]);
+  return last === null ? null : { amount: last, note: words.slice(0, -1).join(" ") };
+}
+
+// Closest match first, so an edited line keeps its expense instead of becoming a delete and an add.
+function planChanges({ expenses, categories }: MonthTextContext, typed: ExpenseInput[]): MonthPlan {
+  const names = keyByCategory(categories);
+  const day = (e: Expense, t: ExpenseInput) => e.spentOn === t.spentOn;
+  const amount = (e: Expense, t: ExpenseInput) => e.amount === t.amount;
+  const note = (e: Expense, t: ExpenseInput) => oneLine(e.note).normalize("NFC") === (t.note ?? "");
+  const category = (e: Expense, t: ExpenseInput) => names.get(e.categoryId) === names.get(t.categoryId);
+  const hasNote = (_: Expense, t: ExpenseInput) => t.note !== null;
+
+  const left = new Set(expenses);
+  const unmatched = new Set(typed);
+  const changed: MonthPlan["changed"] = [];
+  const pair = (rules: ((e: Expense, t: ExpenseInput) => boolean)[], onMatch: (e: Expense, t: ExpenseInput) => void) => {
+    for (const t of unmatched) {
+      for (const e of left) {
+        if (!rules.every((same) => same(e, t))) continue;
+        left.delete(e);
+        unmatched.delete(t);
+        onMatch(e, t);
+        break;
+      }
+    }
+  };
+  const change = (e: Expense, t: ExpenseInput) => {
+    changed.push({ ...t, id: e.id, categoryId: category(e, t) ? e.categoryId : t.categoryId });
+  };
+
+  pair([day, amount, note, category], () => {});
+  pair([day, note, category], change);
+  pair([day, note, hasNote], change);
+  pair([day, amount, category], change);
+  pair([day, amount], change);
+  pair([amount, note, category], change);
+  return { added: [...unmatched], changed, removed: [...left].map((e) => e.id) };
+}
+
+const shorten = (s: string) => (s.length > 24 ? `${s.slice(0, 23)}…` : s);

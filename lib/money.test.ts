@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatVnd, parseVnd } from "./money";
+import { formatShortVnd, formatVnd, parseShortVnd, parseVnd } from "./money";
 
 const nbsp = (s: string) => s.replace(/\u00a0/g, " ");
 
@@ -29,5 +29,41 @@ describe("formatVnd", () => {
   it("formats in vi-VN with dot grouping and the dong sign", () => {
     expect(nbsp(formatVnd(45000))).toBe("45.000 ₫");
     expect(nbsp(formatVnd(0))).toBe("0 ₫");
+  });
+});
+
+describe("parseShortVnd", () => {
+  it.each([
+    ["45k", 45_000],
+    ["45K", 45_000],
+    ["45k5", 45_500],
+    ["1tr", 1_000_000],
+    ["1tr2", 1_200_000],
+    ["1tr25", 1_250_000],
+    ["1.5tr", 1_500_000],
+    ["1,5m", 1_500_000],
+    ["45.000", 45_000],
+    ["45000", 45_000],
+    ["505", 505],
+    ["500đ", 500],
+  ])("reads %s", (text, amount) => {
+    expect(parseShortVnd(text)).toBe(amount);
+  });
+
+  it.each(["0", "0k", "k", "phở", "1.200k", "4.50", "45kg", ""])("refuses %s", (text) => {
+    expect(parseShortVnd(text)).toBeNull();
+  });
+});
+
+describe("formatShortVnd", () => {
+  it("writes the usual shorthand", () => {
+    expect(formatShortVnd(45_000)).toBe("45k");
+    expect(formatShortVnd(1_200_000)).toBe("1tr2");
+    expect(formatShortVnd(45_500)).toBe("45.500");
+    expect(formatShortVnd(505)).toBe("505");
+  });
+
+  it.each([1, 999, 1000, 45_500, 999_000, 1_000_000, 1_005_000, 1_250_000, 12_345_678, 1_000_000_000_000])("reads back as %d", (n) => {
+    expect(parseShortVnd(formatShortVnd(n))).toBe(n);
   });
 });

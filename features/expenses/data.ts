@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { monthRange, type Ym } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
-import { suggestNotes, type NoteSuggestions } from "./suggestions";
+import { lastCategoryByNote, suggestNotes, type NoteSuggestions, type NoteUse } from "./suggestions";
 import type { Expense } from "./types";
 
 /** Cache tag on every expense read; `service.ts` expires it on each write. */
@@ -36,7 +36,9 @@ export async function getMonthExpenses(ym: Ym): Promise<Expense[]> {
     .gte("spent_on", start)
     .lt("spent_on", end)
     .order("spent_on", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    // Expenses saved together from the text editor share a created_at.
+    .order("id");
   if (error) throw new Error(`Load expenses: ${error.message}`);
   return data.map(toExpense);
 }
@@ -58,8 +60,8 @@ export async function getLatestExpense(): Promise<Expense | null> {
   return data[0] ? toExpense(data[0]) : null;
 }
 
-/** Note suggestions per category, ranked from the most recent 500 notes. */
-export async function getNoteSuggestions(): Promise<NoteSuggestions> {
+/** The most recent 500 notes. */
+async function getNoteUses(): Promise<NoteUse[]> {
   "use cache";
   cacheTag(EXPENSES_TAG);
   cacheLife("hours");
@@ -70,7 +72,9 @@ export async function getNoteSuggestions(): Promise<NoteSuggestions> {
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw new Error(`Load note suggestions: ${error.message}`);
-  return suggestNotes(
-    data.map((r) => ({ categoryId: String(r.category_id), note: String(r.note), createdAt: String(r.created_at) })),
-  );
+  return data.map((r) => ({ categoryId: String(r.category_id), note: String(r.note), createdAt: String(r.created_at) }));
 }
+
+export const getNoteSuggestions = async (): Promise<NoteSuggestions> => suggestNotes(await getNoteUses());
+
+export const getCategoryByNote = async (): Promise<Map<string, string>> => lastCategoryByNote(await getNoteUses());

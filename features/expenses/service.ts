@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
 import { EXPENSE_COLS, EXPENSES_TAG, toExpense } from "./data";
-import { parseExpenseChange, parseNewExpense, type ExpenseInput, type RawExpense } from "./input";
+import { parseExpenseChange, parseMonthEdit, parseNewExpense, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
 import type { Expense } from "./types";
 
 const GONE = "This expense no longer exists.";
@@ -52,4 +52,22 @@ export async function deleteExpense(id: string): Promise<Result<Expense>> {
   if (data.length === 0) return fail(GONE, 404);
   changed();
   return ok(toExpense(data[0]));
+}
+
+/** Saves before deleting: if the delete fails nothing is lost, and saving again finishes the job. */
+export async function saveMonthEdit(raw: RawMonthEdit, today: Ymd): Promise<Result<null>> {
+  const edit = parseMonthEdit(raw, today);
+  if (!edit.ok) return edit;
+  const { save, remove } = edit.data;
+  if (save.length > 0) {
+    const { error } = await db().from("expenses").upsert(save.map((e) => ({ id: e.id, ...toRow(e) })));
+    if (error) return dbFail("saveMonthEdit save", error);
+    changed();
+  }
+  if (remove.length > 0) {
+    const { error } = await db().from("expenses").delete().in("id", remove);
+    if (error) return dbFail("saveMonthEdit delete", error);
+    changed();
+  }
+  return ok(null);
 }

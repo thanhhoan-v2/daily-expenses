@@ -6,7 +6,8 @@ import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { field } from "@/lib/form-data";
 import type { FormState } from "@/lib/result";
-import { createExpense, deleteExpense, updateExpense } from "./service";
+import type { RawMonthEdit } from "./input";
+import { createExpense, deleteExpense, saveMonthEdit, updateExpense } from "./service";
 
 /** Create, or update when the form carries an id. Success goes back to that month. */
 export async function saveExpenseAction(fd: FormData): Promise<FormState> {
@@ -20,6 +21,14 @@ export async function saveExpenseAction(fd: FormData): Promise<FormState> {
 
 export async function deleteExpenseAction(id: string, month: string): Promise<FormState> {
   const res = await deleteExpense(id);
+  if (!res.ok) return { error: res.error };
+  revalidatePath("/");
+  const m = parseMonth(month);
+  redirect(m ? `/?m=${m}` : "/");
+}
+
+export async function saveMonthEditAction(edit: RawMonthEdit, month: string): Promise<FormState> {
+  const res = await saveMonthEdit(edit, todayIn(appTimeZone()));
   if (!res.ok) return { error: res.error };
   revalidatePath("/");
   const m = parseMonth(month);

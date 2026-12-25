@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Settings } from "lucide-react";
+import { ChevronLeft, ChevronRight, Settings, SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatMonth, shiftMonth, type Ym } from "@/lib/dates";
 
@@ -20,6 +20,11 @@ export function MonthHeader({ month, canGoNext }: { month: Ym; canGoNext: boolea
         </Button>
       )}
       <Button asChild variant="ghost" size="icon-lg" className="ml-auto">
+        <Link href={`/edit?m=${month}`} transitionTypes={["sheet-open"]} aria-label="Edit this month as text">
+          <SquarePen />
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="icon-lg">
         <Link href="/settings" transitionTypes={["forward"]} aria-label="Settings">
           <Settings />
         </Link>

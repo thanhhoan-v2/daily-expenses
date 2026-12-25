@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggestNotes, type NoteUse } from "./suggestions";
+import { lastCategoryByNote, suggestNotes, type NoteUse } from "./suggestions";
 
 const u = (categoryId: string, note: string, createdAt: string): NoteUse => ({ categoryId, note, createdAt });
 
@@ -47,5 +47,16 @@ describe("suggestNotes", () => {
 
   it("has no entry for a category never used", () => {
     expect(suggestNotes([u("food", "Phở", "2026-12-01T01:00:00Z")]).coffee).toBeUndefined();
+  });
+});
+
+describe("lastCategoryByNote", () => {
+  it("remembers the latest category of a note, whatever its case or spacing", () => {
+    const last = lastCategoryByNote([
+      { categoryId: "new", note: "Cà  phê", createdAt: "2026-12-02" },
+      { categoryId: "old", note: "cà phê", createdAt: "2026-12-01" },
+      { categoryId: "old", note: "  ", createdAt: "2026-12-03" },
+    ]);
+    expect([...last]).toEqual([["cà phê", "new"]]);
   });
 });
