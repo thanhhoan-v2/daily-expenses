@@ -15,7 +15,7 @@ Design system: `docs/design-system.md` is the source of truth for tokens and rul
 
 ## Direction (user's choice, 2026-12-25)
 
-Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the prototype was blue). Expressive motion; Vitest for logic, no Playwright.
+Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the prototype was blue). Expressive motion, but the bill never slides or scrolls down (removed at the user's request, 2026-12-25); Vitest for logic, no Playwright.
 
 ## Motion gotchas (verified 2026-12-25)
 

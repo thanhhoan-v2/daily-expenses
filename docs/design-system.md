@@ -47,7 +47,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |
 | Confirmation | `ConfirmButton` (tap twice) instead of a dialog |
 | Saved / removed | `toast.success()` (Sonner, top-center) |
-| Loading | `ReceiptLoading` on home (paper feeding, blinking light); `Skeleton` shapes for forms and settings |
+| Loading | `ReceiptLoading` on home (still paper, blinking light); `Skeleton` shapes for forms and settings |
 | Nothing yet | `Empty` with a title that names what is missing and a line that says what to do |
 
 ## Mobile Safari rules
@@ -64,8 +64,8 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 
 | Moment | Motion |
 |---|---|
-| Loading home | Paper drops from the slot and keeps feeding until data arrives |
-| First view, or another month | The receipt prints in 14 steps (700ms) from the length the loading paper had; barcode bars grow |
+| Loading home | The paper stays still; the slot light blinks until data arrives |
+| First view, or another month | The receipt appears in place, no slide; barcode bars grow |
 | After a save or delete | No reprint: the total counts from the old amount, a new line types itself in |
 | Opening / closing a form | Sheet slides up (380ms) / down (240ms) over the still home screen |
 | Settings | Slides in from the right, back out to the right (280ms) |
