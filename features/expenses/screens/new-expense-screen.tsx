@@ -1,13 +1,12 @@
-import { connection } from "next/server";
 import { getCategories } from "@/features/categories/data";
-import { todayIn } from "@/lib/dates";
-import { appTimeZone } from "@/lib/db";
+import { getToday } from "@/lib/today";
 import { ExpenseForm } from "../components/expense-form";
 import { getNoteSuggestions } from "../data";
 
-export async function NewExpenseScreen() {
-  await connection();
-  const today = todayIn(appTimeZone());
+export async function NewExpenseScreen({ searchParams }: { searchParams: Promise<unknown> }) {
+  // Unlike connection(), this keeps the build off the database but still lets a link preload the form.
+  await searchParams;
+  const today = await getToday();
   const [all, suggestions] = await Promise.all([getCategories(), getNoteSuggestions()]);
   const categories = all.filter((c) => !c.archived);
   return (

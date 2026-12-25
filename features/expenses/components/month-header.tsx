@@ -9,7 +9,7 @@ export function MonthHeader({ month, canGoNext }: { month: Ym; canGoNext: boolea
     <PageHeader
       leading={
         <Button asChild variant="ghost" size="icon-lg">
-          <Link href={`/?m=${shiftMonth(month, -1)}`} aria-label="Previous month">
+          <Link href={`/?m=${shiftMonth(month, -1)}`} prefetch={true} aria-label="Previous month">
             <ChevronLeft />
           </Link>
         </Button>

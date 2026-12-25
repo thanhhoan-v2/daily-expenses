@@ -2,9 +2,9 @@ import { connection } from "next/server";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
-import { formatMonth, monthOf, parseMonth, todayIn } from "@/lib/dates";
-import { appTimeZone } from "@/lib/db";
+import { formatMonth, monthOf, parseMonth } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
+import { getToday } from "@/lib/today";
 import { BudgetMeter } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
 import { DayList } from "../components/day-list";
@@ -15,11 +15,12 @@ import { budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
 export async function MonthScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { m } = await searchParams;
-  await connection();
-  const today = todayIn(appTimeZone());
+  const today = await getToday();
   const thisMonth = monthOf(today);
   const requested = parseMonth(m);
   const month = requested && requested <= thisMonth ? requested : thisMonth;
+  // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
+  if (month === thisMonth) await connection();
 
   const [expenses, categories, budget] = await Promise.all([getMonthExpenses(month), getCategories(), getBudget()]);
   const byId = new Map(categories.map((c) => [c.id, c]));

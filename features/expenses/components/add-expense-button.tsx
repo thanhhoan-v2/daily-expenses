@@ -7,7 +7,7 @@ export function AddExpenseButton() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 mx-auto flex max-w-md justify-end pb-[calc(20px+env(safe-area-inset-bottom,0px))] pr-[calc(20px+env(safe-area-inset-right,0px))]">
       <Button asChild size="fab" className="pointer-events-auto">
-        <Link href="/new" aria-label="Add expense">
+        <Link href="/new" prefetch={true} aria-label="Add expense">
           <Plus strokeWidth={2} />
         </Link>
       </Button>
