@@ -74,7 +74,7 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 
 - What to animate on home is decided by `receiptChange` (tested), not by the components.
 - Screen moves: wrap the page in `Screen` and give the link `transitionTypes={["sheet-open" | "sheet-close" | "forward" | "back"]}`. The browser's own back gesture does not animate (React skips it).
-- `prefers-reduced-motion`: everything becomes a 180ms fade, in one rule at the end of `globals.css`. New animations are covered by it.
+- `prefers-reduced-motion` is ignored on purpose: every animation plays in full even with Reduce Motion on. Do not add a fallback. Sonner has its own, undone at the end of `globals.css`; check any new library for one.
 
 ## Copy
 

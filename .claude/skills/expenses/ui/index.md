@@ -19,7 +19,7 @@ Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the 
 
 ## Motion gotchas (verified 2026-12-25)
 
-- The user's Mac has Reduce Motion on, so Chrome shows only fades. Emulate `prefersReducedMotion: "no-preference"` to see the real motion, and `"reduce"` to check the fallback.
+- Full motion always plays, even with Reduce Motion on (user's choice, 2026-12-25; their Mac has it on). After adding an animation or a UI library, emulate `prefersReducedMotion: "reduce"` and check that nothing is cut.
 - With Cache Components, Next.js hides a left screen and shows it again later, which restarts its CSS animations. `MonthReceipt` drops its animation classes after 1.2s for that reason; do the same for any animation that must not replay.
 - Hard loads block chrome-devtools screenshots until the page finishes. To catch a loading state, slow the database and set `location.href` from `evaluate_script`.
 
