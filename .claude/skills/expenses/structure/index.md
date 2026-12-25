@@ -35,6 +35,10 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 - A bare number is literal dong (`45` is 45 ₫, `45k` is 45.000 ₫): the user's own data holds small amounts such as 505 with a 5.000 budget (seen 2026-12-25), so never refuse or scale them.
 - A new field on expenses must be added to the line format too, and to the round trip test.
 
+## List or calendar on home
+
+`/?m=YYYY-MM&view=calendar` shows the calendar; anything else is the list. Build these links with `monthHref` (`month-view.ts`) so the view survives a month change. Saving or closing a form goes back to `/?m=`, which is the list. There is no income in the data, so no income or difference totals.
+
 ## Add a feature
 
 Create `features/<name>/` with only the files it needs, following the same names. Cross-feature imports go through another feature's `data.ts`, `types.ts` or `components/`, never its `service.ts` internals or `db`. Pure logic gets a `*.test.ts` next to it (Vitest picks up `features/**`).
