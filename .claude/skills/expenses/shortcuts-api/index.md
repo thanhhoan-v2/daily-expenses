@@ -33,6 +33,14 @@ GET /api/categories/delete?category=<name|id>          archives
 
 Undo: a one-step shortcut opening `.../api/expenses/delete?id=last`. Month check: `.../api/expenses` → `message`.
 
+## iPhone Shortcut: log a payment from a screenshot
+
+Extends the user's own shortcut (screenshot trigger, extract text, Use Model, save to the album "Tiền"). Not tested on a phone yet.
+
+- Use Model returns a Dictionary with `amount` in full dong, `note` and `category` (one of `names` from `/api/categories`); amount 0 means not a completed payment.
+- The shortcut, not the model, divides by 1.000 (the user logs in thousands), then uses Round Number: the API drops every non-digit, so `45.5` would become 455.
+- A Show Alert with Cancel comes before the add: screenshots also show prices, balances and incoming transfers.
+
 ## Test locally
 
 Start the app and curl each endpoint (quote URLs in zsh, `?` globs). Check status codes and `message`, then confirm the row in the DB or the home screen.

@@ -32,7 +32,7 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 - New lines get their id in the browser and are upserted, so retrying a failed save cannot add them twice.
 - `MonthTextForm` needs its key: Next.js keeps a closed screen's state, and old text compared with new expenses would read as deletes.
 - Category of a line: the typed `#name`, else the last category used for that note, else the default category from Settings, else the line is flagged. A mistyped `#name` is always flagged.
-- A bare number is literal dong (`45` is 45 ₫, `45k` is 45.000 ₫): the user's own data holds small amounts such as 505 with a 5.000 budget (seen 2026-12-25), so never refuse or scale them.
+- The user logs in thousands: their `45` means 45.000 ₫ (confirmed 2026-12-25). The app does not know this: it stores and shows 45 ₫, and `45k` in the text editor becomes 45.000 units, 1.000 times too much for them. Never refuse or rescale bare numbers. Anything that brings in real dong amounts divides by 1.000 first.
 - A new field on expenses must be added to the line format too, and to the round trip test.
 
 ## List or calendar on home
