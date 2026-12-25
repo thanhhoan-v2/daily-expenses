@@ -48,6 +48,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a ".000 ₫" addon. 40px tall, 16px text |
 | Month as calendar | `MonthCalendar`: `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, coloured by `spendLevel`, with a key under the grid; the picked day stays in inverted ink. Today has an ink border, the picked day is inverted and its expenses list below. Tapping the month title opens and closes it |
+| Reload | `ReloadButton` beside the total: turns at least once, stays silent on success, toast on no connection |
 | Month as text | `Textarea` filling the screen, a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
 | Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |
 | Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |

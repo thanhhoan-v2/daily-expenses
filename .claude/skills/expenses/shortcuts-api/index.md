@@ -15,6 +15,7 @@ GET /api/expenses/get?id=<id|last>
 GET /api/expenses/update?id=<id|last>&amount=&category=&note=&date=   only given fields; note= clears
 GET /api/expenses/delete?id=<id|last>
 GET /api/categories
+GET /api/version?month=YYYY-MM&have=<version>       polled by the open app; 204 when unchanged
 GET /api/categories/add?name=Cà phê&icon=coffee
 GET /api/categories/update?category=<name|id>&name=&icon=
 GET /api/categories/delete?category=<name|id>          archives

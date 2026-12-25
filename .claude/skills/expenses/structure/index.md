@@ -47,8 +47,14 @@ Create `features/<name>/` with only the files it needs, following the same names
 
 Behaviour must not change: run `pnpm test && pnpm typecheck && pnpm lint && pnpm build` before and after. Update `AGENTS.md` Layout and this file in the same change.
 
-## Preloaded screens
+## Data use, caching and reloading
 
-The home screen preloads the add form and the previous month with `<Link prefetch={true}>`. The current month stays behind `connection()` so Shortcut writes show up on the next navigation. `/new` awaits `searchParams` only to keep the build off the database.
+The user pays for 4G data, so every request has to earn its place (2026-12-25).
 
-To check preloading (verified 2026-12-25): run a production build (`next dev` does not preload), open `/`, wait a few seconds, set the browser offline, tap. A preloaded screen still opens with its data.
+- `staleTimes` in `next.config.ts` keeps visited screens in memory for the session; coming back to one costs no download. Saves (`revalidatePath`) and `router.refresh()` clear them all.
+- `useAutoReload` (`hooks/use-reload.ts`) keeps home correct: `/api/version?month=&have=` answers 204 with no body when nothing changed, about 0.3 KB. It runs every 5 seconds while the app is visible and touched in the last 2 minutes, and at once on return. Only a different version triggers `router.refresh()`.
+- Anything new that home shows must go into `getMonthVersion` (`features/expenses/version.ts`), or the open app will not notice it change.
+- Never call `router.refresh()` without asking for the version first: offline it leaves the app for the browser's error page.
+- Only the add form is preloaded (`<Link prefetch={true}>`). Last month was too, but it cost data on every open for a screen that is rarely visited. `/new` awaits `searchParams` only to keep the build off the database.
+- Measure before and after a change with `performance.getEntriesByType("resource")` and `transferSize` on a production build. Live baseline before this work: reopening 20 KB, each return to home 6 KB.
+- To check preloading: run a production build (`next dev` does not preload), open `/`, wait a few seconds, set the browser offline, tap Add expense.
