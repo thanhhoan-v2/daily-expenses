@@ -24,6 +24,10 @@ Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `compon
 6. API: `features/shortcuts-api/expenses.ts` (query param) and `serialize.ts`; document it in `endpoints.ts` and topic `shortcuts-api`.
 7. Checks from `AGENTS.md`, then look at it (topic `ui`).
 
+## Future dates (2026-12-25)
+
+An expense may have any date. Home opens later months up to the last one with an expense (`getLastMonth`). A month's total and its budget count planned expenses at once; only the balance waits for the date.
+
 ## Month as text (`/edit?m=YYYY-MM`)
 
 The whole month as plain text, opened from the pencil on home: `25/12` headings, then lines like `45k phở bò #Ăn uống`. `month-text.ts` (pure, tested) writes the text, reads it and works out what was added, changed or removed; `saveMonthEdit` in `service.ts` applies it.
