@@ -15,13 +15,17 @@ Design system: `docs/design-system.md` is the source of truth for tokens and rul
 
 ## Direction (user's choice, 2026-12-25)
 
-Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the prototype was blue). Expressive motion, but the bill never slides or scrolls down (removed at the user's request, 2026-12-25); Vitest for logic, no Playwright.
+Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the prototype was blue). Expressive motion, but the bill never slides or scrolls down (removed at the user's request, 2026-12-25). Later the same day they asked for coloured section rules and for the toast to take less space on a phone. Vitest for logic, no Playwright.
 
 ## Motion gotchas (verified 2026-12-25)
 
 - Full motion always plays, even with Reduce Motion on (user's choice, 2026-12-25; their Mac has it on). After adding an animation or a UI library, emulate `prefersReducedMotion: "reduce"` and check that nothing is cut.
 - With Cache Components, Next.js hides a left screen and shows it again later, which restarts its CSS animations. `MonthReceipt` drops its animation classes after 1.2s for that reason; do the same for any animation that must not replay.
 - Hard loads block chrome-devtools screenshots until the page finishes. To catch a loading state, slow the database and set `location.href` from `evaluate_script`.
+
+## Toast gotcha (verified 2026-12-25)
+
+On phones Sonner makes the toaster 100% wide and then shifts it by the left offset, so a `fit-content` toast lands 16px off centre. `mobileOffset` sets `left: 0, right: 0` for that reason. The Reduce Motion override in `globals.css` names the swipe direction, so change it if the toast moves to another edge.
 
 ## Verify
 
