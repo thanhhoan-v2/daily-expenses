@@ -31,9 +31,9 @@ export function ReceiptLoading({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label}>
       <Receipt slotLight>
-        <ReceiptPaper className="h-(--receipt-stub) animate-stub overflow-hidden py-0">
-          <div aria-hidden className="animate-feed">
-            {Array.from({ length: 12 }, (_, i) => (
+        <ReceiptPaper>
+          <div aria-hidden>
+            {Array.from({ length: 6 }, (_, i) => (
               <div key={i} className="flex h-12 items-center">
                 <Skeleton className={cn("h-3.5 animate-none", LOADING_ROWS[i % LOADING_ROWS.length])} />
                 <Leader className="translate-y-1.5 self-center" />

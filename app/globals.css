@@ -14,8 +14,6 @@
   --radius: 0.25rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  /* Paper hanging from the slot while loading; a print starts from this length so the two join up. */
-  --receipt-stub: 22rem;
 
   --background: #e6e6e6;
   --foreground: #111111;
@@ -93,30 +91,11 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
 
-  --animate-print: print 700ms steps(14, end) both;
-  --animate-feed: feed 1.5s steps(12, end) infinite;
-  --animate-stub: stub 400ms steps(8, end) both;
   --animate-type: type 520ms steps(18, end) both;
   --animate-bar: bar 300ms var(--ease-out) both;
   --animate-blink: blink 900ms steps(2, jump-none) infinite;
   --animate-appear: appear 220ms var(--ease-out) both;
 
-  @keyframes print {
-    from {
-      transform: translateY(min(0px, calc(-100% + var(--receipt-stub))));
-    }
-  }
-  /* One turn is three loading rows, so the loop has no seam. */
-  @keyframes feed {
-    from {
-      transform: translateY(-9rem);
-    }
-  }
-  @keyframes stub {
-    from {
-      transform: translateY(-100%);
-    }
-  }
   @keyframes type {
     from {
       clip-path: inset(0 100% 0 0);

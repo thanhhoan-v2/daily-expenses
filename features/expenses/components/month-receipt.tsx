@@ -26,7 +26,7 @@ export function MonthReceipt({ month, total, ids, children }: PrintedMonth & { c
   return (
     <ChangeContext value={change}>
       <Receipt>
-        <div data-printing={change.reprint || undefined} className={cn(change.reprint && "animate-print")}>
+        <div data-printing={change.reprint || undefined}>
           <ReceiptPaper>{children}</ReceiptPaper>
         </div>
       </Receipt>
