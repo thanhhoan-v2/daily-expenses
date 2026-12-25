@@ -17,7 +17,7 @@ export function MonthHeader({
   return (
     <header className="-mx-3 flex h-12 shrink-0 items-center">
       <Button asChild variant="ghost" size="icon-lg">
-        <Link href={`/?m=${shiftMonth(month, -1)}`} prefetch={true} aria-label="Previous month">
+        <Link href={`/?m=${shiftMonth(month, -1)}`} aria-label="Previous month">
           <ChevronLeft />
         </Link>
       </Button>

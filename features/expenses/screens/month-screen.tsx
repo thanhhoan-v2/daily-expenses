@@ -9,7 +9,9 @@ import { BudgetMeter } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
+import { ReloadButton } from "../components/reload-button";
 import { getMonthExpenses, getSpendRanges } from "../data";
+import { getMonthVersion } from "../version";
 import { budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
@@ -22,7 +24,13 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
   if (month === thisMonth) await connection();
 
-  const [expenses, categories, budget, ranges] = await Promise.all([getMonthExpenses(month), getCategories(), getBudget(), getSpendRanges()]);
+  const [expenses, categories, budget, ranges, version] = await Promise.all([
+    getMonthExpenses(month),
+    getCategories(),
+    getBudget(),
+    getSpendRanges(),
+    getMonthVersion(month),
+  ]);
   const byId = new Map(categories.map((c) => [c.id, c]));
   const total = sum(expenses);
   const days = groupByDay(expenses);
@@ -36,11 +44,17 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
         days={days}
         byId={byId}
         ranges={ranges}
+        version={version}
         summary={
           <>
             <section aria-label="Month summary" className="pt-3">
-              <p className="text-sm text-muted-foreground">Spent</p>
-              <MonthTotal total={total} />
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm text-muted-foreground">Spent</p>
+                  <MonthTotal total={total} />
+                </div>
+                <ReloadButton month={month} version={version} />
+              </div>
               <BudgetMeter status={budgetStatus(total, budget)} />
             </section>
             <ReceiptRule tone="blue" className={total > 0 ? undefined : "mb-0"} />

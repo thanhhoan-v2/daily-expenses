@@ -6,7 +6,9 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import type { Category } from "@/features/categories/types";
 import { formatDay, monthOf, type Ym, type Ymd } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { useAutoReload } from "@/hooks/use-reload";
 import type { DayGroup, SpendRange } from "../summary";
+import { versionUrl } from "../version-url";
 import { DayList } from "./day-list";
 import { MonthCalendar } from "./month-calendar";
 import { MonthHeader } from "./month-header";
@@ -23,6 +25,9 @@ const toggleCalendar = () => {
   listeners.forEach((l) => l());
 };
 
+// A new expense remounts the month, which would jump the calendar back to today.
+let lastPicked: Ymd | null = null;
+
 export function MonthBody({
   month,
   canGoNext,
@@ -30,6 +35,7 @@ export function MonthBody({
   days,
   byId,
   ranges,
+  version,
   summary,
   empty,
 }: {
@@ -39,6 +45,7 @@ export function MonthBody({
   days: DayGroup[];
   byId: Map<string, Category>;
   ranges: SpendRange[];
+  version: string;
   summary: ReactNode;
   empty: ReactNode;
 }) {
@@ -47,12 +54,17 @@ export function MonthBody({
     () => calendarOpen,
     () => false,
   );
-  const [picked, setPicked] = useState<Ymd | null>(month === monthOf(today) ? today : (days[0]?.day ?? null));
+  useAutoReload(versionUrl(month), version);
+  const [picked, setPicked] = useState<Ymd | null>(() => {
+    if (lastPicked && monthOf(lastPicked) === month) return lastPicked;
+    return month === monthOf(today) ? today : (days[0]?.day ?? null);
+  });
   const [entering, setEntering] = useState(false);
   const pickedDay = days.filter((d) => d.day === picked);
 
   const pick = (day: Ymd) => {
     setEntering(true);
+    lastPicked = day;
     setPicked(day);
   };
   const toggle = () => {

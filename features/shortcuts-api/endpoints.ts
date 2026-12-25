@@ -7,6 +7,9 @@ export const ENDPOINTS = {
     "GET /api/expenses/update?id=<id|last>&amount=&category=&note=&date=": "Change only the fields given; note= (empty) clears the note.",
     "GET /api/expenses/delete?id=<id|last>": "Delete.",
   },
+  app: {
+    "GET /api/version?month=YYYY-MM": "A short code that changes when anything in the month changes. The app polls it.",
+  },
   categories: {
     "GET /api/categories": "List active categories. default is the default one; choices is a ready-made list for Choose from List.",
     "GET /api/categories/add?name=Coffee&icon=coffee": "Add. icon is optional.",
