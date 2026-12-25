@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExpenseChange, parseNewExpense, parseMonthEdit } from "./input";
+import { parseExpenseChange, parseNewExpense, parseMonthEdit, parseSpendLimits } from "./input";
 
 const CAT = "5e7aa258-05a7-4487-98fc-6f9afb1e7109";
 const today = "2026-12-12";
@@ -68,5 +68,24 @@ describe("parseMonthEdit", () => {
     expect(parseMonthEdit({ save: [{ ...row, id: "x" }], remove: [] }, "2026-12-25").ok).toBe(false);
     expect(parseMonthEdit({ save: [], remove: ["x"] }, "2026-12-25").ok).toBe(false);
     expect(parseMonthEdit({ save: [], remove: [] }, "2026-12-25").ok).toBe(false);
+  });
+});
+
+describe("parseSpendLimits", () => {
+  it("reads three rising amounts", () => {
+    expect(parseSpendLimits(["50000", "200.000", "1.000.000"])).toEqual({ ok: true, data: [50_000, 200_000, 1_000_000] });
+  });
+
+  it("goes back to the defaults when all are empty", () => {
+    expect(parseSpendLimits(["", " ", ""])).toEqual({ ok: true, data: null });
+  });
+
+  it.each([
+    [["200", "", "1000"]],
+    [["0", "500", "1000"]],
+    [["500", "200", "1000"]],
+    [["200", "500", "500"]],
+  ] as [[string, string, string]][])("refuses %j", (raw) => {
+    expect(parseSpendLimits(raw).ok).toBe(false);
   });
 });

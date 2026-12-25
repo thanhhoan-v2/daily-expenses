@@ -1,4 +1,5 @@
 import type { Ymd } from "@/lib/dates";
+import { formatShortVnd } from "@/lib/money";
 import type { Expense } from "./types";
 
 export type DayGroup = { day: Ymd; total: number; items: Expense[] };
@@ -51,11 +52,23 @@ export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e
 
 export type SpendLevel = "low" | "medium" | "high" | "top";
 
-export const SPEND_LEVELS: { level: SpendLevel; from: number; label: string }[] = [
-  { level: "low", from: 0, label: "<200" },
-  { level: "medium", from: 200, label: "200-500" },
-  { level: "high", from: 500, label: "500-1k" },
-  { level: "top", from: 1000, label: "1k+" },
-];
+/** Where medium, high and top start, in dong. */
+export type SpendLimits = [medium: number, high: number, top: number];
 
-export const spendLevel = (total: number): SpendLevel => SPEND_LEVELS.findLast((l) => total >= l.from)?.level ?? "low";
+export const DEFAULT_SPEND_LIMITS: SpendLimits = [200, 500, 1000];
+
+export function spendLevel(total: number, [medium, high, top]: SpendLimits): SpendLevel {
+  if (total >= top) return "top";
+  if (total >= high) return "high";
+  return total >= medium ? "medium" : "low";
+}
+
+export function spendRanges(limits: SpendLimits): { level: SpendLevel; label: string }[] {
+  const [medium, high, top] = limits.map(formatShortVnd);
+  return [
+    { level: "low", label: `<${medium}` },
+    { level: "medium", label: `${medium}-${high}` },
+    { level: "high", label: `${high}-${top}` },
+    { level: "top", label: `${top}+` },
+  ];
+}

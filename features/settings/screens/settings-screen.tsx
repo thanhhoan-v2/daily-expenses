@@ -5,14 +5,28 @@ import { getBudget } from "@/features/budget/data";
 import { AddCategory } from "@/features/categories/components/add-category";
 import { CategoryRow } from "@/features/categories/components/category-row";
 import { getCategories, getDefaultCategoryId } from "@/features/categories/data";
+import { SpendLimitsForm } from "@/features/expenses/components/spend-limits-form";
+import { getSpendLimits } from "@/features/expenses/data";
 
 export async function SettingsScreen() {
   await connection();
-  const [budget, categories, defaultId] = await Promise.all([getBudget(), getCategories(), getDefaultCategoryId()]);
+  const [budget, categories, defaultId, limits] = await Promise.all([
+    getBudget(),
+    getCategories(),
+    getDefaultCategoryId(),
+    getSpendLimits(),
+  ]);
   const active = categories.filter((c) => !c.archived);
   return (
     <div className="animate-appear">
       <BudgetForm budget={budget} />
+      <ReceiptRule tone="amber" />
+      <section aria-labelledby="colors-heading">
+        <h2 id="colors-heading" className="pb-4 text-base font-semibold">
+          Day colors
+        </h2>
+        <SpendLimitsForm limits={limits} />
+      </section>
       <ReceiptRule tone="blue" />
       <section aria-labelledby="categories-heading">
         <h2 id="categories-heading" className="pb-2 text-base font-semibold">

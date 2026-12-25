@@ -4,6 +4,7 @@ import { monthRange, type Ym } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { lastCategoryByNote, suggestNotes, type NoteSuggestions, type NoteUse } from "./suggestions";
+import { DEFAULT_SPEND_LIMITS, type SpendLimits } from "./summary";
 import type { Expense } from "./types";
 
 /** Cache tag on every expense read; `service.ts` expires it on each write. */
@@ -78,3 +79,16 @@ async function getNoteUses(): Promise<NoteUse[]> {
 export const getNoteSuggestions = async (): Promise<NoteSuggestions> => suggestNotes(await getNoteUses());
 
 export const getCategoryByNote = async (): Promise<Map<string, string>> => lastCategoryByNote(await getNoteUses());
+
+export const SPEND_LIMITS_TAG = "spend-limits";
+
+/** null when the user has not set their own. */
+export async function getSpendLimits(): Promise<SpendLimits | null> {
+  "use cache";
+  cacheTag(SPEND_LIMITS_TAG);
+  cacheLife("hours");
+  const { data, error } = await db().from("settings").select("spend_limits").eq("id", 1).maybeSingle();
+  if (error) throw new Error(`Load spend limits: ${error.message}`);
+  const v = (data as { spend_limits: unknown } | null)?.spend_limits;
+  return Array.isArray(v) && v.length === DEFAULT_SPEND_LIMITS.length && v.every((n) => typeof n === "number") ? (v as SpendLimits) : null;
+}

@@ -2,6 +2,7 @@ import { isYmd, type Ymd } from "@/lib/dates";
 import { isUuid } from "@/lib/ids";
 import { parseVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
+import type { SpendLimits } from "./summary";
 
 export type ExpenseInput = { amount: number; categoryId: string; spentOn: Ymd; note: string | null };
 
@@ -68,6 +69,15 @@ export function parseMonthEdit(raw: RawMonthEdit, today: Ymd): Result<MonthEdit>
   if (!raw.remove.every(isUuid)) return fail("Reload the page and try again.");
   if (save.length + raw.remove.length === 0) return fail("Nothing to change.");
   return ok({ save, remove: raw.remove });
+}
+
+/** All empty means the defaults (null). */
+export function parseSpendLimits(raw: [string, string, string]): Result<SpendLimits | null> {
+  if (raw.every((r) => r.trim() === "")) return ok(null);
+  const [medium, high, top] = raw.map(parseVnd);
+  if (medium === null || high === null || top === null) return fail("Fill in all three amounts, or leave them all empty for the defaults.");
+  if (medium >= high || high >= top) return fail("Make each amount higher than the one above it.");
+  return ok([medium, high, top]);
 }
 
 function parseAmount(raw: string): Result<number> {

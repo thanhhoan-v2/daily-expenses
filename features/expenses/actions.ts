@@ -1,13 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { field } from "@/lib/form-data";
 import type { FormState } from "@/lib/result";
 import type { RawMonthEdit } from "./input";
-import { createExpense, deleteExpense, saveMonthEdit, updateExpense } from "./service";
+import { createExpense, deleteExpense, saveMonthEdit, setSpendLimits, updateExpense } from "./service";
 
 /** Create, or update when the form carries an id. Success goes back to that month. */
 export async function saveExpenseAction(fd: FormData): Promise<FormState> {
@@ -33,4 +33,12 @@ export async function saveMonthEditAction(edit: RawMonthEdit, month: string): Pr
   revalidatePath("/");
   const m = parseMonth(month);
   redirect(m ? `/?m=${m}` : "/");
+}
+
+export async function saveSpendLimitsAction(fd: FormData): Promise<FormState> {
+  const res = await setSpendLimits([field(fd, "medium"), field(fd, "high"), field(fd, "top")]);
+  if (!res.ok) return { error: res.error };
+  revalidatePath("/");
+  refresh();
+  return { error: null };
 }

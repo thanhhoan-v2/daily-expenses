@@ -4,8 +4,8 @@ import type { Ymd } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
-import { EXPENSE_COLS, EXPENSES_TAG, toExpense } from "./data";
-import { parseExpenseChange, parseMonthEdit, parseNewExpense, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
+import { EXPENSE_COLS, EXPENSES_TAG, SPEND_LIMITS_TAG, toExpense } from "./data";
+import { parseExpenseChange, parseMonthEdit, parseNewExpense, parseSpendLimits, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
 import type { Expense } from "./types";
 
 const GONE = "This expense no longer exists.";
@@ -69,5 +69,14 @@ export async function saveMonthEdit(raw: RawMonthEdit, today: Ymd): Promise<Resu
     if (error) return dbFail("saveMonthEdit delete", error);
     changed();
   }
+  return ok(null);
+}
+
+export async function setSpendLimits(raw: [string, string, string]): Promise<Result<null>> {
+  const limits = parseSpendLimits(raw);
+  if (!limits.ok) return limits;
+  const { error } = await db().from("settings").upsert({ id: 1, spend_limits: limits.data });
+  if (error) return dbFail("setSpendLimits", error);
+  revalidateTag(SPEND_LIMITS_TAG, { expire: 0 });
   return ok(null);
 }

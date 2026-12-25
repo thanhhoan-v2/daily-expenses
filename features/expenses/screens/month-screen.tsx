@@ -9,8 +9,8 @@ import { BudgetMeter } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
-import { getMonthExpenses } from "../data";
-import { budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
+import { getMonthExpenses, getSpendLimits } from "../data";
+import { DEFAULT_SPEND_LIMITS, budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
 export async function MonthScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -22,7 +22,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
   if (month === thisMonth) await connection();
 
-  const [expenses, categories, budget] = await Promise.all([getMonthExpenses(month), getCategories(), getBudget()]);
+  const [expenses, categories, budget, limits] = await Promise.all([getMonthExpenses(month), getCategories(), getBudget(), getSpendLimits()]);
   const byId = new Map(categories.map((c) => [c.id, c]));
   const total = sum(expenses);
   const days = groupByDay(expenses);
@@ -35,6 +35,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
         today={today}
         days={days}
         byId={byId}
+        limits={limits ?? DEFAULT_SPEND_LIMITS}
         summary={
           <>
             <section aria-label="Month summary" className="pt-3">

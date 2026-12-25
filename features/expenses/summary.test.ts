@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetStatus, groupByDay, totalsByCategory, spendLevel } from "./summary";
+import { budgetStatus, groupByDay, totalsByCategory, DEFAULT_SPEND_LIMITS, spendLevel, spendRanges } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -85,6 +85,13 @@ describe("spendLevel", () => {
     [1000, "top"],
     [690_000, "top"],
   ])("puts %d in %s", (total, level) => {
-    expect(spendLevel(total)).toBe(level);
+    expect(spendLevel(total, DEFAULT_SPEND_LIMITS)).toBe(level);
+  });
+});
+
+describe("spendRanges", () => {
+  it("labels the ranges from the limits", () => {
+    expect(spendRanges(DEFAULT_SPEND_LIMITS).map((r) => r.label)).toEqual(["<200", "200-500", "500-1k", "1k+"]);
+    expect(spendRanges([50_000, 200_000, 1_500_000]).map((r) => r.label)).toEqual(["<50k", "50k-200k", "200k-1tr5", "1tr5+"]);
   });
 });

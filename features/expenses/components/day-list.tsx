@@ -5,19 +5,29 @@ import type { Category } from "@/features/categories/types";
 import { formatDay, type Ymd } from "@/lib/dates";
 import { formatDigits } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { spendLevel, type DayGroup } from "../summary";
+import { spendLevel, type DayGroup, type SpendLimits } from "../summary";
 import type { Expense } from "../types";
 import { PrintedLine } from "./month-receipt";
 import { SPEND_TEXT } from "./spend-colors";
 
-export function DayList({ days, byId, today }: { days: DayGroup[]; byId: Map<string, Category>; today: Ymd }) {
+export function DayList({
+  days,
+  byId,
+  today,
+  limits,
+}: {
+  days: DayGroup[];
+  byId: Map<string, Category>;
+  today: Ymd;
+  limits: SpendLimits;
+}) {
   return (
     <div className="flex flex-col gap-5">
       {days.map((d) => (
         <section key={d.day} aria-label={formatDay(d.day, today)}>
           <div className="flex items-baseline justify-between text-base font-semibold">
             <h2>{formatDay(d.day, today)}</h2>
-            <span className={cn("tnum", SPEND_TEXT[spendLevel(d.total)])}>{formatDigits(d.total)}</span>
+            <span className={cn("tnum", SPEND_TEXT[spendLevel(d.total, limits)])}>{formatDigits(d.total)}</span>
           </div>
           <ul className="mt-1">
             {d.items.map((e) => (
@@ -38,7 +48,7 @@ function ExpenseLine({ expense, category }: { expense: Expense; category: Catego
     <Link
       href={`/expense/${expense.id}`}
       transitionTypes={["sheet-open"]}
-      className="-mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted [&_svg]:size-[18px] [&_svg]:shrink-0"
+      className="-mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors duration-200 active:duration-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted [&_svg]:size-[18px] [&_svg]:shrink-0"
     >
       <CategoryIcon icon={category?.icon ?? "circle"} />
       <span className="min-w-0 flex-1">

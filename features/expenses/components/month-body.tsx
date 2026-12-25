@@ -6,7 +6,7 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import type { Category } from "@/features/categories/types";
 import { formatDay, monthOf, type Ym, type Ymd } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { DayGroup } from "../summary";
+import type { DayGroup, SpendLimits } from "../summary";
 import { DayList } from "./day-list";
 import { MonthCalendar } from "./month-calendar";
 import { MonthHeader } from "./month-header";
@@ -29,6 +29,7 @@ export function MonthBody({
   today,
   days,
   byId,
+  limits,
   summary,
   empty,
 }: {
@@ -37,6 +38,7 @@ export function MonthBody({
   today: Ymd;
   days: DayGroup[];
   byId: Map<string, Category>;
+  limits: SpendLimits;
   summary: ReactNode;
   empty: ReactNode;
 }) {
@@ -49,6 +51,10 @@ export function MonthBody({
   const [entering, setEntering] = useState(false);
   const pickedDay = days.filter((d) => d.day === picked);
 
+  const pick = (day: Ymd) => {
+    setEntering(true);
+    setPicked(day);
+  };
   const toggle = () => {
     setEntering(true);
     toggleCalendar();
@@ -58,24 +64,24 @@ export function MonthBody({
     <>
       <MonthHeader month={month} canGoNext={canGoNext} calendarOpen={open} onToggleCalendar={toggle} />
       <Collapsible open={!open} className="shrink-0">
-        <CollapsibleContent className="duration-300">{summary}</CollapsibleContent>
+        <CollapsibleContent>{summary}</CollapsibleContent>
       </Collapsible>
       <Collapsible open={open} className="-mx-1 shrink-0">
-        <CollapsibleContent className="px-1 duration-300">
-          <div className="pt-3">
-            <MonthCalendar month={month} days={days} today={today} picked={picked} onPick={setPicked} />
+        <CollapsibleContent>
+          <div className="px-1 pt-3">
+            <MonthCalendar month={month} days={days} today={today} limits={limits} picked={picked} onPick={pick} />
           </div>
-          <ReceiptRule tone="amber" className="mb-0" />
+          <ReceiptRule tone="amber" className="mx-1 mb-0" />
         </CollapsibleContent>
       </Collapsible>
 
       <div
-        key={open ? "day" : "month"}
+        key={open ? picked : "month"}
         onAnimationEnd={() => setEntering(false)}
         className={cn("-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5", entering && "animate-appear")}
       >
-        {!open && (days.length > 0 ? <DayList days={days} byId={byId} today={today} /> : empty)}
-        {open && pickedDay.length > 0 && <DayList days={pickedDay} byId={byId} today={today} />}
+        {!open && (days.length > 0 ? <DayList days={days} byId={byId} today={today} limits={limits} /> : empty)}
+        {open && pickedDay.length > 0 && <DayList days={pickedDay} byId={byId} today={today} limits={limits} />}
         {open && pickedDay.length === 0 && (
           <p className="text-sm text-muted-foreground">{picked ? `${formatDay(picked, today)}: nothing spent` : "Nothing spent this month"}</p>
         )}
