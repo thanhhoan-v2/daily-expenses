@@ -11,6 +11,7 @@ None, by the user's decision (2026-12-25): the app has no login either, so the U
 ```
 GET /api/expenses?month=YYYY-MM                     list (default this month), total, budget left
 GET /api/expenses/add?amount=35000&category=Cà phê&note=&date=YYYY-MM-DD
+GET /api/expenses/add?text=45k phở bò #Em&date=     one line, read like the text editor (`readExpenseLine`)
 GET /api/expenses/get?id=<id|last>
 GET /api/expenses/update?id=<id|last>&amount=&category=&note=&date=   only given fields; note= clears
 GET /api/expenses/delete?id=<id|last>
@@ -40,8 +41,8 @@ Built from the user's own shortcut (screenshot trigger, extract text, Use Model 
 
 - The True/False question asks for a completed outgoing payment; a second Use Model returns a Dictionary with `amount` in full dong and `note`.
 - The Shortcut divides the amount by 1.000, rounds it and adds "k". It shows that text and sends the same text to the add link, so what the user sees is what is saved.
-- "Ask Claude" is an action of the iPhone Claude app only; the Mac app does not have it and its action ID is not documented (checked 2026-12-25). Get the ID from a shared one-action shortcut before writing it into a file.
-- Ask for Input shows the amount and the guessed note, then Choose from List shows `choices`. Cancelling either one stops before the add, so there is no separate confirmation.
+- Apple's model is fine for the user (2026-12-25). "Ask Claude" is an action of the iPhone Claude app only; the Mac app does not have it and its action ID is not documented (checked 2026-12-25). Get the ID from a shared one-action shortcut before writing it into a file.
+- One Ask for Input holds the whole line ("45k phở bò"), to accept, fix or add `#category` to; it goes to `add?text=`. No success notification (user's choice, 2026-12-25), but a Show Alert appears when the reply has an `error`, so a failed save is never silent.
 - To edit a shared shortcut: `https://www.icloud.com/shortcuts/api/records/<id>` gives `fields.shortcut.value.downloadURL` (a plist); convert with `plutil`, change it, then `shortcuts sign --mode anyone --input in.shortcut --output out.shortcut`.
 
 ## Test locally

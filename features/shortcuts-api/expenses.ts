@@ -1,8 +1,10 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { getBudget } from "@/features/budget/data";
-import { findActiveCategory, getCategories, getDefaultCategory } from "@/features/categories/data";
-import { getExpense, getLatestExpense, getMonthExpenses } from "@/features/expenses/data";
+import { findActiveCategory, getCategories, getDefaultCategory, getDefaultCategoryId } from "@/features/categories/data";
+import { getCategoryByNote, getExpense, getLatestExpense, getMonthExpenses } from "@/features/expenses/data";
+import type { RawExpense } from "@/features/expenses/input";
+import { readExpenseLine } from "@/features/expenses/month-text";
 import { createExpense, deleteExpense, updateExpense } from "@/features/expenses/service";
 import type { Category } from "@/features/categories/types";
 import type { Expense } from "@/features/expenses/types";
@@ -66,6 +68,21 @@ export async function listExpenses(request: Request): Promise<Response> {
   });
 }
 
+/** The new expense in the URL: `text` as one line ("45k phở bò #Em"), or amount, category and note apart. */
+async function readNewExpense(q: URLSearchParams): Promise<Result<RawExpense>> {
+  const spentOn = q.get("date");
+  const text = q.get("text");
+  if (text === null) {
+    const category = await resolveNewCategory(q.get("category"));
+    return category.ok ? ok({ amount: readAmount(q.get("amount")), categoryId: category.data, spentOn, note: q.get("note") }) : category;
+  }
+  const [categories, guesses, defaultCategoryId] = await Promise.all([getCategories(), getCategoryByNote(), getDefaultCategoryId()]);
+  const line = readExpenseLine(text, { categories, guesses, defaultCategoryId });
+  if (line.ok) return ok({ amount: String(line.amount), categoryId: line.categoryId, spentOn, note: line.note });
+  const names = categories.filter((c) => !c.archived).map((c) => c.name);
+  return fail(`${line.message[0].toUpperCase()}${line.message.slice(1)} Categories: ${names.join(", ") || "none yet"}.`);
+}
+
 /** Notification text: "Em · phở bò", then what is left of the month's budget. */
 async function describeAdded(e: Expense, byId: Map<string, Category>): Promise<string> {
   const [expenses, budget] = await Promise.all([getMonthExpenses(monthOf(e.spentOn)), getBudget()]);
@@ -82,12 +99,9 @@ export async function expenseAction(action: string, request: Request): Promise<R
 
   switch (action) {
     case "add": {
-      const category = await resolveNewCategory(q.get("category"));
-      if (!category.ok) return failJson(category);
-      const res = await createExpense(
-        { amount: readAmount(q.get("amount")), categoryId: category.data, spentOn: q.get("date"), note: q.get("note") },
-        todayIn(appTimeZone()),
-      );
+      const input = await readNewExpense(q);
+      if (!input.ok) return failJson(input);
+      const res = await createExpense(input.data, todayIn(appTimeZone()));
       if (!res.ok) return failJson(res);
       revalidatePath("/");
       const byId = await byIdMap();

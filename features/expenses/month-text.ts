@@ -43,14 +43,8 @@ export function writeMonthText({ month, today, expenses, categories }: Pick<Mont
 
 // Compares with the expenses the text was written from, not the database, so one added meanwhile by a Shortcut is not taken for a deleted line.
 export function readMonthText(text: string, ctx: MonthTextContext): MonthReading {
-  const used = new Set(ctx.expenses.map((e) => e.categoryId));
   const usedDays = new Set(ctx.expenses.map((e) => e.spentOn));
-  // Active ones last, so they win when an archived category has the same name.
-  const usable = ctx.categories.filter((c) => !c.archived || used.has(c.id)).sort((a, b) => Number(b.archived) - Number(a.archived));
-  const idByName = new Map(usable.map((c) => [noteKey(c.name), c.id]));
-  const usableIds = new Set(usable.map((c) => c.id));
-
-  const fallback = defaultCategory(ctx)?.id ?? null;
+  const lookup = categoryLookup(ctx, new Set(ctx.expenses.map((e) => e.categoryId)));
 
   const typed: ExpenseInput[] = [];
   let day: Ymd | null = ctx.month === monthOf(ctx.today) ? ctx.today : null;
@@ -71,19 +65,44 @@ export function readMonthText(text: string, ctx: MonthTextContext): MonthReading
     }
     if (!day) return stop(`put a day above it, like 01/${ctx.month.slice(5)}.`);
 
-    const { body, category } = splitCategory(content, (name) => idByName.has(noteKey(name)));
-    const money = splitAmount(body);
-    if (!money) return stop("start with an amount, like 45k or 1tr2.");
+    const read = readLine(content, lookup);
+    if (!read.ok) return stop(read.message);
 
-    const guess = ctx.guesses.get(noteKey(money.note));
-    const categoryId = category === null ? (guess && usableIds.has(guess) ? guess : fallback) : (idByName.get(noteKey(category)) ?? null);
-    if (!categoryId) return stop(category ? `there is no category called ${category}.` : "add a category, like #name.");
-
-    const input = parseNewExpense({ amount: String(money.amount), categoryId, spentOn: day, note: money.note }, ctx.today);
+    const input = parseNewExpense({ amount: String(read.amount), categoryId: read.categoryId, spentOn: day, note: read.note }, ctx.today);
     if (!input.ok) return stop(input.error);
     typed.push(input.data);
   }
   return { ok: true, plan: planChanges(ctx, typed) };
+}
+
+type LineContext = Pick<MonthTextContext, "categories" | "guesses" | "defaultCategoryId">;
+type LineReading = { ok: true; amount: number; note: string; categoryId: string } | { ok: false; message: string };
+
+/** One line on its own, such as "45k phở bò #Em" from a Shortcut. */
+export const readExpenseLine = (line: string, ctx: LineContext): LineReading => readLine(line.normalize("NFC").trim(), categoryLookup(ctx));
+
+function categoryLookup(ctx: LineContext, usedArchived: Set<string> = new Set()) {
+  // Active ones last, so they win when an archived category has the same name.
+  const usable = ctx.categories
+    .filter((c) => !c.archived || usedArchived.has(c.id))
+    .sort((a, b) => Number(b.archived) - Number(a.archived));
+  const ids = new Set(usable.map((c) => c.id));
+  return {
+    byName: new Map(usable.map((c) => [noteKey(c.name), c.id])),
+    forNote: (note: string) => {
+      const guess = ctx.guesses.get(noteKey(note));
+      return guess && ids.has(guess) ? guess : (defaultCategory(ctx)?.id ?? null);
+    },
+  };
+}
+
+function readLine(content: string, { byName, forNote }: ReturnType<typeof categoryLookup>): LineReading {
+  const { body, category } = splitCategory(content, (name) => byName.has(noteKey(name)));
+  const money = splitAmount(body);
+  if (!money) return { ok: false, message: "start with an amount, like 45k or 1tr2." };
+  const categoryId = category === null ? forNote(money.note) : (byName.get(noteKey(category)) ?? null);
+  if (!categoryId) return { ok: false, message: category ? `there is no category called ${category}.` : "add a category, like #name." };
+  return { ok: true, ...money, categoryId };
 }
 
 export const defaultCategory = ({ categories, defaultCategoryId }: Pick<MonthTextContext, "categories" | "defaultCategoryId">) =>

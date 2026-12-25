@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Category } from "@/features/categories/types";
-import { readMonthText, setLineCategory, writeMonthText, type MonthTextContext } from "./month-text";
+import { readExpenseLine, readMonthText, setLineCategory, writeMonthText, type MonthTextContext } from "./month-text";
 import type { Expense } from "./types";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -142,6 +142,27 @@ describe("default category", () => {
 
   it("is ignored once that category is removed", () => {
     expect(readMonthText("150", withDefault(oldGym))).toMatchObject({ ok: false });
+  });
+});
+
+describe("readExpenseLine", () => {
+  const line = (text: string, over = {}) => readExpenseLine(text, ctx(over));
+
+  it("reads amount, note and category from one line", () => {
+    expect(line(" 45k phở bò #đi lại ")).toEqual({ ok: true, amount: 45, note: "phở bò", categoryId: travel.id });
+  });
+
+  it("falls back to the note's last category, then the default", () => {
+    expect(line("30k cà phê", { defaultCategoryId: travel.id })).toMatchObject({ categoryId: food.id });
+    expect(line("30k trà đá", { defaultCategoryId: travel.id })).toMatchObject({ categoryId: travel.id });
+    expect(line("30k trà đá")).toMatchObject({ ok: false });
+  });
+
+  it("refuses a removed category, an unknown one and a line without an amount", () => {
+    expect(line("30k tạ #Gym")).toMatchObject({ ok: false });
+    expect(line("30k x #Nope")).toMatchObject({ ok: false });
+    expect(line("phở bò")).toMatchObject({ ok: false });
+    expect(line("")).toMatchObject({ ok: false });
   });
 });
 
