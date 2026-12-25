@@ -4,6 +4,8 @@
 
 /* Theme follows the phone's light/dark setting, so shadcn's dark: variant is a media query. */
 @custom-variant dark (@media (prefers-color-scheme: dark));
+/* Room for a fixed summary above a scrolling list; a phone on its side has none, so there the page scrolls. */
+@custom-variant tall (@media (min-height: 32rem));
 
 /*
  * Design tokens. A receipt in black and white: ink, paper and counter; colour only for status.
@@ -129,6 +131,7 @@
 
   html {
     @apply bg-background font-sans;
+    overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }

@@ -30,20 +30,21 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
 
   return (
     <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
-      <MonthHeader month={month} canGoNext={month < thisMonth} />
-      <section aria-label="Month summary" className="pt-3">
-        <p className="text-sm text-muted-foreground">Spent</p>
-        <MonthTotal total={total} />
-        <BudgetMeter status={budgetStatus(total, budget)} />
-      </section>
-      <ReceiptRule />
-
-      {total > 0 && (
-        <>
-          <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
-          <ReceiptRule />
-        </>
-      )}
+      <div className="shrink-0">
+        <MonthHeader month={month} canGoNext={month < thisMonth} />
+        <section aria-label="Month summary" className="pt-3">
+          <p className="text-sm text-muted-foreground">Spent</p>
+          <MonthTotal total={total} />
+          <BudgetMeter status={budgetStatus(total, budget)} />
+        </section>
+        <ReceiptRule />
+        {total > 0 && (
+          <>
+            <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
+            <ReceiptRule className="mb-0" />
+          </>
+        )}
+      </div>
 
       {days.length === 0 ? (
         <Empty>
@@ -55,7 +56,9 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
           </EmptyHeader>
         </Empty>
       ) : (
-        <DayList days={days} byId={byId} today={today} />
+        <div className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5">
+          <DayList days={days} byId={byId} today={today} />
+        </div>
       )}
     </MonthReceipt>
   );

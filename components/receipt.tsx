@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 
 export function Receipt({ children, slotLight, className }: { children: ReactNode; slotLight?: boolean; className?: string }) {
   return (
-    <div className={cn("px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)]", className)}>
-      <div aria-hidden className="relative z-10 flex h-3.5 items-center justify-end rounded-full bg-slot px-3">
+    <div className={cn("flex min-h-0 flex-col px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)]", className)}>
+      <div aria-hidden className="relative z-10 flex h-3.5 shrink-0 items-center justify-end rounded-full bg-slot px-3">
         {slotLight && <span className="size-1.5 animate-blink rounded-full bg-white" />}
       </div>
-      <div className="-mt-[7px] overflow-hidden px-2">{children}</div>
+      <div className="-mt-[7px] flex min-h-0 flex-col overflow-hidden px-2">{children}</div>
     </div>
   );
 }

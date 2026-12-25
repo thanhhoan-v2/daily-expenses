@@ -7,7 +7,7 @@ import { MonthScreen } from "@/features/expenses/screens/month-screen";
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <Screen>
-      <main className="flex-1 pb-28">
+      <main className="flex flex-col pb-[calc(84px+env(safe-area-inset-bottom,0px))] tall:h-dvh">
         <Suspense fallback={<ReceiptLoading label="Loading your month" />}>
           <MonthScreen searchParams={searchParams} />
         </Suspense>
