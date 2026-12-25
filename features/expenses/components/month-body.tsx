@@ -30,7 +30,6 @@ let lastPicked: Ymd | null = null;
 
 export function MonthBody({
   month,
-  canGoNext,
   today,
   days,
   byId,
@@ -42,7 +41,6 @@ export function MonthBody({
   empty,
 }: {
   month: Ym;
-  canGoNext: boolean;
   today: Ymd;
   days: DayGroup[];
   byId: Map<string, Category>;
@@ -110,7 +108,7 @@ export function MonthBody({
 
   return (
     <>
-      <MonthHeader month={month} canGoNext={canGoNext} calendarOpen={open} onToggleCalendar={toggle} />
+      <MonthHeader month={month} calendarOpen={open} onToggleCalendar={toggle} />
       {!calendarInSummary && (
         <Collapsible open={!open} className="shrink-0">
           <CollapsibleContent>{summary}</CollapsibleContent>

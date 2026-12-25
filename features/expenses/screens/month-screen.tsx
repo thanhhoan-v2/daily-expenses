@@ -3,30 +3,25 @@ import { ReceiptRule } from "@/components/receipt";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
-import { formatMonth, monthOf, parseMonth } from "@/lib/dates";
-import { getToday } from "@/lib/today";
+import { formatMonth } from "@/lib/dates";
 import { BudgetMeters } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
 import { ReloadButton } from "../components/reload-button";
-import { getMonthExpenses, getPlanned, getSpendRanges } from "../data";
+import { getMonthExpenses, getPlanned, getShownMonth, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
-import { balanceStatus, budgetStatus, calendarReplacesMeters, groupByDay, lastMonth, sum, totalsByCategory } from "../summary";
+import { balanceStatus, budgetStatus, calendarReplacesMeters, groupByDay, sum, totalsByCategory } from "../summary";
 
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
 export async function MonthScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { m } = await searchParams;
-  const today = await getToday();
-  const thisMonth = monthOf(today);
-  const requested = parseMonth(m);
-  const planned = await getPlanned(today);
-  const last = lastMonth(today, planned);
-  const month = requested && requested <= last ? requested : thisMonth;
+  const { month, thisMonth, today } = await getShownMonth(m);
   // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
   if (month === thisMonth) await connection();
 
-  const [expenses, thisMonthExpenses, categories, budget, balance, ranges, version] = await Promise.all([
+  const [planned, expenses, thisMonthExpenses, categories, budget, balance, ranges, version] = await Promise.all([
+    getPlanned(today),
     getMonthExpenses(month),
     getMonthExpenses(thisMonth),
     getCategories(),
@@ -45,7 +40,6 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
     <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
       <MonthBody
         month={month}
-        canGoNext={month < last}
         today={today}
         days={days}
         byId={byId}

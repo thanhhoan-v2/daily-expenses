@@ -1,8 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { monthRange, type Ym, type Ymd } from "@/lib/dates";
+import { monthOf, monthRange, parseMonth, type Ym, type Ymd } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
+import { getToday } from "@/lib/today";
 import { parseSpendRanges } from "./input";
 import { lastCategoryByNote, suggestNotes, type NoteSuggestions, type NoteUse } from "./suggestions";
 import { DEFAULT_SPEND_RANGES, lastMonth, spentBy, type SpendRange } from "./summary";
@@ -74,6 +75,15 @@ export async function getPlanned(today: Ymd): Promise<{ amount: number; spentOn:
 }
 
 export const getLastMonth = async (today: Ymd): Promise<Ym> => lastMonth(today, await getPlanned(today));
+
+export async function getShownMonth(m: string | string[] | undefined): Promise<{ month: Ym; thisMonth: Ym; today: Ymd; canGoNext: boolean }> {
+  const today = await getToday();
+  const thisMonth = monthOf(today);
+  const last = await getLastMonth(today);
+  const requested = parseMonth(m);
+  const month = requested && requested <= last ? requested : thisMonth;
+  return { month, thisMonth, today, canGoNext: month < last };
+}
 
 export async function getExpense(id: string): Promise<Expense | null> {
   "use cache";

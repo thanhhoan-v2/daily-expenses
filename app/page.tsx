@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { ReceiptLoading } from "@/components/receipt";
 import { Screen } from "@/components/screen";
-import { AddExpenseButton } from "@/features/expenses/components/add-expense-button";
+import { AddExpenseBar } from "@/features/expenses/components/add-expense-bar";
+import { HomeBar } from "@/features/expenses/screens/home-bar";
 import { MonthScreen } from "@/features/expenses/screens/month-screen";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
@@ -12,7 +13,9 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
           <MonthScreen searchParams={searchParams} />
         </Suspense>
       </main>
-      <AddExpenseButton />
+      <Suspense fallback={<AddExpenseBar />}>
+        <HomeBar searchParams={searchParams} />
+      </Suspense>
     </Screen>
   );
 }
