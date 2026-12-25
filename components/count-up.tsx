@@ -11,10 +11,9 @@ export function CountUp({ value, from }: { value: number; from: number | null })
 
   useEffect(() => {
     if (from === null) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     let frame = requestAnimationFrame(function step(now) {
-      const progress = still ? 1 : (now - start) / COUNT_MS;
+      const progress = (now - start) / COUNT_MS;
       setShown(countAt(from, value, progress));
       if (progress < 1) frame = requestAnimationFrame(step);
     });

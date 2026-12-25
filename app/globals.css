@@ -265,24 +265,22 @@
     transform: translateX(var(--from));
   }
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after,
-  ::view-transition-new(*) {
-    animation-name: fade-in !important;
-    animation-duration: 180ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-  }
-  ::view-transition-old(*),
-  ::view-transition-group(*) {
-    animation: none !important;
+/* Sonner drops toast motion under Reduce Motion; its !important only loses to one inside a layer. */
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    [data-sonner-toast]:not([data-swiping="true"]) {
+      transition:
+        transform 400ms,
+        opacity 400ms,
+        height 400ms,
+        box-shadow 200ms !important;
+    }
+    [data-sonner-toast] > * {
+      transition: opacity 400ms !important;
+    }
+    [data-sonner-toast][data-swipe-out="true"][data-swipe-direction="up"] {
+      animation: swipe-out-up 200ms ease-out forwards !important;
+    }
   }
 }
