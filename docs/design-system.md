@@ -64,7 +64,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 - Inputs at 16px or iOS zooms in; never disable zoom.
 - `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, `Receipt`, bottom bars).
 - `100dvh` for full-height screens.
-- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself, with `scroll-fade` on the edge that has more. When the calendar stands in for the barcodes, everything under the header scrolls together, or the day list would have no room. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
+- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself, with `scroll-fade` on the edge that has more. When the calendar stands in for the barcodes, it stays put with the header and the total, and the categories scroll together with the day list (user's choice, 2026-12-25). The month arrows sit on both sides of Add expense, not in the header; an arrow with nowhere to go is disabled, so the row keeps its shape. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
 - No tap highlight; hover styles only on hover devices (Tailwind v4 default).
 - `theme-color` per scheme in `app/layout.tsx` matches `background`.
 
