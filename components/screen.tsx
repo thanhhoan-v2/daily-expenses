@@ -1,9 +1,9 @@
 import { ViewTransition, type ReactNode } from "react";
 
-export type ScreenMove = "sheet-open" | "sheet-close" | "forward" | "back";
+export type ScreenMove = "sheet-open" | "sheet-close" | "swap";
 
-const ENTER = { "sheet-open": "sheet-up", "sheet-close": "still", forward: "forward", back: "back", default: "none" };
-const EXIT = { "sheet-open": "still", "sheet-close": "sheet-down", forward: "forward", back: "back", default: "none" };
+const ENTER = { "sheet-open": "sheet-up", "sheet-close": "still", swap: "swap", default: "none" };
+const EXIT = { "sheet-open": "still", "sheet-close": "sheet-down", swap: "swap", default: "none" };
 
 export function Screen({ children }: { children: ReactNode }) {
   return (
