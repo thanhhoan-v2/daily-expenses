@@ -19,7 +19,7 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 | `border` | #c4c4c4 | white 24% | Dashed rules, dot leaders, tile edges |
 | `input` | #8f8f8f | white 42% | Edges of inputs and outline buttons (3:1) |
 | `destructive` | #cf2e33 | #ff6b6f | Errors, delete, over budget. Status only |
-| `rule-blue` | #2563eb | #60a5fa | Rule between the summary (or budget) and the categories |
+| `rule-blue` | #2563eb | #60a5fa | Rule under the calendar on home, and between sections in Settings |
 | `rule-amber` | #d97706 | #fbbf24 | Rule between the categories and the day list |
 | `text-spend` | the picked color, lightness at most 0.53 | lightness at least 0.75 | Day totals by range. The user picks ranges and colors in Settings (`SpendRange`, defaults in `summary.ts`); `spendStyle` sets the color and the class keeps it readable |
 
@@ -27,7 +27,7 @@ No brand hue. Colour carries status, the two section rules and the spending leve
 
 ## Type
 
-IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: about 35 characters fit a receipt line, so long notes truncate. Sizes: 13 (category under a note, tile labels), 14 (secondary, breakdown), 15 (expense lines), 16 (body, every input), 36 (month total), 48 (amount entry, 30 when long). Money uses `tnum` and the short form everywhere: 45k, 1tr2, never 45.000 ₫ (user's choice, 2026-12-25). Sentence case; no all-caps labels.
+IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: about 35 characters fit a receipt line, so long notes truncate. Sizes: 11 (calendar days and their key), 13 (category under a note, tile labels), 14 (secondary, breakdown), 15 (expense lines), 16 (body, every input), 36 (month total), 48 (amount entry, 30 when long). Money uses `tnum` and the short form everywhere: 45k, 1tr2, never 45.000 ₫ (user's choice, 2026-12-25). Sentence case; no all-caps labels.
 
 ## Shape and space
 

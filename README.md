@@ -1,8 +1,16 @@
 # Daily Expenses
 
-A mobile-first expense log for one person: add what you spend each day, see the month's total against a budget, and where it went by category. Built for iPhone Safari (add it to the home screen), works anywhere.
+A mobile-first expense log for one person: add what you spend each day and see it on a calendar, by category, and against the money you have left. Built for iPhone Safari (add it to the home screen), works anywhere.
 
-Next.js 16 (App Router, Cache Components) on Vercel, Supabase Postgres as the database. Amounts are whole Vietnamese dong.
+Next.js 16 (App Router, Cache Components) on Vercel, Supabase Postgres as the database. Amounts are whole thousands of Vietnamese dong (45 = 45.000 ₫), shown short: 45k, 1tr2.
+
+## What it does
+
+- Home shows one month: the total spent, a calendar with each day's total, spending by category, and the expenses. Tap a day to see only that day.
+- "Money you have" is a balance that carries over from month to month. Set it or add to it in Settings; every expense takes from it.
+- An expense can have a future date. It comes off the balance on that date; until then home also shows what will be left after planned expenses.
+- A monthly budget, and one per category, are optional.
+- The pencil opens the whole month as text, one expense per line, to edit many at once.
 
 ## How it fits together
 
@@ -24,7 +32,7 @@ Every action is a GET link; `GET /api` lists them all. Examples:
 /api/categories/add?name=Ăn trưa&icon=utensils
 ```
 
-Replies are JSON with a ready-made `message` for a notification. A step-by-step quick-add Shortcut is in `.claude/skills/expenses/shortcuts-api/index.md`.
+Replies are JSON with a ready-made `message` for a notification. A step-by-step quick-add Shortcut is in `.claude/skills/expenses/shortcuts-api/index.md`; one that logs payments from screenshots is in `docs/shortcuts/`.
 
 ## Run locally
 

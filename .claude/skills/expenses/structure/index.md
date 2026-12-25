@@ -26,7 +26,7 @@ Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `compon
 
 ## Future dates (2026-12-25)
 
-An expense may have any date. Home opens later months up to the last one with an expense (`getLastMonth`). `getShownMonth` decides which month `?m=` opens, for both the month and the arrows beside Add expense (`HomeBar`). A month's total and its budget count planned expenses at once; only the balance waits for the date, with "after planned expenses" under it on home counting them all (user's choice).
+An expense may have any date. Home opens later months up to the last one with an expense (`getLastMonth`). No migration or job is involved: `spentBy` leaves out what is dated after today. `getShownMonth` decides which month `?m=` opens, for both the month and the arrows beside Add expense (`HomeBar`). A month's total and its budget count planned expenses at once; only the balance waits for the date, with "after planned expenses" under it on home counting them all (user's choice).
 
 ## Month as text (`/edit?m=YYYY-MM`)
 

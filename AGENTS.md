@@ -12,10 +12,10 @@ A one-person expense log for iPhone Safari (added to the home screen). Next.js 1
 |---|---|
 | `app/` | Routes only. Each page wraps a feature screen in `<Suspense>`; `app/api/**/route.ts` files call `features/shortcuts-api`. No logic here |
 | `features/<feature>/` | Everything for one feature. Same file names in each, so you always know where to look (below) |
-| `features/expenses/` | Expenses, month summary, the expense form, home screen, and the month as editable text (`/edit`, `month-text.ts`) |
+| `features/expenses/` | Expenses, the expense form, home (totals, calendar, categories, day list), day colors, and the month as editable text (`/edit`, `month-text.ts`) |
 | `features/categories/` | Categories, icon set, icon and category pickers, settings rows |
 | `features/budget/` | The money you have (a balance that runs across months) and the optional monthly budget (`settings` table, id 1) |
-| `features/settings/` | Settings screen composing budget + categories |
+| `features/settings/` | Settings screen composing the money you have, monthly budget, day colors and categories |
 | `features/shortcuts-api/` | JSON shapes and handlers for `/api/*` (iPhone Shortcuts) |
 | `components/ui/` | shadcn components. Project-specific variants live here (button `icon-lg`, toggle `tile`, item media `tile`) |
 | `components/` | App-wide pieces that are not shadcn: `receipt.tsx` (slot, paper, rule, leader, loading), `screen.tsx` (page transitions), `page-header.tsx`, `submit-button.tsx`, `confirm-button.tsx`, `count-up.tsx`, `app-icon.tsx` |
@@ -61,7 +61,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Caching: reads in `data.ts` are `"use cache"` + `cacheTag(<FEATURE>_TAG)` + `cacheLife("hours")`; every successful write in `service.ts` calls `revalidateTag(<tag>, { expire: 0 })` so the form and the API both see their own writes. A new read gets the tag; a new write expires it.
 - Money: integers in thousands of dong (45 = 45.000 ₫), `lib/money.ts` only; `formatVnd` writes them short, 45k and 1tr2, on every screen and in the API. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
 - Secrets: never print or commit them. The DB password lives in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
-- Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Then always `git push` the current branch, without asking (user's rule, 2026-12-25; it overrides any general "pushes are the user's" rule). A push to `main` deploys to production, so a commit that needs a new migration waits until that migration is live (skill topic `deploy`). Never force-push. If a push is rejected, pull with rebase, rerun the checks and push again.
+- Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. No AI attribution lines in the message (`Co-Authored-By`, `Claude-Session`): a hook refuses the commit. Then always `git push` the current branch, without asking (user's rule, 2026-12-25; it overrides any general "pushes are the user's" rule). A push to `main` deploys to production, so a commit that needs a new migration waits until that migration is live (skill topic `deploy`). Never force-push. If a push is rejected, pull with rebase, rerun the checks and push again.
 - Migrations that only add (a column, a table, a backfill of the new column): run `supabase db push` on the live database without asking, then push the code (user's rule, 2026-12-25). Test the SQL on a scratch database, check `--dry-run` lists only the expected files, and verify the live app afterwards. Ask first when a migration drops, renames, deletes or rewrites existing data.
 - Manual deploys, Vercel production env changes and live `/api` writes need the user's yes; the guard hook asks. The live API has no token, so a plain `curl` to `/add`, `/update` or `/delete` changes real data.
 
