@@ -49,6 +49,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text |
 | Month as calendar | `MonthCalendar`: `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, coloured by `spendLevel`, with a key under the grid; the picked day stays in inverted ink. Today has an ink border, the picked day is inverted and its expenses list below. Tapping the month title opens and closes it |
+| No money or monthly budget set | `MonthCalendar` in the barcodes' place under "Spent". No day is picked at first; tapping one lists only that day, tapping it again lists the month |
 | Reload | `ReloadButton` beside the total: turns at least once, stays silent on success, toast on no connection |
 | Month as text | `Textarea` filling the screen, a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
 | Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |
@@ -63,7 +64,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 - Inputs at 16px or iOS zooms in; never disable zoom.
 - `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, `Receipt`, bottom bars).
 - `100dvh` for full-height screens.
-- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself, with `scroll-fade` on the edge that has more. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
+- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself, with `scroll-fade` on the edge that has more. When the calendar stands in for the barcodes, everything under the header scrolls together, or the day list would have no room. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
 - No tap highlight; hover styles only on hover devices (Tailwind v4 default).
 - `theme-color` per scheme in `app/layout.tsx` matches `background`.
 

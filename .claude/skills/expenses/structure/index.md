@@ -41,7 +41,7 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 
 ## List or calendar on home
 
-`MonthBody` (client) holds both. Whether the calendar is open lives in a module variable read with `useSyncExternalStore`, not in the URL: it survives a month change and a save, animates without a server round trip, and resets to the list on a full reload. The server renders the summary and the empty state and passes them in. Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
+`MonthBody` (client) holds both. Whether the calendar is open lives in a module variable read with `useSyncExternalStore`, not in the URL: it survives a month change and a save, animates without a server round trip, and resets to the list on a full reload. The server renders the total, the meters, the breakdown and the empty state and passes them in. With neither a balance nor a monthly budget `meters` is null and the calendar takes their place (user's choice, 2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
 
 ## Add a feature
 
