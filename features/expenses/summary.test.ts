@@ -91,7 +91,7 @@ describe("spendLevel", () => {
 
 describe("spendRanges", () => {
   it("labels the ranges from the limits", () => {
-    expect(spendRanges(DEFAULT_SPEND_LIMITS).map((r) => r.label)).toEqual(["<200", "200-500", "500-1k", "1k+"]);
-    expect(spendRanges([50_000, 200_000, 1_500_000]).map((r) => r.label)).toEqual(["<50k", "50k-200k", "200k-1tr5", "1tr5+"]);
+    expect(spendRanges(DEFAULT_SPEND_LIMITS).map((r) => r.label)).toEqual(["<200k", "200k-500k", "500k-1tr", "1tr+"]);
+    expect(spendRanges([50, 1500, 20_000]).map((r) => r.label)).toEqual(["<50k", "50k-1tr5", "1tr5-20tr", "20tr+"]);
   });
 });

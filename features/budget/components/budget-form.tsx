@@ -9,7 +9,7 @@ import { useVndDigits } from "@/hooks/use-vnd-digits";
 import { saveBudgetAction } from "../actions";
 
 export function BudgetForm({ budget }: { budget: number | null }) {
-  const { digits, display, set } = useVndDigits(budget);
+  const { digits, display, suffix, set } = useVndDigits(budget);
   const { error, pending, onSubmit } = useFormAction(saveBudgetAction, {
     onSaved: (fd) => toast.success(fd.get("budget") ? "Budget saved" : "Budget removed"),
   });
@@ -29,10 +29,10 @@ export function BudgetForm({ budget }: { budget: number | null }) {
               value={display}
               onChange={(e) => set(e.target.value)}
               aria-invalid={error ? true : undefined}
-              className="tnum"
+              className="tnum text-right"
             />
             <InputGroupAddon align="inline-end">
-              <InputGroupText>₫</InputGroupText>
+              <InputGroupText>{suffix}</InputGroupText>
             </InputGroupAddon>
           </InputGroup>
           <input type="hidden" name="budget" value={digits} />

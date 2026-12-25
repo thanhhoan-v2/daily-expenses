@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useVndDigits } from "@/hooks/use-vnd-digits";
 import { cn } from "@/lib/utils";
 
@@ -11,13 +10,13 @@ function caretToEnd(e: { currentTarget: HTMLInputElement }) {
 }
 
 export function AmountField({ initial, autoFocus }: { initial: number | null; autoFocus?: boolean }) {
-  const { digits, display, set } = useVndDigits(initial);
+  const { digits, display, suffix, set } = useVndDigits(initial);
   return (
     <div className="px-4 pb-6 pt-2">
       <label htmlFor="amount" className="text-sm text-muted-foreground">
         Amount
       </label>
-      <div className="flex h-16 items-baseline gap-2 border-b-2 border-input transition-colors focus-within:border-foreground">
+      <div className="flex h-16 items-baseline border-b-2 border-input transition-colors focus-within:border-foreground">
         <input
           id="amount"
           inputMode="numeric"
@@ -30,19 +29,14 @@ export function AmountField({ initial, autoFocus }: { initial: number | null; au
           onChange={(e) => set(e.target.value)}
           className={cn(
             "tnum w-full min-w-0 bg-transparent text-right font-semibold tracking-tighter outline-none placeholder:text-subtle-foreground",
-            display.length > 11 ? "text-3xl" : "text-5xl",
+            display.length > 7 ? "text-3xl" : "text-5xl",
           )}
         />
-        <span aria-hidden className="text-2xl font-medium text-muted-foreground">
-          ₫
+        <span aria-hidden className="tnum shrink-0 pl-1 text-2xl font-medium text-muted-foreground">
+          {suffix}
         </span>
       </div>
       <input type="hidden" name="amount" value={digits} />
-      <div className="mt-3 flex justify-end">
-        <Button type="button" variant="outline" aria-label="Add three zeros" onClick={() => digits && set(digits + "000")} className="tnum h-11">
-          000
-        </Button>
-      </div>
     </div>
   );
 }

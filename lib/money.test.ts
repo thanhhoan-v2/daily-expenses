@@ -1,88 +1,87 @@
 import { describe, expect, it } from "vitest";
-import { formatShortVnd, formatVnd, parseShortVnd, parseVnd, formatCompactVnd } from "./money";
+import { formatAmount, formatCompactVnd, formatShortVnd, formatVnd, parseShortVnd, parseVnd } from "./money";
 
 const nbsp = (s: string) => s.replace(/\u00a0/g, " ");
 
 describe("parseVnd", () => {
-  it("reads dot-grouped and plain amounts as whole dong", () => {
-    expect(parseVnd("45.000")).toBe(45000);
-    expect(parseVnd("45000")).toBe(45000);
-    expect(parseVnd("1.250.000 ₫")).toBe(1250000);
+  it("reads the digits of a field as thousands", () => {
+    expect(parseVnd("45")).toBe(45);
+    expect(parseVnd("1.800")).toBe(1800);
   });
 
   it("rejects empty, zero and non-numeric input", () => {
-    expect(parseVnd("")).toBeNull();
-    expect(parseVnd("   ")).toBeNull();
-    expect(parseVnd("0")).toBeNull();
-    expect(parseVnd("000")).toBeNull();
-    expect(parseVnd("abc")).toBeNull();
+    for (const bad of ["", "   ", "0", "000", "abc"]) expect(parseVnd(bad)).toBeNull();
   });
 
-  it("rejects amounts over one trillion dong", () => {
+  it("rejects amounts the database refuses", () => {
     expect(parseVnd("1000000000000")).toBe(1_000_000_000_000);
     expect(parseVnd("1000000000001")).toBeNull();
     expect(parseVnd("9".repeat(30))).toBeNull();
   });
 });
 
-describe("formatVnd", () => {
-  it("formats in vi-VN with dot grouping and the dong sign", () => {
-    expect(nbsp(formatVnd(45000))).toBe("45.000 ₫");
+describe("formatting", () => {
+  it("writes the full dong amount", () => {
+    expect(nbsp(formatVnd(45))).toBe("45.000 ₫");
+    expect(nbsp(formatVnd(5312))).toBe("5.312.000 ₫");
     expect(nbsp(formatVnd(0))).toBe("0 ₫");
+    expect(formatAmount(1800)).toBe("1.800.000");
   });
 });
 
 describe("parseShortVnd", () => {
   it.each([
-    ["45k", 45_000],
-    ["45K", 45_000],
-    ["45k5", 45_500],
-    ["1tr", 1_000_000],
-    ["1tr2", 1_200_000],
-    ["1tr25", 1_250_000],
-    ["1.5tr", 1_500_000],
-    ["1,5m", 1_500_000],
-    ["45.000", 45_000],
-    ["45000", 45_000],
-    ["505", 505],
-    ["500đ", 500],
+    ["45", 45],
+    ["45k", 45],
+    ["45K", 45],
+    ["45.000", 45],
+    ["45000", 45],
+    ["45000đ", 45],
+    ["1800", 1800],
+    ["9000đ", 9],
+    ["9.000", 9],
+    ["1tr", 1000],
+    ["1tr2", 1200],
+    ["1tr25", 1250],
+    ["1.5tr", 1500],
+    ["1,5m", 1500],
+    ["1.250.000", 1250],
   ])("reads %s", (text, amount) => {
     expect(parseShortVnd(text)).toBe(amount);
   });
 
-  it.each(["0", "0k", "k", "phở", "1.200k", "4.50", "45kg", ""])("refuses %s", (text) => {
+  it("rounds to a thousand, never down to nothing", () => {
+    expect(parseShortVnd("45.400")).toBe(45);
+    expect(parseShortVnd("45.500")).toBe(46);
+    expect(parseShortVnd("200đ")).toBe(1);
+  });
+
+  it.each(["0", "0k", "0đ", "k", "phở", "1.200k", "4.50", "45.5", "45kg", ""])("refuses %s", (text) => {
     expect(parseShortVnd(text)).toBeNull();
   });
 });
 
 describe("formatShortVnd", () => {
   it("writes the usual shorthand", () => {
-    expect(formatShortVnd(45_000)).toBe("45k");
-    expect(formatShortVnd(1_200_000)).toBe("1tr2");
-    expect(formatShortVnd(45_500)).toBe("45.500");
-    expect(formatShortVnd(505)).toBe("505");
+    expect(formatShortVnd(45)).toBe("45k");
+    expect(formatShortVnd(1200)).toBe("1tr2");
   });
 
-  it.each([1, 999, 1000, 45_500, 999_000, 1_000_000, 1_005_000, 1_250_000, 12_345_678, 1_000_000_000_000])("reads back as %d", (n) => {
+  it.each([1, 45, 999, 1000, 1005, 1250, 12_345, 1_000_000, 12_345_678])("reads back as %d", (n) => {
     expect(parseShortVnd(formatShortVnd(n))).toBe(n);
   });
 });
 
 describe("formatCompactVnd", () => {
   it.each([
-    [505, "505"],
-    [1000, "1k"],
-    [2400, "2k4"],
-    [1960, "2k"],
-    [9960, "10k"],
-    [132_000, "132k"],
-    [45_500, "46k"],
-    [999_600, "1tr"],
-    [1_250_000, "1tr3"],
-    [12_500_000, "12tr5"],
-    [120_000_000, "120tr"],
-    [999_990_000, "1tỷ"],
-    [1_200_000_000, "1tỷ2"],
+    [45, "45k"],
+    [505, "505k"],
+    [1000, "1tr"],
+    [1250, "1tr3"],
+    [12_500, "12tr5"],
+    [120_000, "120tr"],
+    [999_990, "1tỷ"],
+    [1_200_000, "1tỷ2"],
   ])("shortens %d to %s", (n, text) => {
     expect(formatCompactVnd(n)).toBe(text);
   });

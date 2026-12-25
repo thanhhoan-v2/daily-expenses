@@ -7,12 +7,15 @@ import { createExpense, deleteExpense, updateExpense } from "@/features/expenses
 import { budgetStatus, sum } from "@/features/expenses/summary";
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
-import { formatVnd } from "@/lib/money";
+import { formatVnd, parseShortVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
 import { failJson, json } from "./http";
 import { describeExpense, expenseJson } from "./serialize";
 
 const byIdMap = async () => new Map((await getCategories()).map((c) => [c.id, c]));
+
+/** 45, 45k, 45.000 and 45000đ are the same amount. Unreadable text becomes "", which the service refuses. */
+const readAmount = (raw: string | null) => (raw === null ? null : String(parseShortVnd(raw.replace(/\s/g, "")) ?? ""));
 
 /** `category` may be a name (any case) or an id. */
 async function resolveCategory(ref: string | null): Promise<Result<string>> {
@@ -61,7 +64,7 @@ export async function expenseAction(action: string, request: Request): Promise<R
       const category = await resolveCategory(q.get("category"));
       if (!category.ok) return failJson(category);
       const res = await createExpense(
-        { amount: q.get("amount"), categoryId: category.data, spentOn: q.get("date"), note: q.get("note") },
+        { amount: readAmount(q.get("amount")), categoryId: category.data, spentOn: q.get("date"), note: q.get("note") },
         todayIn(appTimeZone()),
       );
       if (!res.ok) return failJson(res);
@@ -86,7 +89,7 @@ export async function expenseAction(action: string, request: Request): Promise<R
         if (!category.ok) return failJson(category);
         categoryId = category.data;
       }
-      const res = await updateExpense(id.data, { amount: q.get("amount"), categoryId, spentOn: q.get("date"), note: q.get("note") });
+      const res = await updateExpense(id.data, { amount: readAmount(q.get("amount")), categoryId, spentOn: q.get("date"), note: q.get("note") });
       if (!res.ok) return failJson(res);
       revalidatePath("/");
       const byId = await byIdMap();

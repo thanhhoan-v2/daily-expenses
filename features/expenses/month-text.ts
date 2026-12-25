@@ -73,7 +73,7 @@ export function readMonthText(text: string, ctx: MonthTextContext): MonthReading
 
     const { body, category } = splitCategory(content, (name) => idByName.has(noteKey(name)));
     const money = splitAmount(body);
-    if (!money) return stop("start with an amount, like 45 or 45k.");
+    if (!money) return stop("start with an amount, like 45k or 1tr2.");
 
     const guess = ctx.guesses.get(noteKey(money.note));
     const categoryId = category === null ? (guess && usableIds.has(guess) ? guess : fallback) : (idByName.get(noteKey(category)) ?? null);

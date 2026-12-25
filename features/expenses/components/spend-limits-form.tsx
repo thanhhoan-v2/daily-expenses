@@ -66,10 +66,10 @@ function LimitField({
           value={display}
           onChange={(e) => set(e.target.value)}
           aria-invalid={invalid ? true : undefined}
-          className="tnum"
+          className="tnum text-right"
         />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>₫</InputGroupText>
+          <InputGroupText>.000 ₫</InputGroupText>
         </InputGroupAddon>
       </InputGroup>
       <input type="hidden" name={name} value={digits} />

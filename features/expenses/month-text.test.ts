@@ -17,8 +17,8 @@ const exp = (n: number, amount: number, note: string | null, c: Category, spentO
   createdAt: `2026-12-24T00:00:${n}Z`,
 });
 
-const pho = exp(11, 45_000, "phở bò", food);
-const grab = exp(12, 120_000, "grab", travel);
+const pho = exp(11, 45, "phở bò", food);
+const grab = exp(12, 120, "grab", travel);
 const ctx = (over: Partial<MonthTextContext> = {}): MonthTextContext => ({
   month: "2026-12",
   today: "2026-12-25",
@@ -39,7 +39,7 @@ const NOTHING = { added: [], changed: [], removed: [] };
 
 describe("reading lines", () => {
   it("reads amount, note and category under a day", () => {
-    expect(added("24/12\n1tr2 vé tàu #đi lại")).toEqual([{ amount: 1_200_000, note: "vé tàu", categoryId: travel.id, spentOn: "2026-12-24" }]);
+    expect(added("24/12\n1tr2 vé tàu #đi lại")).toEqual([{ amount: 1200, note: "vé tàu", categoryId: travel.id, spentOn: "2026-12-24" }]);
   });
 
   it("uses today for lines above the first day", () => {
@@ -47,7 +47,7 @@ describe("reading lines", () => {
   });
 
   it("takes the amount from the end when the line starts with words", () => {
-    expect(added("phở bò 45k #Ăn uống")[0]).toMatchObject({ amount: 45_000, note: "phở bò" });
+    expect(added("phở bò 45k #Ăn uống")[0]).toMatchObject({ amount: 45, note: "phở bò" });
   });
 
   it("keeps a # that belongs to the note, and allows no note", () => {
@@ -86,8 +86,8 @@ describe("working out changes", () => {
 
   it("keeps the expense when one part of its line changes", () => {
     const one = (t: string) => plan(t, ctx({ expenses: [pho] }));
-    const same = { id: pho.id, amount: 45_000, note: "phở bò", categoryId: food.id, spentOn: "2026-12-24" };
-    expect(one("24/12\n50k phở bò #Ăn uống")).toEqual({ ...NOTHING, changed: [{ ...same, amount: 50_000 }] });
+    const same = { id: pho.id, amount: 45, note: "phở bò", categoryId: food.id, spentOn: "2026-12-24" };
+    expect(one("24/12\n50k phở bò #Ăn uống")).toEqual({ ...NOTHING, changed: [{ ...same, amount: 50 }] });
     expect(one("24/12\n45k phở gà #Ăn uống")).toEqual({ ...NOTHING, changed: [{ ...same, note: "phở gà" }] });
     expect(one("24/12\n45k phở bò #Đi lại")).toEqual({ ...NOTHING, changed: [{ ...same, categoryId: travel.id }] });
     expect(one("23/12\n45k phở bò #Ăn uống")).toEqual({ ...NOTHING, changed: [{ ...same, spentOn: "2026-12-23" }] });
@@ -95,7 +95,7 @@ describe("working out changes", () => {
 
   it("adds new lines and removes missing ones", () => {
     const p = plan("24/12\n45k phở bò #Ăn uống\n30k trà đá #Ăn uống");
-    expect(p.added).toMatchObject([{ amount: 30_000, note: "trà đá" }]);
+    expect(p.added).toMatchObject([{ amount: 30, note: "trà đá" }]);
     expect(p.removed).toEqual([grab.id]);
     expect(plan("").removed).toEqual([pho.id, grab.id]);
   });
@@ -152,9 +152,9 @@ describe("round trip", () => {
       pho,
       grab,
       exp(14, 500, null, food, "2026-12-30"),
-      exp(15, 45_500, "  two\nlines  #tag ", travel, "2026-12-02"),
+      exp(15, 1005, "  two\nlines  #tag ", travel, "2026-12-02"),
       exp(16, 12_345_678, "30k", food, "2026-12-01"),
-      exp(17, 300_000, null, oldGym, "2026-12-01"),
+      exp(17, 300, null, oldGym, "2026-12-01"),
     ];
     const c = ctx({ expenses, categories: [food, travel, oldGym, gym] });
     expect(plan(writeMonthText(c).text, c)).toEqual(NOTHING);

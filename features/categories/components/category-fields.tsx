@@ -22,7 +22,7 @@ export function CategoryFields({
   onIconChange: (i: IconKey) => void;
   error: string | null;
 }) {
-  const { digits, display, set } = useVndDigits(budget);
+  const { digits, display, suffix, set } = useVndDigits(budget);
   return (
     <>
       <Field data-invalid={error ? true : undefined}>
@@ -50,10 +50,10 @@ export function CategoryFields({
             placeholder="No budget"
             value={display}
             onChange={(e) => set(e.target.value)}
-            className="tnum"
+            className="tnum text-right"
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupText>₫</InputGroupText>
+            <InputGroupText>{suffix}</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
         <input type="hidden" name="budget" value={digits} />
