@@ -1,0 +1,321 @@
+{
+  "WFWorkflowHasShortcutInputVariables": true,
+  "WFWorkflowMinimumClientVersionString": "900",
+  "WFWorkflowMinimumClientVersion": 900,
+  "WFWorkflowIcon": {
+    "WFWorkflowIconStartColor": -20702977,
+    "WFWorkflowIconGlyphNumber": 59784
+  },
+  "WFWorkflowClientVersion": "5037.109",
+  "WFWorkflowOutputContentItemClasses": [],
+  "WFWorkflowHasOutputFallback": false,
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.extracttextfromimage",
+      "WFWorkflowActionParameters": {
+        "WFImage": {
+          "Value": {
+            "Type": "ExtensionInput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "UUID": "ADFD7B9D-50DE-4F48-8FE1-E0BE3744CD7B"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.askllm",
+      "WFWorkflowActionParameters": {
+        "WFLLMPrompt": {
+          "Value": {
+            "string": "Does this text show one completed payment, purchase or outgoing transfer made by me? Answer False for prices, carts, balances, money received, refunds and adverts. Answer only True or False: ￼",
+            "attachmentsByRange": {
+              "{191, 1}": {
+                "OutputUUID": "ADFD7B9D-50DE-4F48-8FE1-E0BE3744CD7B",
+                "Type": "ActionOutput",
+                "OutputName": "Extracted Text"
+              }
+            }
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "UUID": "522BD4E2-7602-4E42-A588-36B55B80E4A4",
+        "WFGenerativeResultType": "Boolean"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Type": "Variable",
+          "Variable": {
+            "Value": {
+              "OutputUUID": "522BD4E2-7602-4E42-A588-36B55B80E4A4",
+              "Type": "ActionOutput",
+              "OutputName": "Phản hồi"
+            },
+            "WFSerializationType": "WFTextTokenAttachment"
+          }
+        },
+        "WFControlFlowMode": 0,
+        "GroupingIdentifier": "0F892A2C-B299-4376-BDEC-34AC813E6279",
+        "WFCondition": 4
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.askllm",
+      "WFWorkflowActionParameters": {
+        "WFLLMPrompt": {
+          "Value": {
+            "string": "Read the payment in this text. Return a dictionary with two keys. amount: the full amount paid in dong, digits only, no dots, commas or currency sign. note: the shop or purpose, at most 5 words, in the language of the text. Text: ￼",
+            "attachmentsByRange": {
+              "{230, 1}": {
+                "OutputUUID": "ADFD7B9D-50DE-4F48-8FE1-E0BE3744CD7B",
+                "Type": "ActionOutput",
+                "OutputName": "Extracted Text"
+              }
+            }
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFGenerativeResultType": "Dictionary",
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000004"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getvalueforkey",
+      "WFWorkflowActionParameters": {
+        "WFDictionaryKey": "amount",
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000004",
+            "Type": "ActionOutput",
+            "OutputName": "Response"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000005",
+        "CustomOutputName": "Amount"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getvalueforkey",
+      "WFWorkflowActionParameters": {
+        "WFDictionaryKey": "note",
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000004",
+            "Type": "ActionOutput",
+            "OutputName": "Response"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000006",
+        "CustomOutputName": "Guessed note"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.math",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000005",
+            "Type": "ActionOutput",
+            "OutputName": "Amount"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFMathOperation": "÷",
+        "WFMathOperand": "1000",
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000020"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.round",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000020",
+            "Type": "ActionOutput",
+            "OutputName": "Calculation Result"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFRoundTo": "Ones Place",
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000021",
+        "CustomOutputName": "Thousands"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.ask",
+      "WFWorkflowActionParameters": {
+        "WFAskActionPrompt": "Add this expense?\nChange anything, or add #category.",
+        "WFInputType": "Text",
+        "WFAskActionDefaultAnswer": {
+          "Value": {
+            "string": "￼k ￼",
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000021",
+                "Type": "ActionOutput",
+                "OutputName": "Thousands"
+              },
+              "{3, 1}": {
+                "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000006",
+                "Type": "ActionOutput",
+                "OutputName": "Guessed note"
+              }
+            }
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFAllowsMultilineText": false,
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000013",
+        "CustomOutputName": "Expense"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.urlencode",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "string": "￼",
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000013",
+                "Type": "ActionOutput",
+                "OutputName": "Expense"
+              }
+            }
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFEncodeMode": "Encode",
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000008",
+        "CustomOutputName": "Encoded expense"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+      "WFWorkflowActionParameters": {
+        "WFURL": {
+          "Value": {
+            "string": "https://YOUR-APP-ADDRESS/api/expenses/add?text=￼",
+            "attachmentsByRange": {
+              "{47, 1}": {
+                "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000008",
+                "Type": "ActionOutput",
+                "OutputName": "Encoded expense"
+              }
+            }
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000010"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getvalueforkey",
+      "WFWorkflowActionParameters": {
+        "WFDictionaryKey": "error",
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000010",
+            "Type": "ActionOutput",
+            "OutputName": "Contents of URL"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000012",
+        "CustomOutputName": "Error"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Type": "Variable",
+          "Variable": {
+            "Value": {
+              "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000012",
+              "Type": "ActionOutput",
+              "OutputName": "Error"
+            },
+            "WFSerializationType": "WFTextTokenAttachment"
+          }
+        },
+        "WFCondition": 100,
+        "WFControlFlowMode": 0,
+        "GroupingIdentifier": "5D0E7C1A-3B52-4E0B-9A57-6A1C2B9F4E10"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.alert",
+      "WFWorkflowActionParameters": {
+        "WFAlertActionTitle": "Not saved",
+        "WFAlertActionMessage": {
+          "Value": {
+            "string": "￼",
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputUUID": "A1B2C3D4-0000-4000-8000-000000000012",
+                "Type": "ActionOutput",
+                "OutputName": "Error"
+              }
+            }
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFAlertActionCancelButtonShown": false
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFControlFlowMode": 2,
+        "GroupingIdentifier": "5D0E7C1A-3B52-4E0B-9A57-6A1C2B9F4E10",
+        "UUID": "A1B2C3D4-0000-4000-8000-000000000030"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "UUID": "BC35474D-F50F-41EF-8DBD-FF890AE6AF26",
+        "GroupingIdentifier": "0F892A2C-B299-4376-BDEC-34AC813E6279",
+        "WFControlFlowMode": 2
+      }
+    }
+  ],
+  "WFWorkflowInputContentItemClasses": [
+    "WFAppContentItem",
+    "WFAppStoreAppContentItem",
+    "WFArticleContentItem",
+    "WFContactContentItem",
+    "WFDateContentItem",
+    "WFEmailAddressContentItem",
+    "WFFolderContentItem",
+    "WFGenericFileContentItem",
+    "WFImageContentItem",
+    "WFiTunesProductContentItem",
+    "WFLocationContentItem",
+    "WFDCMapsLinkContentItem",
+    "WFAVAssetContentItem",
+    "WFPDFContentItem",
+    "WFPhoneNumberContentItem",
+    "WFRichTextContentItem",
+    "WFSafariWebPageContentItem",
+    "WFStringContentItem",
+    "WFURLContentItem"
+  ],
+  "WFWorkflowImportQuestions": [],
+  "WFQuickActionSurfaces": [],
+  "WFWorkflowTypes": [
+    "WFWorkflowTypeShowInSearch"
+  ],
+  "WFWorkflowTriggers": [
+    {
+      "WFTriggerIdentifier": "WFScreenshotTrigger",
+      "WFTriggerUUID": "AE28F18C-F69E-49A7-AD54-D23B9E94EB0F",
+      "WFTriggerSerializedParameters": {}
+    }
+  ]
+}

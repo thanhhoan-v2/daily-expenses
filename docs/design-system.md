@@ -27,7 +27,7 @@ No brand hue. Colour carries status, the two section rules and the spending leve
 
 ## Type
 
-IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: about 35 characters fit a receipt line, so long notes truncate. Sizes: 13 (category under a note, tile labels), 14 (secondary, breakdown), 15 (expense lines), 16 (body, every input), 36 (month total, 24 from 100 million), 48 (amount entry, 30 when long). Money uses `tnum`. Sentence case; no all-caps labels.
+IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: about 35 characters fit a receipt line, so long notes truncate. Sizes: 13 (category under a note, tile labels), 14 (secondary, breakdown), 15 (expense lines), 16 (body, every input), 36 (month total), 48 (amount entry, 30 when long). Money uses `tnum` and the short form everywhere: 45k, 1tr2, never 45.000 ₫ (user's choice, 2026-12-25). Sentence case; no all-caps labels.
 
 ## Shape and space
 
@@ -44,9 +44,9 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
 | Submit | `SubmitButton pending={...}` (spinner included) |
 | Budget used | `BudgetMeter`: the barcode, all red when over budget |
-| Category budget | One 13px line under the category on home: "200.000 ₫ left of 500.000 ₫", or red "50.000 ₫ over budget". Only categories with spending show |
+| Category budget | One 13px line under the category on home: "200k left of 500k", or red "50k over budget". Only categories with spending show |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
-| Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a ".000 ₫" addon. 40px tall, 16px text |
+| Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text |
 | Month as calendar | `MonthCalendar`: `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, coloured by `spendLevel`, with a key under the grid; the picked day stays in inverted ink. Today has an ink border, the picked day is inverted and its expenses list below. Tapping the month title opens and closes it |
 | Reload | `ReloadButton` beside the total: turns at least once, stays silent on success, toast on no connection |
 | Month as text | `Textarea` filling the screen, a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
@@ -91,4 +91,4 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 
 ## Copy
 
-Buttons say what happens ("Save expense", "Add category"). Errors say how to fix ("Enter an amount above 0 ₫."). One name per action through the flow (Add category → "Category added").
+Buttons say what happens ("Save expense", "Add category"). Errors say how to fix ("Enter an amount above 0."). One name per action through the flow (Add category → "Category added").

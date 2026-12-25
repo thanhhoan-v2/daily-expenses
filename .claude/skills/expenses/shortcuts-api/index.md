@@ -22,7 +22,7 @@ GET /api/categories/update?category=<name|id>&name=&icon=
 GET /api/categories/delete?category=<name|id>          archives
 ```
 
-`category` matches a name case- and accent-form-insensitively, or an id. On `add`, a missing category or `Default` means the default category from Settings (an error if none is set). `/api/categories` returns `choices`: "Default (Em)" first when one is set, then the other names; `add` accepts that label. `add` and every failure also return `title` and `body` for a notification. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget` and `remaining` are thousands; the `...Text` fields and `message` are full dong. Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35k Cà phê"; messages use short amounts, 100k not 100.000, at the user's request), failure an `error` that says how to fix it, with status 400/404/409/500.
+`category` matches a name case- and accent-form-insensitively, or an id. On `add`, a missing category or `Default` means the default category from Settings (an error if none is set). `/api/categories` returns `choices`: "Default (Em)" first when one is set, then the other names; `add` accepts that label. `add` and every failure also return `title` and `body` for a notification. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget` and `remaining` are thousands; the `...Text` fields and `message` are short amounts (45k). Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35k Cà phê"; messages use short amounts, 100k not 100.000, at the user's request), failure an `error` that says how to fix it, with status 400/404/409/500.
 
 ## iPhone Shortcut: quick add
 
@@ -35,7 +35,9 @@ GET /api/categories/delete?category=<name|id>          archives
 
 Undo: a one-step shortcut opening `.../api/expenses/delete?id=last`. Month check: `.../api/expenses` → `message`.
 
-## iPhone Shortcut: log a payment from a screenshot
+## iPhone Shortcut: HoanExpense (log a payment from a screenshot)
+
+Source, build script and steps: `docs/shortcuts/` (`HoanExpense.json`, version 4). The repo is public, so the source holds a placeholder instead of the app address and the built file is gitignored.
 
 Built from the user's own shortcut (screenshot trigger, extract text, Use Model True/False, save to an album, since removed) by editing its JSON and signing it on the Mac. The user ran the first version on their phone and it works (2026-12-25); the version that asks for note and category is not tested yet.
 
