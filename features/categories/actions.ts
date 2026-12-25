@@ -3,7 +3,7 @@
 import { refresh, revalidatePath } from "next/cache";
 import { field } from "@/lib/form-data";
 import type { FormState } from "@/lib/result";
-import { archiveCategory, createCategory, updateCategory } from "./service";
+import { archiveCategory, createCategory, setDefaultCategory, updateCategory } from "./service";
 import type { Category } from "./types";
 
 function done() {
@@ -38,6 +38,13 @@ export async function updateCategoryAction(fd: FormData): Promise<FormState> {
 
 export async function archiveCategoryAction(id: string): Promise<FormState> {
   const res = await archiveCategory(id);
+  if (!res.ok) return { error: res.error };
+  done();
+  return { error: null };
+}
+
+export async function setDefaultCategoryAction(id: string | null): Promise<FormState> {
+  const res = await setDefaultCategory(id);
   if (!res.ok) return { error: res.error };
   done();
   return { error: null };

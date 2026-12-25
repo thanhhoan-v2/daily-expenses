@@ -6,16 +6,17 @@ import { toast } from "sonner";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Field, FieldGroup } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { useFormAction } from "@/hooks/use-form-action";
-import { archiveCategoryAction, updateCategoryAction } from "../actions";
+import { archiveCategoryAction, setDefaultCategoryAction, updateCategoryAction } from "../actions";
 import type { IconKey } from "../icons";
 import type { Category } from "../types";
 import { CategoryFields } from "./category-fields";
 import { CategoryIcon } from "./category-icon";
 
-export function CategoryRow({ category }: { category: Category }) {
+export function CategoryRow({ category, isDefault }: { category: Category; isDefault: boolean }) {
   const [open, setOpen] = useState(false);
   const [icon, setIcon] = useState<IconKey>(category.icon);
   const { error, pending, onSubmit } = useFormAction(updateCategoryAction, {
@@ -26,6 +27,15 @@ export function CategoryRow({ category }: { category: Category }) {
   });
   const [removing, startRemove] = useTransition();
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [settingDefault, startDefault] = useTransition();
+  const [defaultError, setDefaultError] = useState<string | null>(null);
+
+  const toggleDefault = () =>
+    startDefault(async () => {
+      const res = await setDefaultCategoryAction(isDefault ? null : category.id);
+      setDefaultError(res.error);
+      if (!res.error) toast.success(isDefault ? "Default category turned off" : `${category.name} is now the default`);
+    });
 
   const remove = () =>
     startRemove(async () => {
@@ -45,6 +55,7 @@ export function CategoryRow({ category }: { category: Category }) {
             <ItemTitle className="block w-full truncate text-left text-base">{category.name}</ItemTitle>
           </ItemContent>
           <ItemActions>
+            {isDefault && <span className="text-sm text-muted-foreground">Default</span>}
             <ChevronRight
               aria-hidden
               className="size-5 text-subtle-foreground transition-transform duration-200 ease-out in-data-[state=open]:rotate-90"
@@ -56,7 +67,13 @@ export function CategoryRow({ category }: { category: Category }) {
         <form onSubmit={onSubmit} className="px-1 pb-5 pt-3">
           <FieldGroup>
             <input type="hidden" name="id" value={category.id} />
-            <CategoryFields idPrefix={category.id} name={category.name} icon={icon} onIconChange={setIcon} error={error ?? removeError} />
+            <CategoryFields idPrefix={category.id} name={category.name} icon={icon} onIconChange={setIcon} error={error ?? removeError ?? defaultError} />
+            <Field>
+              <Button type="button" variant="outline" disabled={settingDefault} onClick={toggleDefault}>
+                {isDefault ? "Stop using as default" : "Use as default"}
+              </Button>
+              <FieldDescription>The default is used when you edit a month as text and a line has no category.</FieldDescription>
+            </Field>
             <Field orientation="horizontal" className="justify-between">
               <ConfirmButton label="Remove" confirmLabel="Tap again" disabled={removing} onConfirm={remove} />
               <SubmitButton pending={pending}>Save category</SubmitButton>

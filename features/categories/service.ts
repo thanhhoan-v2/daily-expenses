@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
-import { CATEGORIES_TAG, CATEGORY_COLS, toCategory } from "./data";
+import { CATEGORIES_TAG, CATEGORY_COLS, findActiveCategory, toCategory } from "./data";
 import { parseCategoryChange, parseNewCategory } from "./input";
 import type { Category } from "./types";
 
@@ -47,4 +47,12 @@ export async function archiveCategory(id: string): Promise<Result<Category>> {
   if (data.length === 0) return fail("This category no longer exists.", 404);
   changed();
   return ok(toCategory(data[0]));
+}
+
+export async function setDefaultCategory(id: string | null): Promise<Result<null>> {
+  if (id !== null && !(isUuid(id) && (await findActiveCategory(id)))) return fail("This category no longer exists.", 404);
+  const { error } = await db().from("settings").upsert({ id: 1, default_category_id: id });
+  if (error) return dbFail("setDefaultCategory", error);
+  changed();
+  return ok(null);
 }

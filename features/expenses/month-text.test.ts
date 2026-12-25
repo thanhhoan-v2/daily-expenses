@@ -25,6 +25,7 @@ const ctx = (over: Partial<MonthTextContext> = {}): MonthTextContext => ({
   expenses: [pho, grab],
   categories: [food, travel, oldGym],
   guesses: new Map([["cà phê", food.id], ["tạ", oldGym.id]]),
+  defaultCategoryId: null,
   ...over,
 });
 const text = "24/12\n45k phở bò #Ăn uống\n120k grab #Đi lại";
@@ -119,6 +120,28 @@ describe("guessing categories", () => {
 
   it("prefers the category typed on the line", () => {
     expect(added("30k cà phê #Đi lại")[0].categoryId).toBe(travel.id);
+  });
+});
+
+describe("default category", () => {
+  const withDefault = (c: Category) => ctx({ expenses: [], defaultCategoryId: c.id });
+
+  it("files lines with no category and no known note", () => {
+    expect(added("150", withDefault(travel))).toEqual([{ amount: 150, note: null, categoryId: travel.id, spentOn: "2026-12-25" }]);
+    expect(added("30k trà đá", withDefault(travel))[0].categoryId).toBe(travel.id);
+  });
+
+  it("gives way to a typed category and to a known note", () => {
+    expect(added("150 #Ăn uống", withDefault(travel))[0].categoryId).toBe(food.id);
+    expect(added("30k cà phê", withDefault(travel))[0].categoryId).toBe(food.id);
+  });
+
+  it("does not hide a mistyped category", () => {
+    expect(readMonthText("150 #Nope", withDefault(travel))).toMatchObject({ ok: false });
+  });
+
+  it("is ignored once that category is removed", () => {
+    expect(readMonthText("150", withDefault(oldGym))).toMatchObject({ ok: false });
   });
 });
 

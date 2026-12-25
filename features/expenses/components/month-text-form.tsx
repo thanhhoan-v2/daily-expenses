@@ -13,7 +13,7 @@ import { CategoryIcon } from "@/features/categories/components/category-icon";
 import { formatMonth } from "@/lib/dates";
 import { saveMonthEditAction } from "../actions";
 import type { ExpenseInput } from "../input";
-import { readMonthText, setLineCategory, writeMonthText, type MonthPlan, type MonthTextContext } from "../month-text";
+import { defaultCategory, readMonthText, setLineCategory, writeMonthText, type MonthPlan, type MonthTextContext } from "../month-text";
 
 const toRaw = (e: ExpenseInput & { id: string }) => ({ ...e, amount: String(e.amount) });
 
@@ -39,6 +39,7 @@ export function MonthTextForm({ context }: { context: MonthTextContext }) {
 
   const reading = readMonthText(text, context);
   const deletes = reading.ok ? reading.plan.removed.length : 0;
+  const fallback = defaultCategory(context);
   const unchanged = reading.ok && describePlan(reading.plan) === "No changes yet";
 
   useEffect(() => {
@@ -105,6 +106,7 @@ export function MonthTextForm({ context }: { context: MonthTextContext }) {
       <div className="flex flex-1 flex-col gap-3 px-4 pt-2">
         <p id="month-text-help" className="text-sm text-muted-foreground">
           One expense per line: 45k phở bò #category
+          {fallback && <span className="block truncate">No category? Goes to {fallback.name}.</span>}
         </p>
         <Textarea
           ref={area}

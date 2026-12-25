@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getCategories } from "@/features/categories/data";
+import { getCategories, getDefaultCategoryId } from "@/features/categories/data";
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { MonthTextForm } from "../components/month-text-form";
@@ -12,7 +12,12 @@ export async function MonthTextScreen({ searchParams }: { searchParams: Promise<
   const today = todayIn(appTimeZone());
   const requested = parseMonth(m);
   const month = requested && requested <= monthOf(today) ? requested : monthOf(today);
-  const [expenses, categories, guesses] = await Promise.all([getMonthExpenses(month), getCategories(), getCategoryByNote()]);
+  const [expenses, categories, guesses, defaultCategoryId] = await Promise.all([
+    getMonthExpenses(month),
+    getCategories(),
+    getCategoryByNote(),
+    getDefaultCategoryId(),
+  ]);
 
-  return <MonthTextForm key={JSON.stringify([today, month, expenses])} context={{ month, today, expenses, categories, guesses }} />;
+  return <MonthTextForm key={JSON.stringify([today, month, expenses])} context={{ month, today, expenses, categories, guesses, defaultCategoryId }} />;
 }

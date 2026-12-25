@@ -12,6 +12,7 @@ export type MonthTextContext = {
   categories: Category[];
   // By noteKey.
   guesses: Map<string, string>;
+  defaultCategoryId: string | null;
 };
 
 export type MonthPlan = {
@@ -28,7 +29,7 @@ const dayHeading = (d: Ymd) => `${d.slice(8)}/${d.slice(5, 7)}`;
 const oneLine = (note: string | null) => (note ?? "").replace(/\s+/g, " ").trim();
 const keyByCategory = (categories: Category[]) => new Map(categories.map((c) => [c.id, noteKey(c.name)]));
 
-export function writeMonthText({ month, today, expenses, categories }: Omit<MonthTextContext, "guesses">): { text: string; caret: number } {
+export function writeMonthText({ month, today, expenses, categories }: Pick<MonthTextContext, "month" | "today" | "expenses" | "categories">): { text: string; caret: number } {
   const names = new Map(categories.map((c) => [c.id, c.name]));
   const days = new Map<Ymd, string[]>();
   if (month === monthOf(today)) days.set(today, [""]);
@@ -48,6 +49,8 @@ export function readMonthText(text: string, ctx: MonthTextContext): MonthReading
   const usable = ctx.categories.filter((c) => !c.archived || used.has(c.id)).sort((a, b) => Number(b.archived) - Number(a.archived));
   const idByName = new Map(usable.map((c) => [noteKey(c.name), c.id]));
   const usableIds = new Set(usable.map((c) => c.id));
+
+  const fallback = defaultCategory(ctx)?.id ?? null;
 
   const typed: ExpenseInput[] = [];
   let day: Ymd | null = ctx.month === monthOf(ctx.today) ? ctx.today : null;
@@ -73,7 +76,7 @@ export function readMonthText(text: string, ctx: MonthTextContext): MonthReading
     if (!money) return stop("start with an amount, like 45 or 45k.");
 
     const guess = ctx.guesses.get(noteKey(money.note));
-    const categoryId = category === null ? (guess && usableIds.has(guess) ? guess : null) : (idByName.get(noteKey(category)) ?? null);
+    const categoryId = category === null ? (guess && usableIds.has(guess) ? guess : fallback) : (idByName.get(noteKey(category)) ?? null);
     if (!categoryId) return stop(category ? `there is no category called ${category}.` : "add a category, like #name.");
 
     const input = parseNewExpense({ amount: String(money.amount), categoryId, spentOn: day, note: money.note }, ctx.today);
@@ -82,6 +85,9 @@ export function readMonthText(text: string, ctx: MonthTextContext): MonthReading
   }
   return { ok: true, plan: planChanges(ctx, typed) };
 }
+
+export const defaultCategory = ({ categories, defaultCategoryId }: Pick<MonthTextContext, "categories" | "defaultCategoryId">) =>
+  categories.find((c) => c.id === defaultCategoryId && !c.archived);
 
 export function setLineCategory(text: string, caret: number, name: string, categories: Category[]): { text: string; caret: number } {
   const start = text.lastIndexOf("\n", caret - 1) + 1;

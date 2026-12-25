@@ -35,3 +35,14 @@ export async function findActiveCategory(ref: string): Promise<Category | null> 
   const key = nameKey(ref);
   return active.find((c) => nameKey(c.name) === key) ?? null;
 }
+
+/** May point at an archived category; the caller decides whether that counts. */
+export async function getDefaultCategoryId(): Promise<string | null> {
+  "use cache";
+  cacheTag(CATEGORIES_TAG);
+  cacheLife("hours");
+  const { data, error } = await db().from("settings").select("default_category_id").eq("id", 1).maybeSingle();
+  if (error) throw new Error(`Load default category: ${error.message}`);
+  const id = (data as { default_category_id: unknown } | null)?.default_category_id;
+  return isUuid(id) ? id : null;
+}
