@@ -29,6 +29,10 @@ mv supabase/.temp/rest-version.bak supabase/.temp/rest-version
 
 Run the app against it by passing env vars on the command line (`.env.local` may point at the cloud project): `SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=<local secret from supabase status> pnpm dev`.
 
+## Browser checks without Docker (verified 2026-12-25)
+
+A small Node HTTP server that answers `/rest/v1/{categories,expenses,settings}` with JSON is enough to run the app: start it from the scratchpad and pass `SUPABASE_URL=http://127.0.0.1:<port> SUPABASE_SECRET_KEY=stub` to `pnpm exec next start`. Return one object, not an array, when `Accept` contains `pgrst.object`. It does not check constraints or real upserts; use the local database for those. Run `pnpm build` again afterwards.
+
 ## Missing SUPABASE_URL or SUPABASE_SECRET_KEY locally
 
 Seen 2026-12-25: `.env.local` held only the `VERCEL_OIDC_TOKEN` written by the Vercel CLI. `vercel env pull` does not help, Sensitive vars come back blank. The guard hook blocks agents from editing `.env*`, so give the user the commands: append `SUPABASE_URL=https://kziyooqzaepzkfeocamg.supabase.co`, and the `sb_secret_...` value from the `api-keys --reveal` command below as `SUPABASE_SECRET_KEY`, piped straight into the file so it is not printed. Warn them that localhost then writes to the live database.

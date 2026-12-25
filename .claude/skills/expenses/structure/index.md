@@ -31,6 +31,7 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 - The comparison is with the expenses the screen opened with, never the current database, so an expense a Shortcut adds meanwhile is not deleted.
 - New lines get their id in the browser and are upserted, so retrying a failed save cannot add them twice.
 - `MonthTextForm` needs its key: Next.js keeps a closed screen's state, and old text compared with new expenses would read as deletes.
+- A bare number is literal dong (`45` is 45 ₫, `45k` is 45.000 ₫): the user's own data holds small amounts such as 505 with a 5.000 budget (seen 2026-12-25), so never refuse or scale them.
 - A new field on expenses must be added to the line format too, and to the round trip test.
 
 ## Add a feature
