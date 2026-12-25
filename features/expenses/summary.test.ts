@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceStatus, budgetStatus, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
+import { balanceStatus, budgetStatus, lastMonth, spentBy, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -71,6 +71,34 @@ describe("budgetStatus", () => {
 
   it("treats exactly on budget as not over", () => {
     expect(budgetStatus(10_000_000, 10_000_000)!.over).toBe(false);
+  });
+});
+
+describe("spentBy", () => {
+  const later = [
+    { amount: 2000, spentOn: "2027-01-01" },
+    { amount: 300, spentOn: "2026-12-26" },
+  ];
+
+  it("leaves out an expense until its date", () => {
+    expect(spentBy("2026-12-25", 9300, later)).toBe(7000);
+    expect(spentBy("2026-12-26", 9300, later)).toBe(7300);
+    expect(spentBy("2027-01-01", 9300, later)).toBe(9300);
+  });
+
+  it("is everything when nothing is planned", () => {
+    expect(spentBy("2026-12-25", 7000, [])).toBe(7000);
+  });
+});
+
+describe("lastMonth", () => {
+  it("is the month of the latest planned expense", () => {
+    expect(lastMonth("2026-12-25", [{ spentOn: "2027-02-03" }, { spentOn: "2026-12-30" }])).toBe("2027-02");
+  });
+
+  it("is never before this month", () => {
+    expect(lastMonth("2026-12-25", [])).toBe("2026-12");
+    expect(lastMonth("2026-12-25", [{ spentOn: "2026-12-30" }])).toBe("2026-12");
   });
 });
 

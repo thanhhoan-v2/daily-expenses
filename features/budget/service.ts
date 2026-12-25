@@ -1,7 +1,8 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
-import { loadSpentEver } from "@/features/expenses/data";
-import { db } from "@/lib/db";
+import { loadSpentBy } from "@/features/expenses/data";
+import { todayIn } from "@/lib/dates";
+import { appTimeZone, db } from "@/lib/db";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
 import { BUDGET_TAG, loadMoney } from "./data";
 import { moneyInAfter, parseBalanceChange, parseBudget } from "./input";
@@ -26,7 +27,7 @@ export async function changeBalance(raw: { kind: string; amount: string }): Prom
   if (!change.ok) return change;
   let moneyIn: number | null;
   try {
-    const [money, spent] = await Promise.all([loadMoney(), loadSpentEver()]);
+    const [money, spent] = await Promise.all([loadMoney(), loadSpentBy(todayIn(appTimeZone()))]);
     moneyIn = moneyInAfter(change.data, money.moneyIn, spent);
   } catch (error) {
     console.error("changeBalance", error);

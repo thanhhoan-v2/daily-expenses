@@ -1,4 +1,4 @@
-import type { Ymd } from "@/lib/dates";
+import { monthOf, type Ym, type Ymd } from "@/lib/dates";
 import { formatVnd } from "@/lib/money";
 import type { Expense } from "./types";
 
@@ -47,6 +47,13 @@ export function budgetStatus(spent: number, budget: number | null): BudgetStatus
   const remaining = budget - spent;
   return { budget, spent, remaining, used: Math.min(1, Math.max(0, spent / budget)), over: remaining < 0 };
 }
+
+/** `spentEver` counts expenses dated after today too; they come off on their date. */
+export const spentBy = (today: Ymd, spentEver: number, planned: { amount: number; spentOn: Ymd }[]): number =>
+  spentEver - sum(planned.filter((e) => e.spentOn > today));
+
+export const lastMonth = (today: Ymd, planned: { spentOn: Ymd }[]): Ym =>
+  planned.reduce((last, e) => (monthOf(e.spentOn) > last ? monthOf(e.spentOn) : last), monthOf(today));
 
 export type BalanceStatus = { balance: number; used: number; over: boolean };
 

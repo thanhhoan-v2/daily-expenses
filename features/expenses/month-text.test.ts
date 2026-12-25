@@ -46,6 +46,11 @@ describe("reading lines", () => {
     expect(added("45k phở #Ăn uống")[0].spentOn).toBe("2026-12-25");
   });
 
+  it("accepts a day still to come, in this month or a later one", () => {
+    expect(added("31/12\n45k phở #Ăn uống")[0].spentOn).toBe("2026-12-31");
+    expect(added("02/01\n45k phở #Ăn uống", ctx({ month: "2027-01", expenses: [] }))[0].spentOn).toBe("2027-01-02");
+  });
+
   it("takes the amount from the end when the line starts with words", () => {
     expect(added("phở bò 45k #Ăn uống")[0]).toMatchObject({ amount: 45, note: "phở bò" });
   });
@@ -65,7 +70,6 @@ describe("reading lines", () => {
     ["45k phở #Nope", 0, "no category called Nope"],
     ["31/11", 0, "this month"],
     ["32/12", 0, "real date"],
-    ["26/12", 0, "future"],
     [`45k ${"a".repeat(201)} #Ăn uống`, 0, "200"],
   ])("stops at a line it can't read: %j", (t, line, message) => {
     const r = readMonthText(t, ctx());
@@ -185,6 +189,9 @@ describe("round trip", () => {
     const { text: t, caret } = writeMonthText(ctx());
     expect(t).toBe(`25/12\n\n\n${text}`);
     expect(t.slice(0, caret)).toBe("25/12\n");
+    const withPlanned = writeMonthText(ctx({ expenses: [exp(14, 500, null, food, "2026-12-30"), pho] }));
+    expect(withPlanned.text).toBe("30/12\n500k #Ăn uống\n\n25/12\n\n\n24/12\n45k phở bò #Ăn uống");
+    expect(withPlanned.text.slice(0, withPlanned.caret)).toBe("30/12\n500k #Ăn uống\n\n25/12\n");
     expect(writeMonthText(ctx({ month: "2026-11", expenses: [] })).text).toBe("");
   });
 });

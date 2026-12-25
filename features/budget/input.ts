@@ -19,7 +19,7 @@ export function parseBalanceChange(raw: { kind: string; amount: string }): Resul
   return amount === null ? fail("Enter the money you have now, or leave it empty to stop tracking it.") : ok({ kind: "set", balance: amount });
 }
 
-/** `moneyIn` is all the money ever put in, `spent` every expense ever logged. */
+/** `moneyIn` is all the money ever put in, `spent` every expense dated up to today. */
 export const balanceOf = (moneyIn: number | null, spent: number): number | null => (moneyIn === null ? null : moneyIn - spent);
 
 export function moneyInAfter(change: BalanceChange, moneyIn: number | null, spent: number): number | null {

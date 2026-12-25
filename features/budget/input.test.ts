@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { spentBy } from "@/features/expenses/summary";
 import { balanceOf, moneyInAfter, parseBalanceChange, parseBudget } from "./input";
 
 describe("parseBudget", () => {
@@ -43,6 +44,13 @@ describe("balance", () => {
     const moneyIn = moneyInAfter({ kind: "set", balance: 10000 }, null, 7000);
     expect(balanceOf(moneyIn, 7000 + 45)).toBe(9955);
     expect(balanceOf(moneyIn, 7000 - 500)).toBe(10500);
+  });
+
+  it("keeps the amount typed until a planned expense falls due", () => {
+    const planned = [{ amount: 2000, spentOn: "2027-01-01" }];
+    const moneyIn = moneyInAfter({ kind: "set", balance: 10000 }, null, spentBy("2026-12-25", 9000, planned));
+    expect(balanceOf(moneyIn, spentBy("2026-12-25", 9000, planned))).toBe(10000);
+    expect(balanceOf(moneyIn, spentBy("2027-01-01", 9000, planned))).toBe(8000);
   });
 
   it("can go below zero", () => {

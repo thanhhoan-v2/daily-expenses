@@ -10,7 +10,7 @@ import { CategoryBreakdown } from "../components/category-breakdown";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
 import { ReloadButton } from "../components/reload-button";
-import { getMonthExpenses, getSpendRanges } from "../data";
+import { getLastMonth, getMonthExpenses, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
 import { balanceStatus, budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 
@@ -20,7 +20,8 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   const today = await getToday();
   const thisMonth = monthOf(today);
   const requested = parseMonth(m);
-  const month = requested && requested <= thisMonth ? requested : thisMonth;
+  const last = await getLastMonth(today);
+  const month = requested && requested <= last ? requested : thisMonth;
   // Shortcut writes cannot clear the browser cache, so this month is always fetched live.
   if (month === thisMonth) await connection();
 
@@ -41,7 +42,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
     <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
       <MonthBody
         month={month}
-        canGoNext={month < thisMonth}
+        canGoNext={month < last}
         today={today}
         days={days}
         byId={byId}
@@ -57,7 +58,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
                 </div>
                 <ReloadButton month={month} version={version} />
               </div>
-              <BudgetMeters balance={balanceStatus(balance, sum(thisMonthExpenses))} budget={budgetStatus(total, budget)} />
+              <BudgetMeters balance={balanceStatus(balance, sum(thisMonthExpenses.filter((e) => e.spentOn <= today)))} budget={budgetStatus(total, budget)} />
             </section>
             <ReceiptRule tone="blue" className={total > 0 ? undefined : "mb-0"} />
             {total > 0 && (

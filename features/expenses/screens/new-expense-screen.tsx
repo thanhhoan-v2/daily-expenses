@@ -13,7 +13,6 @@ export async function NewExpenseScreen({ searchParams }: { searchParams: Promise
     <ExpenseForm
       categories={categories}
       suggestions={suggestions}
-      today={today}
       backHref="/"
       initial={{ amount: null, categoryId: null, spentOn: today, note: "" }}
     />

@@ -1,11 +1,11 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { monthRange, type Ym } from "@/lib/dates";
+import { monthRange, type Ym, type Ymd } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { parseSpendRanges } from "./input";
 import { lastCategoryByNote, suggestNotes, type NoteSuggestions, type NoteUse } from "./suggestions";
-import { DEFAULT_SPEND_RANGES, type SpendRange } from "./summary";
+import { DEFAULT_SPEND_RANGES, lastMonth, spentBy, type SpendRange } from "./summary";
 import type { Expense } from "./types";
 
 /** Cache tag on every expense read; `service.ts` expires it on each write. */
@@ -45,19 +45,32 @@ export async function getMonthExpenses(ym: Ym): Promise<Expense[]> {
   return data.map(toExpense);
 }
 
-export async function loadSpentEver(): Promise<number> {
-  const { data, error } = await db().from("expense_total").select("total").single();
+async function loadPlanned(today: Ymd): Promise<{ amount: number; spentOn: Ymd }[]> {
+  const { data, error } = await db().from("expenses").select("amount, spent_on").gt("spent_on", today).order("spent_on", { ascending: false });
+  if (error) throw new Error(`Load planned expenses: ${error.message}`);
+  return data.map((r) => ({ amount: Number(r.amount), spentOn: String(r.spent_on) }));
+}
+
+export async function loadSpentBy(today: Ymd): Promise<number> {
+  const [{ data, error }, planned] = await Promise.all([db().from("expense_total").select("total").single(), loadPlanned(today)]);
   if (error) throw new Error(`Load total spent: ${error.message}`);
   const total = (data as { total: unknown }).total;
   if (typeof total !== "number") throw new Error(`Unexpected total spent: ${JSON.stringify(data)}`);
-  return total;
+  return spentBy(today, total, planned);
 }
 
-export async function getSpentEver(): Promise<number> {
+export async function getSpentBy(today: Ymd): Promise<number> {
   "use cache";
   cacheTag(EXPENSES_TAG);
   cacheLife("hours");
-  return loadSpentEver();
+  return loadSpentBy(today);
+}
+
+export async function getLastMonth(today: Ymd): Promise<Ym> {
+  "use cache";
+  cacheTag(EXPENSES_TAG);
+  cacheLife("hours");
+  return lastMonth(today, await loadPlanned(today));
 }
 
 export async function getExpense(id: string): Promise<Expense | null> {

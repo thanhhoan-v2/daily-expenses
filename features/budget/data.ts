@@ -1,7 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { getSpentEver } from "@/features/expenses/data";
+import { getSpentBy } from "@/features/expenses/data";
 import { db } from "@/lib/db";
+import { getToday } from "@/lib/today";
 import { balanceOf } from "./input";
 
 export const BUDGET_TAG = "budget";
@@ -28,6 +29,6 @@ async function getMoney() {
 export const getBudget = async (): Promise<number | null> => (await getMoney()).monthlyBudget;
 
 export async function getBalance(): Promise<number | null> {
-  const [{ moneyIn }, spent] = await Promise.all([getMoney(), getSpentEver()]);
+  const [{ moneyIn }, spent] = await Promise.all([getMoney(), getSpentBy(await getToday())]);
   return balanceOf(moneyIn, spent);
 }

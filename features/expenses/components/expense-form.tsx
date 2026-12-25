@@ -24,13 +24,11 @@ export function ExpenseForm({
   categories,
   suggestions,
   initial,
-  today,
   backHref,
 }: {
   categories: Category[];
   suggestions: NoteSuggestions;
   initial: ExpenseFormValues;
-  today: Ymd;
   backHref: string;
 }) {
   const { error: saveError, pending: saving, onSubmit } = useFormAction(saveExpenseAction, { move: "sheet-close" });
@@ -94,7 +92,7 @@ export function ExpenseForm({
         <CategoryPicker name="categoryId" categories={categories} value={categoryId} onChange={setCategoryId} />
         <Field>
           <FieldLabel htmlFor="spentOn">Date</FieldLabel>
-          <Input id="spentOn" type="date" name="spentOn" defaultValue={initial.spentOn} max={today} required />
+          <Input id="spentOn" type="date" name="spentOn" defaultValue={initial.spentOn} required />
         </Field>
         {initial.id && (
           <Field orientation="horizontal" className="justify-center">

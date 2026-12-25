@@ -37,13 +37,15 @@ export function writeMonthText({ month, today, expenses, categories }: Pick<Mont
     const line = [formatVnd(e.amount), oneLine(e.note), `#${oneLine(names.get(e.categoryId) ?? "Unknown")}`].filter(Boolean).join(" ");
     days.set(e.spentOn, [...(days.get(e.spentOn) ?? []), line]);
   }
-  const text = [...days].map(([day, lines]) => [dayHeading(day), ...lines].join("\n")).join("\n\n");
-  return { text, caret: text.indexOf("\n") + 1 };
+  const sorted = [...days].sort(([a], [b]) => (a < b ? 1 : -1));
+  const write = (some: typeof sorted) => some.map(([day, lines]) => [dayHeading(day), ...lines].join("\n") + "\n\n").join("");
+  const planned = month === monthOf(today) ? write(sorted.filter(([day]) => day > today)) : "";
+  const text = write(sorted).slice(0, -2);
+  return { text, caret: text.indexOf("\n", planned.length) + 1 };
 }
 
 // Compares with the expenses the text was written from, not the database, so one added meanwhile by a Shortcut is not taken for a deleted line.
 export function readMonthText(text: string, ctx: MonthTextContext): MonthReading {
-  const usedDays = new Set(ctx.expenses.map((e) => e.spentOn));
   const lookup = categoryLookup(ctx, new Set(ctx.expenses.map((e) => e.categoryId)));
 
   const typed: ExpenseInput[] = [];
@@ -59,7 +61,6 @@ export function readMonthText(text: string, ctx: MonthTextContext): MonthReading
       const date = `${ctx.month.slice(0, 4)}-${heading[2].padStart(2, "0")}-${heading[1].padStart(2, "0")}`;
       if (monthOf(date) !== ctx.month) return stop(`use a day in this month, like 01/${ctx.month.slice(5)}.`);
       if (!isYmd(date)) return stop("this is not a real date.");
-      if (date > ctx.today && !usedDays.has(date)) return stop("this day is in the future.");
       day = date;
       continue;
     }

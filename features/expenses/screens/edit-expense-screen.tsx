@@ -1,8 +1,6 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getCategories } from "@/features/categories/data";
-import { todayIn } from "@/lib/dates";
-import { appTimeZone } from "@/lib/db";
 import { ExpenseForm } from "../components/expense-form";
 import { getExpense, getNoteSuggestions } from "../data";
 
@@ -19,7 +17,6 @@ export async function EditExpenseScreen({ params }: { params: Promise<{ id: stri
     <ExpenseForm
       categories={choices}
       suggestions={suggestions}
-      today={todayIn(appTimeZone())}
       backHref={`/?m=${expense.spentOn.slice(0, 7)}`}
       initial={{ id: expense.id, amount: expense.amount, categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "" }}
     />

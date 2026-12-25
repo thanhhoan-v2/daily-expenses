@@ -3,7 +3,7 @@ import { getCategories, getDefaultCategoryId } from "@/features/categories/data"
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { MonthTextForm } from "../components/month-text-form";
-import { getCategoryByNote, getMonthExpenses } from "../data";
+import { getCategoryByNote, getLastMonth, getMonthExpenses } from "../data";
 
 /** One month as editable text. `m` is YYYY-MM, default this month. */
 export async function MonthTextScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -11,7 +11,7 @@ export async function MonthTextScreen({ searchParams }: { searchParams: Promise<
   await connection();
   const today = todayIn(appTimeZone());
   const requested = parseMonth(m);
-  const month = requested && requested <= monthOf(today) ? requested : monthOf(today);
+  const month = requested && requested <= (await getLastMonth(today)) ? requested : monthOf(today);
   const [expenses, categories, guesses, defaultCategoryId] = await Promise.all([
     getMonthExpenses(month),
     getCategories(),
