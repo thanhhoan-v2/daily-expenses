@@ -4,7 +4,7 @@
 
 - `categories` (id, name 1-40, icon key, sort, archived, `monthly_budget` or null: one amount for every month, independent of the overall budget; not in the Shortcuts API). Unique on `lower(name)` among non-archived. "Remove" archives, so old expenses keep their label.
 - `expenses` (id, amount bigint, thousands of dong, > 0 and <= 1e12, category_id FK restrict, note <= 200, spent_on date, created_at).
-- `settings` (one row, id 1): `monthly_budget` or null; `default_category_id` or null (FK, set from a category row in Settings, may point at an archived category, which readers ignore); `spend_ranges` jsonb or null (sorted `[{from, color}]`, 1 to 10, first from 0, null means the defaults). `spend_limits` is its unused predecessor; drop it in a later migration.
+- `settings` (one row, id 1): `monthly_budget` or null; `budget_from_categories` (true: the total is the sum of active category budgets and `monthly_budget` is kept but unused; always read the total through `getBudget()`); `default_category_id` or null (FK, set from a category row in Settings, may point at an archived category, which readers ignore); `spend_ranges` jsonb or null (sorted `[{from, color}]`, 1 to 10, first from 0, null means the defaults). `spend_limits` is its unused predecessor; drop it in a later migration.
 - RLS is on with no policies and anon/authenticated are revoked: only the secret key (server) can read or write. Keep it that way; never add a policy for anon.
 - No default categories: `20261212020000_remove_default_categories.sql` deletes the old seed when unused. The user creates categories.
 
