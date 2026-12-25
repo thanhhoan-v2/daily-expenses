@@ -18,9 +18,10 @@ ROUTES = {
     r"|font|toast|skeleton|empty state|safari|iphone (layout|screen)|notch|home screen|looks?\b|style",
     "data": r"supabase|migration|schema|\btable\b|column|database|\bdb\b|\brls\b|\bsql\b|postgres|seed|row level",
     "shortcuts-api": r"shortcut|\bapi\b|endpoint|\btoken\b|curl|siri|automation|via url|by url|webhook",
-    "deploy": r"deploy|vercel|production|\bprod\b|env(ironment)? ?var|\benv\b|domain|rollback|release|go live",
+    "deploy": r"deploy|vercel|production|\bprod\b|env(ironment)? ?var|\bslow|latency|\bregion\b|loading time|\benv\b|domain|rollback|release|go live",
     "structure": r"where (is|does|do|should)|structure|folder|refactor|new feature|add (a |an )?(feature|field)"
-    r"|move (the )?file|architecture|split (the )?file|code ?base",
+    r"|move (the )?file|architecture|split (the )?file|code ?base"
+    r"|preload|prefetch|\bslow|navigation|loading time",
 }
 
 
