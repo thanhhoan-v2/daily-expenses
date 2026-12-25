@@ -19,8 +19,10 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 | `border` | #c4c4c4 | white 24% | Dashed rules, dot leaders, tile edges |
 | `input` | #8f8f8f | white 42% | Edges of inputs and outline buttons (3:1) |
 | `destructive` | #cf2e33 | #ff6b6f | Errors, delete, over budget. Status only |
+| `rule-blue` | #2563eb | #60a5fa | Rule between the summary (or budget) and the categories |
+| `rule-amber` | #d97706 | #fbbf24 | Rule between the categories and the day list |
 
-No brand hue. Colour carries status only.
+No brand hue. Colour carries status, plus the two section rules; red stays for status, never a rule.
 
 ## Type
 
@@ -36,7 +38,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 |---|---|
 | A screen on paper | `Receipt` + `ReceiptPaper` (`components/receipt.tsx`); home uses `MonthReceipt`, which also decides what to animate |
 | Name ..... value | `Leader` between the two, inside an `items-baseline` flex row |
-| Section break | `ReceiptRule` |
+| Section break | `ReceiptRule tone="blue"` or `"amber"`, one tone per kind of section |
 | Main action | `Button size="lg"` full width in a bar fixed to the bottom (48px) |
 | Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
 | Submit | `SubmitButton pending={...}` (spinner included) |
@@ -47,7 +49,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |
 | Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |
 | Confirmation | `ConfirmButton` (tap twice) instead of a dialog |
-| Saved / removed | `toast.success()` (Sonner, top-center) |
+| Saved / removed | `toast.success()` (Sonner): a small pill at the bottom, 2 seconds, never a full-width bar |
 | Loading | `ReceiptLoading` on home (still paper, blinking light); `Skeleton` shapes for forms and settings |
 | Nothing yet | `Empty` with a title that names what is missing and a line that says what to do |
 
