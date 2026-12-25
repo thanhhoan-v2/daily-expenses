@@ -14,7 +14,7 @@ ASK = [
     (r"\bsupabase\s+db\s+push\b", "applies migrations to the live Supabase database"),
     (r"\bsupabase\s+db\s+reset\b[^|;&]*--linked", "wipes the live Supabase database"),
     (r"\bsupabase\s+projects\s+delete\b", "deletes a Supabase project"),
-    (r"\bgit\s+push\b", "pushes to the remote"),
+    (r"\bgit\s+push\b[^|;&]*\s(--force\S*|-f\b|--delete\b|-d\b|--mirror\b|[+:]\S)", "rewrites or deletes history on the remote"),
     (r"\.vercel\.app/api/(expenses|categories)/(add|update|delete)\b", "changes real data through the live API"),
 ]
 ENV_FILE = re.compile(r"(^|/)\.env(\.[\w-]+)?$")

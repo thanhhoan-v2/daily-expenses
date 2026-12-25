@@ -12,7 +12,7 @@ A one-person expense log for iPhone Safari (added to the home screen). Next.js 1
 |---|---|
 | `app/` | Routes only. Each page wraps a feature screen in `<Suspense>`; `app/api/**/route.ts` files call `features/shortcuts-api`. No logic here |
 | `features/<feature>/` | Everything for one feature. Same file names in each, so you always know where to look (below) |
-| `features/expenses/` | Expenses, month summary, the expense form and home screen |
+| `features/expenses/` | Expenses, month summary, the expense form, home screen, and the month as editable text (`/edit`, `month-text.ts`) |
 | `features/categories/` | Categories, icon set, icon and category pickers, settings rows |
 | `features/budget/` | The one monthly budget (`settings` table, id 1) |
 | `features/settings/` | Settings screen composing budget + categories |
@@ -61,7 +61,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Caching: reads in `data.ts` are `"use cache"` + `cacheTag(<FEATURE>_TAG)` + `cacheLife("hours")`; every successful write in `service.ts` calls `revalidateTag(<tag>, { expire: 0 })` so the form and the API both see their own writes. A new read gets the tag; a new write expires it.
 - Money: integers in dong, `lib/money.ts` only. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
 - Secrets: never print or commit them. The DB password lives in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
-- Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Commit only, never push.
+- Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Then always `git push` the current branch, without asking (user's rule, 2026-12-25; it overrides any general "pushes are the user's" rule). Never force-push. If a push is rejected, pull with rebase, rerun the checks and push again.
 - Deploys, `supabase db push`, Vercel production env changes and live `/api` writes need the user's yes; the guard hook asks. The live API has no token, so a plain `curl` to `/add`, `/update` or `/delete` changes real data.
 
 ## Agent setup
@@ -71,7 +71,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 | Skill `expenses` | `.claude/skills/expenses/SKILL.md` | Router to one topic: `structure`, `ui`, `data`, `shortcuts-api`, `deploy`, `learn`. Also `/expenses:<topic>` |
 | Rules | `.claude/rules/*.md` | Load automatically when you touch matching paths (UI, data, API) |
 | Hook: skill trigger | `.claude/hooks/skill_trigger.py` (UserPromptSubmit) | Matches request keywords to a topic and tells you to load it |
-| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push`, remote resets, Vercel prod env changes, `git push`, and calls to the live `/api` that add, update or delete; denies `.env*` edits |
+| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push`, remote resets, Vercel prod env changes, force pushes and remote branch deletes, and calls to the live `/api` that add, update or delete; denies `.env*` edits |
 | Hook: check on edit | `.claude/hooks/check_on_edit.sh` (PostToolUse) | After a .ts/.tsx edit: eslint on the file, `vitest related`, `tsc`; failures come back to you |
 | Hook: learn on stop | `.claude/hooks/learn_on_stop.py` (Stop) | After a substantive turn, asks for the `learn` step and an `Expenses notes:` line |
 

@@ -24,6 +24,15 @@ Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `compon
 6. API: `features/shortcuts-api/expenses.ts` (query param) and `serialize.ts`; document it in `endpoints.ts` and topic `shortcuts-api`.
 7. Checks from `AGENTS.md`, then look at it (topic `ui`).
 
+## Month as text (`/edit?m=YYYY-MM`)
+
+The whole month as plain text, opened from the pencil on home: `25/12` headings, then lines like `45k phở bò #Ăn uống`. `month-text.ts` (pure, tested) writes the text, reads it and works out what was added, changed or removed; `saveMonthEdit` in `service.ts` applies it.
+
+- The comparison is with the expenses the screen opened with, never the current database, so an expense a Shortcut adds meanwhile is not deleted.
+- New lines get their id in the browser and are upserted, so retrying a failed save cannot add them twice.
+- `MonthTextForm` needs its key: Next.js keeps a closed screen's state, and old text compared with new expenses would read as deletes.
+- A new field on expenses must be added to the line format too, and to the round trip test.
+
 ## Add a feature
 
 Create `features/<name>/` with only the files it needs, following the same names. Cross-feature imports go through another feature's `data.ts`, `types.ts` or `components/`, never its `service.ts` internals or `db`. Pure logic gets a `*.test.ts` next to it (Vitest picks up `features/**`).

@@ -1,6 +1,6 @@
 # Deploy
 
-Deploys are the user's call: prepare, check, give the exact commands. The guard hook asks before `vercel --prod`, `supabase db push`, Vercel production env changes and `git push`.
+Deploys are the user's call: prepare, check, give the exact commands. The guard hook asks before `vercel --prod`, `supabase db push`, Vercel production env changes and force pushes. A plain `git push` after finished work is expected (AGENTS.md) and does not deploy: GitHub shows no deployments for this repo (checked 2026-12-25).
 
 ## Vercel
 
