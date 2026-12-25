@@ -10,7 +10,7 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 |---|---|---|---|
 | `background` | #e6e6e6 | #000000 | The counter behind the paper |
 | `card` | #ffffff | #161616 | The paper: receipts, forms |
-| `foreground` | #111111 | #ededed | Ink: text, icons, barcode |
+| `foreground` | #111111 | #ededed | Ink: text, icons |
 | `slot` | #111111 | #3a3a3a | The printer slot |
 | `muted` | #f0f0f0 | #262626 | Icon tiles, skeletons, pressed rows |
 | `muted-foreground` | #5c5c5c | #a1a1a1 | Secondary text (4.5:1 on paper and counter) |
@@ -43,13 +43,12 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Main action | `Button size="lg"` full width in a bar fixed to the bottom (48px) |
 | Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
 | Submit | `SubmitButton pending={...}` (spinner included) |
-| Money left | `BudgetMeters`: a barcode of this month's spending against the money there was before it, "You have 24tr855" under it, all red below zero. Always the current amount, whichever month is open; an expense dated later comes off on its date. While any is planned, a second line says what is left once all are paid: "7tr9 after planned expenses" |
-| Monthly budget used | The same barcode below it, only when a monthly budget is set, all red when over |
+| Money left | `MoneyLines` under "Spent": "You have 24tr855", red below zero. Always the current amount, whichever month is open; an expense dated later comes off on its date. While any is planned, a second line says what is left once all are paid: "7tr9 after planned expenses" |
+| Monthly budget | A line below it, only when set: "278k left of 5tr a month", or red "700k over monthly budget" |
 | Category budget | One 13px line under the category on home: "200k left of 500k", or red "50k over budget". Only categories with spending show |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text |
-| Month as calendar | `MonthCalendar`: `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, coloured by `spendLevel`, with a key under the grid; the picked day stays in inverted ink. Today has an ink border, the picked day is inverted and its expenses list below. Tapping the month title opens and closes it |
-| No money or monthly budget set | `MonthCalendar` in the barcodes' place under "Spent". No day is picked at first; tapping one lists only that day, tapping it again lists the month |
+| Month as calendar | `MonthCalendar`, always on home (user's choice, 2026-12-25; it replaced the barcodes): `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, in its range's colour, with a key under the grid. Today has an ink border. No day is picked at first; tapping one inverts it and lists only that day, tapping it again lists the month |
 | Reload | `ReloadButton` beside the total: turns at least once, stays silent on success, toast on no connection |
 | Month as text | `Textarea` filling the screen, a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
 | Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |
@@ -64,7 +63,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 - Inputs at 16px or iOS zooms in; never disable zoom.
 - `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, `Receipt`, bottom bars).
 - `100dvh` for full-height screens.
-- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself, with `scroll-fade` on the edge that has more. When the calendar stands in for the barcodes, it stays put with the header, the total and the categories, and only the day list scrolls (user's choice, 2026-12-25). To leave the list room, its day cells are 40px tall (36px in a six-week month) and the categories take at most 11dvh, then scroll inside themselves. Under 52rem of height (`roomy:` variant) the categories scroll with the day list, or it would have no room. The month arrows sit on both sides of Add expense, not in the header; an arrow with nowhere to go is disabled, so the row keeps its shape. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
+- Home does not scroll: header, totals, calendar and categories stay put and only the day list scrolls (user's choice, 2026-12-25). To leave the list room, day cells are 40px tall (36px in a six-week month) and the categories take at most 11dvh, then scroll inside themselves, with `scroll-fade` on the edge that has more. The list keeps a minimum height; when it does not fit, the part above scrolls up under the header. Under 52rem of height (`roomy:` variant) the categories scroll with the day list. The month arrows sit on both sides of Add expense, not in the header; an arrow with nowhere to go is disabled, so the row keeps its shape. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
 - No tap highlight; hover styles only on hover devices (Tailwind v4 default).
 - `theme-color` per scheme in `app/layout.tsx` matches `background`.
 
@@ -75,11 +74,11 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 | Moment | Motion |
 |---|---|
 | Loading home | The paper stays still; the slot light pulses until data arrives |
-| First view, or another month | The receipt fades in in place (200ms), no slide; barcode bars grow one after another |
+| First view, or another month | The receipt fades in in place (200ms), no slide |
 | After a save or delete | No reprint: the total counts from the old amount, a new line wipes in from the left (450ms) |
 | Opening / closing a form | Sheet slides up (380ms) / down (280ms) over the still home screen |
 | Settings, both ways | Swaps in place: the new paper fades in and settles from 98% to full size (280ms) while the old one fades out. No sideways slide (removed at the user's request, 2026-12-25) |
-| Opening / closing the calendar, settings rows | `Collapsible`: height and opacity over 320ms with `--ease-fold`; the summary folds up while the calendar unfolds. The arrow turns in step |
+| Opening / closing settings rows | `Collapsible`: height and opacity over 320ms with `--ease-fold` |
 | Picking a day | The day's expenses below appear (`animate-appear`) |
 | Press | Buttons and tiles scale to 0.97 |
 | Suggestions, errors, new-category panel | `animate-appear` (220ms fade and 6px rise) |

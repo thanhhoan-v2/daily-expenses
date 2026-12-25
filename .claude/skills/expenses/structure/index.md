@@ -39,9 +39,9 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 - Amounts are stored in thousands (45 = 45.000 ₫, the way the user logs; decided 2026-12-25). Fields take thousands and print "k" beside the number. The text editor and the API share `parseShortVnd`: a bare number under 10.000 is thousands (`45`, `1800`), anything written in full (`45.000`, `45000`, `9000đ`) is dong and rounds to a thousand. Nothing under 1.000 ₫ can be stored.
 - A new field on expenses must be added to the line format too, and to the round trip test.
 
-## List or calendar on home
+## Home
 
-`MonthBody` (client) holds both. Whether the calendar is open lives in a module variable read with `useSyncExternalStore`, not in the URL: it survives a month change and a save, animates without a server round trip, and resets to the list on a full reload. The server renders the total, the meters, the breakdown and the empty state and passes them in. With neither a balance nor a monthly budget `meters` is null and the calendar takes their place (user's choice, 2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
+`MonthBody` (client) holds the picked day and filters the day list with it. The server renders the totals, the breakdown and the empty state and passes them in. The calendar always shows; the barcodes, the month-name button and the separate calendar view were removed at the user's request (2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
 
 ## Add a feature
 
