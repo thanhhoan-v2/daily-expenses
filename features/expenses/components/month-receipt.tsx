@@ -39,7 +39,7 @@ export function MonthReceipt({ month, total, ids, children }: PrintedMonth & { c
 export function MonthTotal({ total }: { total: number }) {
   const { countFrom } = use(ChangeContext);
   return (
-    <p className={cn("tnum whitespace-nowrap font-semibold tracking-tighter", total >= 100_000 ? "text-2xl" : "text-4xl")}>
+    <p className="tnum whitespace-nowrap text-4xl font-semibold tracking-tighter">
       <CountUp value={total} from={countFrom} />
     </p>
   );

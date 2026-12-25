@@ -11,7 +11,7 @@ import type { Expense } from "@/features/expenses/types";
 import { budgetStatus, sum } from "@/features/expenses/summary";
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
-import { formatShortVnd, formatVnd, parseShortVnd } from "@/lib/money";
+import { formatVnd, parseShortVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
 import { isDefaultChoice } from "./default-choice";
 import { failJson, json } from "./http";
@@ -62,8 +62,8 @@ export async function listExpenses(request: Request): Promise<Response> {
     budget,
     remaining: status?.remaining ?? null,
     message: status
-      ? `Spent ${formatShortVnd(total)}, ${status.over ? `${formatShortVnd(-status.remaining)} over` : `${formatShortVnd(status.remaining)} left`}`
-      : `Spent ${formatShortVnd(total)}`,
+      ? `Spent ${formatVnd(total)}, ${status.over ? `${formatVnd(-status.remaining)} over` : `${formatVnd(status.remaining)} left`}`
+      : `Spent ${formatVnd(total)}`,
     expenses: expenses.map((e) => expenseJson(e, byId)),
   });
 }
@@ -89,7 +89,7 @@ async function describeAdded(e: Expense, byId: Map<string, Category>): Promise<s
   const status = budgetStatus(sum(expenses), budget);
   const what = [byId.get(e.categoryId)?.name, e.note].filter(Boolean).join(" · ");
   if (!status) return what;
-  const left = formatShortVnd(Math.abs(status.remaining));
+  const left = formatVnd(Math.abs(status.remaining));
   return `${what}\n${status.over ? `${left} over budget` : `${left} left`} this month`;
 }
 
@@ -109,7 +109,7 @@ export async function expenseAction(action: string, request: Request): Promise<R
         {
           ok: true,
           message: `Added ${describeExpense(res.data, byId)}`,
-          title: `Added ${formatShortVnd(res.data.amount)}`,
+          title: `Added ${formatVnd(res.data.amount)}`,
           body: await describeAdded(res.data, byId),
           expense: expenseJson(res.data, byId),
         },

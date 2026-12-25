@@ -1,6 +1,6 @@
 import type { Category } from "@/features/categories/types";
 import { isYmd, monthOf, type Ym, type Ymd } from "@/lib/dates";
-import { formatShortVnd, parseShortVnd } from "@/lib/money";
+import { formatVnd, parseShortVnd } from "@/lib/money";
 import { parseNewExpense, type ExpenseInput } from "./input";
 import { noteKey } from "./suggestions";
 import type { Expense } from "./types";
@@ -34,7 +34,7 @@ export function writeMonthText({ month, today, expenses, categories }: Pick<Mont
   const days = new Map<Ymd, string[]>();
   if (month === monthOf(today)) days.set(today, [""]);
   for (const e of expenses) {
-    const line = [formatShortVnd(e.amount), oneLine(e.note), `#${oneLine(names.get(e.categoryId) ?? "Unknown")}`].filter(Boolean).join(" ");
+    const line = [formatVnd(e.amount), oneLine(e.note), `#${oneLine(names.get(e.categoryId) ?? "Unknown")}`].filter(Boolean).join(" ");
     days.set(e.spentOn, [...(days.get(e.spentOn) ?? []), line]);
   }
   const text = [...days].map(([day, lines]) => [dayHeading(day), ...lines].join("\n")).join("\n\n");

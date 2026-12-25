@@ -1,5 +1,5 @@
 import type { Ymd } from "@/lib/dates";
-import { formatShortVnd } from "@/lib/money";
+import { formatVnd } from "@/lib/money";
 import type { Expense } from "./types";
 
 export type DayGroup = { day: Ymd; total: number; items: Expense[] };
@@ -66,8 +66,8 @@ export const spendColor = (total: number, ranges: SpendRange[]) => (ranges.findL
 export function rangeLabels(ranges: SpendRange[]): string[] {
   if (ranges.length === 1) return ["Every day"];
   return ranges.map(({ from }, i) => {
-    if (i === 0) return `<${formatShortVnd(ranges[1].from)}`;
+    if (i === 0) return `<${formatVnd(ranges[1].from)}`;
     const next = ranges[i + 1];
-    return next ? `${formatShortVnd(from)}-${formatShortVnd(next.from)}` : `${formatShortVnd(from)}+`;
+    return next ? `${formatVnd(from)}-${formatVnd(next.from)}` : `${formatVnd(from)}+`;
   });
 }

@@ -3,7 +3,7 @@ import { Leader } from "@/components/receipt";
 import { CategoryIcon } from "@/features/categories/components/category-icon";
 import type { Category } from "@/features/categories/types";
 import { formatDay, type Ymd } from "@/lib/dates";
-import { formatAmount } from "@/lib/money";
+import { formatVnd } from "@/lib/money";
 import { spendColor, type DayGroup, type SpendRange } from "../summary";
 import type { Expense } from "../types";
 import { PrintedLine } from "./month-receipt";
@@ -26,7 +26,7 @@ export function DayList({
         <section key={d.day} aria-label={formatDay(d.day, today)}>
           <div className="flex items-baseline justify-between text-base font-semibold">
             <h2>{formatDay(d.day, today)}</h2>
-            <span style={spendStyle(spendColor(d.total, ranges))} className="tnum text-spend">{formatAmount(d.total)}</span>
+            <span style={spendStyle(spendColor(d.total, ranges))} className="tnum text-spend">{formatVnd(d.total)}</span>
           </div>
           <ul className="mt-1">
             {d.items.map((e) => (
@@ -54,7 +54,7 @@ function ExpenseLine({ expense, category }: { expense: Expense; category: Catego
         <span className="flex items-baseline text-[15px]">
           <span className="min-w-0 truncate">{expense.note || categoryName}</span>
           <Leader />
-          <span className="tnum">{formatAmount(expense.amount)}</span>
+          <span className="tnum">{formatVnd(expense.amount)}</span>
         </span>
         {expense.note && <span className="block truncate text-[13px] text-muted-foreground">{categoryName}</span>}
       </span>

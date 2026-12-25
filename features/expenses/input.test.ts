@@ -21,7 +21,7 @@ describe("parseNewExpense", () => {
   });
 
   it("rejects a missing or zero amount", () => {
-    expect(parseNewExpense({ categoryId: CAT }, today)).toMatchObject({ ok: false, error: "Enter an amount above 0 ₫." });
+    expect(parseNewExpense({ categoryId: CAT }, today)).toMatchObject({ ok: false, error: "Enter an amount above 0." });
     expect(parseNewExpense({ amount: "0", categoryId: CAT }, today)).toMatchObject({ ok: false });
   });
 

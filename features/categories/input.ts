@@ -43,7 +43,7 @@ export function parseCategoryChange(raw: RawCategory): Result<Partial<CategoryIn
 function parseBudget(raw: string): Result<number | null> {
   if (raw.trim() === "") return ok(null);
   const budget = parseVnd(raw);
-  return budget === null ? fail("Enter a budget above 0 ₫, or leave it empty for no budget.") : ok(budget);
+  return budget === null ? fail("Enter a budget above 0, or leave it empty for no budget.") : ok(budget);
 }
 
 function parseName(raw: string): Result<string> {

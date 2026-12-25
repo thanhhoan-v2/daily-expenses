@@ -65,7 +65,7 @@ export function SpendRangesForm({ ranges }: { ranges: SpendRange[] }) {
 
 function RangeRow({ row, first, onColor, onRemove }: { row: Row; first: boolean; onColor: (color: string) => void; onRemove: () => void }) {
   const { digits, display, set } = useVndDigits(row.from);
-  const amount = first ? "0 ₫" : digits ? `${display}.000 ₫` : "new range";
+  const amount = first ? "0" : digits ? `${display}k` : "new range";
   return (
     <li className="flex animate-appear items-center gap-2">
       <label
@@ -84,7 +84,7 @@ function RangeRow({ row, first, onColor, onRemove }: { row: Row; first: boolean;
       <input type="hidden" name="from" value={first ? "0" : digits} />
       {first ? (
         <p style={spendStyle(row.color)} className="tnum flex h-11 flex-1 items-center justify-between pl-2.5 pr-2 text-base font-medium text-spend">
-          <span className="text-sm text-muted-foreground">From</span>0 ₫
+          <span className="text-sm text-muted-foreground">From</span>0
         </p>
       ) : (
         <InputGroup className="h-11 flex-1">
@@ -103,7 +103,7 @@ function RangeRow({ row, first, onColor, onRemove }: { row: Row; first: boolean;
             className="tnum text-right font-medium text-spend"
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupText>.000 ₫</InputGroupText>
+            <InputGroupText>k</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
       )}

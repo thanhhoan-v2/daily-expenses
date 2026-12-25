@@ -9,7 +9,7 @@ import { BUDGET_TAG } from "./data";
 export async function setBudget(raw: string): Promise<Result<number | null>> {
   const trimmed = raw.trim();
   const budget = trimmed === "" ? null : parseVnd(trimmed);
-  if (trimmed !== "" && budget === null) return fail("Enter a budget above 0 ₫, or leave it empty for no budget.");
+  if (trimmed !== "" && budget === null) return fail("Enter a budget above 0, or leave it empty for no budget.");
   const { error } = await db().from("settings").upsert({ id: 1, monthly_budget: budget });
   if (error) {
     console.error("setBudget", error);

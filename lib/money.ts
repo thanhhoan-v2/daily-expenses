@@ -2,7 +2,7 @@
 const DONG_PER_UNIT = 1000;
 const MAX_UNITS = 1_000_000_000_000;
 
-/** Digits as typed in a field whose ".000 ₫" is printed beside it. */
+/** Digits as typed in a field whose "k" is printed beside it. */
 export function parseVnd(input: string): number | null {
   const digits = input.replace(/\D/g, "");
   if (!digits) return null;
@@ -11,13 +11,9 @@ export function parseVnd(input: string): number | null {
   return n;
 }
 
-const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 const grouped = new Intl.NumberFormat("vi-VN");
 
-export const formatVnd = (n: number) => currency.format(n * DONG_PER_UNIT);
-/** Full amount without the sign: 45 is "45.000". */
-export const formatAmount = (n: number) => grouped.format(n * DONG_PER_UNIT);
-/** The stored number itself, for fields that print ".000" beside it. */
+/** The stored number itself, for fields that print "k" beside it. */
 export const formatDigits = (n: number) => grouped.format(n);
 
 const SUFFIXES: Record<string, number> = { k: 1_000, tr: 1_000_000, m: 1_000_000 };
@@ -45,8 +41,9 @@ function fromDong(dong: number): number | null {
   return n <= MAX_UNITS ? n : null;
 }
 
-/** Shorthand that parseShortVnd reads back to the same amount: 45k, 1tr2. */
-export function formatShortVnd(n: number): string {
+/** How every amount is shown: 45k, 1tr2. parseShortVnd reads it back to the same amount. */
+export function formatVnd(n: number): string {
+  if (n === 0) return "0";
   if (n < 1000) return `${n}k`;
   const rest = String(n % 1000).padStart(3, "0").replace(/0+$/, "");
   return `${Math.floor(n / 1000)}tr${rest}`;

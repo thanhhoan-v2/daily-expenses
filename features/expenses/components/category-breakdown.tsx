@@ -1,6 +1,6 @@
 import { Leader } from "@/components/receipt";
 import type { Category } from "@/features/categories/types";
-import { formatAmount, formatVnd } from "@/lib/money";
+import { formatVnd } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { budgetStatus, type CategoryTotal } from "../summary";
 
@@ -16,7 +16,7 @@ export function CategoryBreakdown({ totals, byId }: { totals: CategoryTotal[]; b
                 <span className="min-w-0 truncate">{category?.name ?? "Unknown"}</span>
                 <Leader />
                 <span className="tnum text-muted-foreground">{Math.round(t.share * 100)}%</span>
-                <span className="tnum min-w-[11ch] pl-2 text-right">{formatAmount(t.total)}</span>
+                <span className="tnum min-w-[8ch] pl-2 text-right">{formatVnd(t.total)}</span>
               </div>
               <CategoryBudget total={t.total} budget={category?.monthlyBudget ?? null} />
             </li>

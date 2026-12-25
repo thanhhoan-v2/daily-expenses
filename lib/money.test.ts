@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatCompactVnd, formatShortVnd, formatVnd, parseShortVnd, parseVnd } from "./money";
-
-const nbsp = (s: string) => s.replace(/\u00a0/g, " ");
+import { formatVnd, formatCompactVnd, parseShortVnd, parseVnd } from "./money";
 
 describe("parseVnd", () => {
   it("reads the digits of a field as thousands", () => {
@@ -17,15 +15,6 @@ describe("parseVnd", () => {
     expect(parseVnd("1000000000000")).toBe(1_000_000_000_000);
     expect(parseVnd("1000000000001")).toBeNull();
     expect(parseVnd("9".repeat(30))).toBeNull();
-  });
-});
-
-describe("formatting", () => {
-  it("writes the full dong amount", () => {
-    expect(nbsp(formatVnd(45))).toBe("45.000 ₫");
-    expect(nbsp(formatVnd(5312))).toBe("5.312.000 ₫");
-    expect(nbsp(formatVnd(0))).toBe("0 ₫");
-    expect(formatAmount(1800)).toBe("1.800.000");
   });
 });
 
@@ -64,14 +53,15 @@ describe("parseShortVnd", () => {
   });
 });
 
-describe("formatShortVnd", () => {
+describe("formatVnd", () => {
   it("writes the usual shorthand", () => {
-    expect(formatShortVnd(45)).toBe("45k");
-    expect(formatShortVnd(1200)).toBe("1tr2");
+    expect(formatVnd(0)).toBe("0");
+    expect(formatVnd(45)).toBe("45k");
+    expect(formatVnd(1200)).toBe("1tr2");
   });
 
   it.each([1, 45, 999, 1000, 1005, 1250, 12_345, 1_000_000, 12_345_678])("reads back as %d", (n) => {
-    expect(parseShortVnd(formatShortVnd(n))).toBe(n);
+    expect(parseShortVnd(formatVnd(n))).toBe(n);
   });
 });
 

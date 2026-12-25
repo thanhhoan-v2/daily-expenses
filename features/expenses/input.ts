@@ -80,7 +80,7 @@ export function parseSpendRanges(raw: { from: string; color: string }[]): Result
   const ranges: SpendRange[] = [];
   for (const [i, r] of raw.entries()) {
     const from = i === 0 ? 0 : parseVnd(r.from);
-    if (from === null) return fail("Enter an amount above 0 ₫ for every range, or remove the empty one.");
+    if (from === null) return fail("Enter an amount above 0 for every range, or remove the empty one.");
     const color = r.color.toLowerCase();
     if (!HEX.test(color)) return fail("Pick a color for every range.");
     if (ranges.some((other) => other.from === from)) return fail("Two ranges start at the same amount. Change or remove one.");
@@ -91,7 +91,7 @@ export function parseSpendRanges(raw: { from: string; color: string }[]): Result
 
 function parseAmount(raw: string): Result<number> {
   const amount = parseVnd(raw);
-  return amount === null ? fail("Enter an amount above 0 ₫.") : ok(amount);
+  return amount === null ? fail("Enter an amount above 0.") : ok(amount);
 }
 
 function parseDate(raw: string): Result<Ymd> {
