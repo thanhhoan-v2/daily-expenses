@@ -1,11 +1,14 @@
 import { Suspense } from "react";
-import { FormSkeleton } from "@/features/expenses/components/skeletons";
+import { Screen } from "@/components/screen";
+import { FormLoading } from "@/features/expenses/components/form-loading";
 import { NewExpenseScreen } from "@/features/expenses/screens/new-expense-screen";
 
 export default function NewExpensePage({ searchParams }: PageProps<"/new">) {
   return (
-    <Suspense fallback={<FormSkeleton />}>
-      <NewExpenseScreen searchParams={searchParams} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<FormLoading />}>
+        <NewExpenseScreen searchParams={searchParams} />
+      </Suspense>
+    </Screen>
   );
 }

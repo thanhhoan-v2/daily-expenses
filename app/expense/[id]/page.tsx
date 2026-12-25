@@ -1,11 +1,14 @@
 import { Suspense } from "react";
-import { FormSkeleton } from "@/features/expenses/components/skeletons";
+import { Screen } from "@/components/screen";
+import { FormLoading } from "@/features/expenses/components/form-loading";
 import { EditExpenseScreen } from "@/features/expenses/screens/edit-expense-screen";
 
 export default function EditExpensePage({ params }: PageProps<"/expense/[id]">) {
   return (
-    <Suspense fallback={<FormSkeleton />}>
-      <EditExpenseScreen params={params} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<FormLoading />}>
+        <EditExpenseScreen params={params} />
+      </Suspense>
+    </Screen>
   );
 }

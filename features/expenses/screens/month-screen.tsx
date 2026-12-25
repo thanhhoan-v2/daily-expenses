@@ -1,14 +1,15 @@
 import { connection } from "next/server";
+import { ReceiptRule } from "@/components/receipt";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import { formatMonth, monthOf, parseMonth } from "@/lib/dates";
-import { formatVnd } from "@/lib/money";
 import { getToday } from "@/lib/today";
 import { BudgetMeter } from "../components/budget-meter";
 import { CategoryBreakdown } from "../components/category-breakdown";
 import { DayList } from "../components/day-list";
 import { MonthHeader } from "../components/month-header";
+import { MonthReceipt, MonthTotal } from "../components/month-receipt";
 import { getMonthExpenses } from "../data";
 import { budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
 
@@ -28,28 +29,34 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   const days = groupByDay(expenses);
 
   return (
-    <>
+    <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
       <MonthHeader month={month} canGoNext={month < thisMonth} />
-      <section aria-label="Month summary" className="px-5 pt-4">
+      <section aria-label="Month summary" className="pt-3">
         <p className="text-sm text-muted-foreground">Spent</p>
-        <p className="tnum mt-1 text-[32px] font-semibold leading-tight tracking-tight">{formatVnd(total)}</p>
+        <MonthTotal total={total} />
         <BudgetMeter status={budgetStatus(total, budget)} />
       </section>
+      <ReceiptRule />
 
-      {total > 0 && <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />}
+      {total > 0 && (
+        <>
+          <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
+          <ReceiptRule />
+        </>
+      )}
 
       {days.length === 0 ? (
-        <Empty className="mt-8">
+        <Empty>
           <EmptyHeader>
             <EmptyTitle className="text-base">No expenses in {formatMonth(month)}</EmptyTitle>
             <EmptyDescription>
-              {month === thisMonth ? "Tap + to log your first one." : "Nothing was logged this month."}
+              {month === thisMonth ? "Tap Add expense to log your first one." : "Nothing was logged this month."}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
         <DayList days={days} byId={byId} today={today} />
       )}
-    </>
+    </MonthReceipt>
   );
 }

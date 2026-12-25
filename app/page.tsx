@@ -1,17 +1,18 @@
 import { Suspense } from "react";
+import { ReceiptLoading } from "@/components/receipt";
+import { Screen } from "@/components/screen";
 import { AddExpenseButton } from "@/features/expenses/components/add-expense-button";
-import { MonthSkeleton } from "@/features/expenses/components/skeletons";
 import { MonthScreen } from "@/features/expenses/screens/month-screen";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
-    <>
-      <main className="flex-1 pb-32">
-        <Suspense fallback={<MonthSkeleton />}>
+    <Screen>
+      <main className="flex-1 pb-28">
+        <Suspense fallback={<ReceiptLoading label="Loading your month" />}>
           <MonthScreen searchParams={searchParams} />
         </Suspense>
       </main>
       <AddExpenseButton />
-    </>
+    </Screen>
   );
 }

@@ -2,10 +2,9 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { field } from "@/lib/form-data";
+import type { FormState } from "@/lib/result";
 import { archiveCategory, createCategory, updateCategory } from "./service";
 import type { Category } from "./types";
-
-export type CategoryFormState = { error: string | null; savedAt?: number };
 
 function done() {
   revalidatePath("/");
@@ -23,23 +22,23 @@ export async function createCategoryInline(
   return { error: null, category: res.data };
 }
 
-export async function addCategoryAction(_prev: CategoryFormState, fd: FormData): Promise<CategoryFormState> {
+export async function addCategoryAction(fd: FormData): Promise<FormState> {
   const res = await createCategory({ name: field(fd, "name"), icon: field(fd, "icon") });
   if (!res.ok) return { error: res.error };
   done();
-  return { error: null, savedAt: Date.now() };
+  return { error: null };
 }
 
-export async function updateCategoryAction(_prev: CategoryFormState, fd: FormData): Promise<CategoryFormState> {
+export async function updateCategoryAction(fd: FormData): Promise<FormState> {
   const res = await updateCategory(field(fd, "id"), { name: field(fd, "name"), icon: field(fd, "icon") });
   if (!res.ok) return { error: res.error };
   done();
-  return { error: null, savedAt: Date.now() };
+  return { error: null };
 }
 
-export async function archiveCategoryAction(id: string): Promise<CategoryFormState> {
+export async function archiveCategoryAction(id: string): Promise<FormState> {
   const res = await archiveCategory(id);
   if (!res.ok) return { error: res.error };
   done();
-  return { error: null, savedAt: Date.now() };
+  return { error: null };
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { createCategoryInline } from "../actions";
 import { DEFAULT_ICON, type IconKey } from "../icons";
 import type { Category } from "../types";
@@ -31,7 +31,7 @@ export function CategoryCreator({ onCreated, onCancel }: { onCreated: (c: Catego
     });
 
   return (
-    <FieldGroup className="rounded-xl border bg-card p-4">
+    <FieldGroup className="animate-appear rounded-xl border border-input p-4">
       <Field data-invalid={error ? true : undefined}>
         <FieldLabel htmlFor="new-category-name">New category</FieldLabel>
         <Input
@@ -59,10 +59,9 @@ export function CategoryCreator({ onCreated, onCancel }: { onCreated: (c: Catego
             Cancel
           </Button>
         )}
-        <Button type="button" onClick={create} disabled={pending}>
-          {pending && <Spinner data-icon="inline-start" />}
+        <SubmitButton type="button" onClick={create} pending={pending}>
           Add category
-        </Button>
+        </SubmitButton>
       </Field>
     </FieldGroup>
   );

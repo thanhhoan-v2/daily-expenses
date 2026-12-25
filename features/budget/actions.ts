@@ -2,14 +2,13 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { field } from "@/lib/form-data";
+import type { FormState } from "@/lib/result";
 import { setBudget } from "./service";
 
-export type BudgetFormState = { error: string | null; savedAt?: number };
-
-export async function saveBudgetAction(_prev: BudgetFormState, fd: FormData): Promise<BudgetFormState> {
+export async function saveBudgetAction(fd: FormData): Promise<FormState> {
   const res = await setBudget(field(fd, "budget"));
   if (!res.ok) return { error: res.error };
   revalidatePath("/");
   refresh();
-  return { error: null, savedAt: Date.now() };
+  return { error: null };
 }

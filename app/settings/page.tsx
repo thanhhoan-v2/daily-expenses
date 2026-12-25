@@ -1,14 +1,23 @@
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { SettingsHeader, SettingsScreen } from "@/features/settings/settings-screen";
+import { Receipt, ReceiptPaper } from "@/components/receipt";
+import { Screen } from "@/components/screen";
+import { SettingsHeader } from "@/features/settings/components/settings-header";
+import { SettingsLoading } from "@/features/settings/components/settings-loading";
+import { SettingsScreen } from "@/features/settings/screens/settings-screen";
 
 export default function SettingsPage() {
   return (
-    <main>
-      <SettingsHeader />
-      <Suspense fallback={<Skeleton className="mx-4 mt-4 h-48 rounded-xl" />}>
-        <SettingsScreen />
-      </Suspense>
-    </main>
+    <Screen>
+      <main className="pb-12">
+        <Receipt>
+          <ReceiptPaper>
+            <SettingsHeader />
+            <Suspense fallback={<SettingsLoading />}>
+              <SettingsScreen />
+            </Suspense>
+          </ReceiptPaper>
+        </Receipt>
+      </main>
+    </Screen>
   );
 }

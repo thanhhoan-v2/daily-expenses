@@ -5,12 +5,11 @@ import { redirect } from "next/navigation";
 import { monthOf, parseMonth, todayIn } from "@/lib/dates";
 import { appTimeZone } from "@/lib/db";
 import { field } from "@/lib/form-data";
+import type { FormState } from "@/lib/result";
 import { createExpense, deleteExpense, updateExpense } from "./service";
 
-export type ExpenseFormState = { error: string | null };
-
 /** Create, or update when the form carries an id. Success goes back to that month. */
-export async function saveExpenseAction(_prev: ExpenseFormState, fd: FormData): Promise<ExpenseFormState> {
+export async function saveExpenseAction(fd: FormData): Promise<FormState> {
   const id = field(fd, "id");
   const raw = { amount: field(fd, "amount"), categoryId: field(fd, "categoryId"), spentOn: field(fd, "spentOn"), note: field(fd, "note") };
   const res = id ? await updateExpense(id, raw) : await createExpense(raw, todayIn(appTimeZone()));
@@ -19,7 +18,7 @@ export async function saveExpenseAction(_prev: ExpenseFormState, fd: FormData): 
   redirect(`/?m=${monthOf(res.data.spentOn)}`);
 }
 
-export async function deleteExpenseAction(id: string, month: string): Promise<ExpenseFormState> {
+export async function deleteExpenseAction(id: string, month: string): Promise<FormState> {
   const res = await deleteExpense(id);
   if (!res.ok) return { error: res.error };
   revalidatePath("/");
