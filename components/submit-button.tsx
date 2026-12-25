@@ -5,7 +5,11 @@ import { Spinner } from "@/components/ui/spinner";
 export function SubmitButton({ pending, disabled, children, ...props }: ComponentProps<typeof Button> & { pending: boolean }) {
   return (
     <Button type="submit" disabled={pending || disabled} {...props}>
-      {pending && <Spinner data-icon="inline-start" />}
+      {pending && (
+        <span data-icon="inline-start" className="animate-fade">
+          <Spinner />
+        </span>
+      )}
       {children}
     </Button>
   );

@@ -27,7 +27,9 @@ export function MonthReceipt({ month, total, ids, children }: PrintedMonth & { c
     <ChangeContext value={change}>
       <Receipt>
         <div data-printing={change.reprint || undefined} className="flex min-h-0 flex-col">
-          <ReceiptPaper className="flex min-h-0 flex-col pb-3">{children}</ReceiptPaper>
+          <ReceiptPaper className="flex min-h-0 flex-col pb-3">
+            <div className={cn("flex min-h-0 flex-col", change.reprint && "animate-fade")}>{children}</div>
+          </ReceiptPaper>
         </div>
       </Receipt>
     </ChangeContext>

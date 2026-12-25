@@ -31,7 +31,7 @@ export function MonthHeader({
           className="h-11 gap-0.5 px-1 text-base font-semibold tracking-tight aria-expanded:bg-transparent"
         >
           {formatMonth(month)}
-          <ChevronDown className="text-subtle-foreground transition-transform duration-300 ease-out in-aria-expanded:rotate-180" />
+          <ChevronDown className="text-subtle-foreground transition-transform duration-320 ease-(--ease-fold) in-aria-expanded:rotate-180" />
         </Button>
       </h1>
       {canGoNext && (

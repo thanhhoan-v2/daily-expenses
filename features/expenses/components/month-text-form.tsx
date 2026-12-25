@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CategoryIcon } from "@/features/categories/components/category-icon";
 import { formatMonth } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { saveMonthEditAction } from "../actions";
 import type { ExpenseInput } from "../input";
 import { defaultCategory, readMonthText, setLineCategory, writeMonthText, type MonthPlan, type MonthTextContext } from "../month-text";
@@ -156,7 +157,9 @@ export function MonthTextForm({ context }: { context: MonthTextContext }) {
             </p>
           )}
           <SubmitButton size="lg" pending={saving} disabled={unchanged} variant={armed ? "destructive" : "default"} className="w-full">
-            {armed ? `Tap again to delete ${deletes}` : "Save changes"}
+            <span key={String(armed)} className={cn(armed && "animate-fade")}>
+              {armed ? `Tap again to delete ${deletes}` : "Save changes"}
+            </span>
           </SubmitButton>
         </div>
       </div>

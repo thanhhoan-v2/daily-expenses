@@ -62,7 +62,7 @@ export function CategoryRow({ category, isDefault }: { category: Category; isDef
             {isDefault && <span className="text-sm text-muted-foreground">Default</span>}
             <ChevronRight
               aria-hidden
-              className="size-5 text-subtle-foreground transition-transform duration-200 ease-out in-data-[state=open]:rotate-90"
+              className="size-5 text-subtle-foreground transition-transform duration-320 ease-(--ease-fold) in-data-[state=open]:rotate-90"
             />
           </ItemActions>
         </CollapsibleTrigger>

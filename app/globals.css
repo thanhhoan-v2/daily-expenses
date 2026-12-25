@@ -16,6 +16,8 @@
   --radius: 0.25rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Folding panels change height over a long distance, where the curves above look like a snap. */
+  --ease-fold: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   --background: #e6e6e6;
   --foreground: #111111;
@@ -111,10 +113,17 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
 
-  --animate-type: type 520ms steps(18, end) both;
-  --animate-bar: bar 300ms var(--ease-out) both;
-  --animate-blink: blink 900ms steps(2, jump-none) infinite;
-  --animate-appear: appear 220ms var(--ease-out) both;
+  --animate-type: type 450ms var(--ease-out) both;
+  --animate-bar: bar 400ms var(--ease-out) both;
+  --animate-blink: blink 800ms ease-in-out infinite alternate;
+  --animate-appear: appear 240ms var(--ease-out) both;
+  --animate-fade: fade 200ms var(--ease-out) both;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes type {
     from {
@@ -237,27 +246,38 @@
   animation: slide-y 380ms var(--ease-drawer) both;
 }
 ::view-transition-old(.sheet-down) {
-  animation: slide-y 240ms var(--ease-drawer) reverse both;
+  animation: slide-y-out 280ms var(--ease-drawer) both;
 }
 ::view-transition-old(.forward) {
-  --from: -30%;
-  animation: slide-x 280ms var(--ease-drawer) reverse both;
+  --to: -30%;
+  animation: slide-x-out 340ms var(--ease-drawer) both;
 }
 ::view-transition-new(.forward) {
   --from: 100%;
-  animation: slide-x 280ms var(--ease-drawer) both;
+  animation: slide-x 340ms var(--ease-drawer) both;
 }
 ::view-transition-old(.back) {
-  --from: 100%;
-  animation: slide-x 280ms var(--ease-drawer) reverse both;
+  --to: 100%;
+  animation: slide-x-out 340ms var(--ease-drawer) both;
 }
 ::view-transition-new(.back) {
   --from: -30%;
-  animation: slide-x 280ms var(--ease-drawer) both;
+  animation: slide-x 340ms var(--ease-drawer) both;
 }
 @keyframes slide-y {
   from {
     transform: translateY(100dvh);
+  }
+}
+/* Separate exit keyframes: "reverse" would also reverse the curve and make closing start slowly. */
+@keyframes slide-y-out {
+  to {
+    transform: translateY(100dvh);
+  }
+}
+@keyframes slide-x-out {
+  to {
+    transform: translateX(var(--to));
   }
 }
 @keyframes slide-x {

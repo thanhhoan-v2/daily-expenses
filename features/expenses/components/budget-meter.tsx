@@ -34,7 +34,7 @@ export function BudgetMeter({ status }: { status: BudgetStatus | null }) {
               "origin-bottom in-data-printing:animate-bar",
               !bar.filled ? "bg-foreground/15" : status.over ? "bg-destructive" : "bg-foreground",
             )}
-            style={{ flexGrow: bar.width, animationDelay: `${300 + i * 8}ms` } as CSSProperties}
+            style={{ flexGrow: bar.width, animationDelay: `${40 + i * 6}ms` } as CSSProperties}
           />
         ))}
       </div>

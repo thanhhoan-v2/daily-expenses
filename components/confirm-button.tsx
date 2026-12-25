@@ -30,7 +30,9 @@ export function ConfirmButton({
       onClick={() => (armed ? onConfirm() : setArmed(true))}
       className="text-destructive"
     >
-      {armed ? confirmLabel : label}
+      <span key={String(armed)} className="animate-fade">
+        {armed ? confirmLabel : label}
+      </span>
     </Button>
   );
 }
