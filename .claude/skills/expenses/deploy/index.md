@@ -1,6 +1,8 @@
 # Deploy
 
-Deploys are the user's call: prepare, check, give the exact commands. The guard hook asks before `vercel --prod`, `supabase db push`, Vercel production env changes and force pushes. A plain `git push` after finished work is expected (AGENTS.md) and does not deploy: GitHub shows no deployments for this repo (checked 2026-12-25).
+Deploys are the user's call: prepare, check, give the exact commands. The guard hook asks before `vercel --prod`, `supabase db push`, Vercel production env changes and force pushes. **Every push to `main` deploys to production** through the Vercel Git integration, about 30 seconds later (verified 2026-12-25: `daily-expenses-git-main` alias, "Vercel" commit status). `gh api .../deployments` is empty for this repo, so do not use it to check; use `pnpm vercel ls daily-expenses`.
+
+A commit that reads or writes a new column goes to `main` only after its migration is live. On 2026-12-25 the category budget code was pushed first and the live app returned 500 for about 8 minutes. Order: commit, `supabase db push --dry-run`, get the user's yes, `supabase db push`, then `git push`. Without the yes, leave the commits unpushed and say so.
 
 ## Vercel
 
@@ -14,7 +16,7 @@ Deploys are the user's call: prepare, check, give the exact commands. The guard 
 pnpm vercel env add NAME production --sensitive --force --yes --value "$(<command that prints the secret>)"
 ```
 
-- Env changes apply only to a new deployment: `pnpm vercel --prod`.
+- Env changes apply only to a new deployment: `pnpm vercel --prod`, or the next push to `main`.
 
 ## Checks after a deploy
 
