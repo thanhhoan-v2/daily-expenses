@@ -21,7 +21,7 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 | `destructive` | #cf2e33 | #ff6b6f | Errors, delete, over budget. Status only |
 | `rule-blue` | #2563eb | #60a5fa | Rule between the summary (or budget) and the categories |
 | `rule-amber` | #d97706 | #fbbf24 | Rule between the categories and the day list |
-| `spend-low` / `-medium` / `-high` / `-top` | #15803d / #1d4ed8 / #c2410c / #cf2e33 | #4ade80 / #60a5fa / #fb923c / #ff6b6f | Day totals: under 200, 200 to 500, 500 to 1.000, from 1.000 (literal dong, `SPEND_LEVELS` in `summary.ts`) |
+| `spend-low` / `-medium` / `-high` / `-top` | #15803d / #1d4ed8 / #c2410c / #cf2e33 | #4ade80 / #60a5fa / #fb923c / #ff6b6f | Day totals by range. The limits are set in Settings; defaults 200, 500, 1.000 literal dong (`DEFAULT_SPEND_LIMITS` in `summary.ts`) |
 
 No brand hue. Colour carries status, the two section rules and the spending level of a day total. Single expenses and category totals stay in ink.
 
@@ -71,15 +71,19 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 
 | Moment | Motion |
 |---|---|
-| Loading home | The paper stays still; the slot light blinks until data arrives |
-| First view, or another month | The receipt appears in place, no slide; barcode bars grow |
-| After a save or delete | No reprint: the total counts from the old amount, a new line types itself in |
-| Opening / closing a form | Sheet slides up (380ms) / down (240ms) over the still home screen |
-| Settings | Slides in from the right, back out to the right (280ms) |
-| Opening / closing the calendar | The summary folds up while the calendar unfolds under the month title (300ms, both heights at once); the title arrow turns and the list below fades in |
+| Loading home | The paper stays still; the slot light pulses until data arrives |
+| First view, or another month | The receipt fades in in place (200ms), no slide; barcode bars grow one after another |
+| After a save or delete | No reprint: the total counts from the old amount, a new line wipes in from the left (450ms) |
+| Opening / closing a form | Sheet slides up (380ms) / down (280ms) over the still home screen |
+| Settings | Slides in from the right, back out to the right (340ms) |
+| Opening / closing the calendar, settings rows | `Collapsible`: height and opacity over 320ms with `--ease-fold`; the summary folds up while the calendar unfolds. The arrow turns in step |
+| Picking a day | The day's expenses below appear (`animate-appear`) |
 | Press | Buttons and tiles scale to 0.97 |
 | Suggestions, errors, new-category panel | `animate-appear` (220ms fade and 6px rise) |
 
+- Curves: `--ease-out` for things that enter, `--ease-drawer` for sheets and screens, `--ease-fold` for height. Never `animation-direction: reverse` for an exit: it reverses the curve too, so closing starts slowly. Write separate exit keyframes.
+- Anything the user can reverse halfway (folds, toggles) uses a transition, not keyframes.
+- No `steps()`: motion is continuous (user's choice, 2026-12-25).
 - What to animate on home is decided by `receiptChange` (tested), not by the components.
 - Screen moves: wrap the page in `Screen` and give the link `transitionTypes={["sheet-open" | "sheet-close" | "forward" | "back"]}`. The browser's own back gesture does not animate (React skips it).
 - `prefers-reduced-motion` is ignored on purpose: every animation plays in full even with Reduce Motion on. Do not add a fallback. Sonner has its own, undone at the end of `globals.css`; check any new library for one.

@@ -21,6 +21,7 @@ Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the 
 
 - Full motion always plays, even with Reduce Motion on (user's choice, 2026-12-25; their Mac has it on). After adding an animation or a UI library, emulate `prefersReducedMotion: "reduce"` and check that nothing is cut.
 - With Cache Components, Next.js hides a left screen and shows it again later, which restarts its CSS animations. `MonthReceipt` drops its animation classes after 1.2s for that reason; do the same for any animation that must not replay.
+- Radix `CollapsibleContent` turns transitions off on its own node while it measures, so `components/ui/collapsible.tsx` puts the transition on an inner div and unmounts it after closing. To judge a fold, sample its height per frame: if most of the distance is gone in the first 60ms it looks like a snap.
 - Hard loads block chrome-devtools screenshots until the page finishes. To catch a loading state, slow the database and set `location.href` from `evaluate_script`.
 
 ## Toast gotcha (verified 2026-12-25)
