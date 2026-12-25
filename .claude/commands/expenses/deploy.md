@@ -1,5 +1,5 @@
 ---
-description: "expenses: Vercel deploy, env vars, pnpm vercel login, checks, rollback, Keychain secrets"
+description: "expenses: Vercel deploy, env vars, pnpm vercel login, region and speed, checks, rollback, Keychain secrets"
 argument-hint: "[context]"
 ---
 

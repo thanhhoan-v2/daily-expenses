@@ -6,7 +6,7 @@ Deploys are the user's call: prepare, check, give the exact commands. The guard 
 
 - Project `hephaestus/daily-expenses`; production URL https://daily-expenses-beta.vercel.app. Per-deployment URLs (`daily-expenses-<hash>-hephaestus.vercel.app`) are behind Vercel Authentication; test the alias instead.
 - Use `pnpm vercel <args>`: it runs the CLI with this repo's own login in `.vercel-cli/` (gitignored), separate from the global work login (hoan-teammint). First time: `pnpm vercel login`.
-- Functions run in `sin1` (`vercel.json`), the same place as the Supabase project (ap-southeast-1). Before that they ran in the default `iad1` and `/api/categories` took 0.7-2.3 s from Vietnam (measured 2026-12-25). Check with the `x-vercel-id` header: `<edge>::<function region>::...`.
+- Functions run in `sin1` (`vercel.json`), the same place as the Supabase project (ap-southeast-1). Before that they ran in the default `iad1` and `/api/categories` took 0.7-2.3 s from Vietnam; in `sin1` it takes 0.3-0.6 s once warm, and full pages went from about 1.6 s to 0.4 s (measured 2026-12-25). Check with the `x-vercel-id` header: `<edge>::<function region>::...`.
 - Env vars: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (`APP_TIMEZONE` optional, default Asia/Ho_Chi_Minh). The team stores production vars as Sensitive: the dashboard and `env pull` show them blank; that is not a bug. Check them by behaviour (logs, a real request).
 - Gotcha (verified 2026-12-12): when an agent runs the Vercel CLI it is non-interactive, so `vercel env add NAME` with a prompt or piped stdin saves an empty value. Always pass `--value`, reading secrets from a command so they are not printed:
 

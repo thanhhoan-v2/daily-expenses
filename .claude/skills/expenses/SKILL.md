@@ -13,11 +13,11 @@ Procedures for this repo, one folder per topic. `AGENTS.md` holds the layout and
 
 | Topic | Use when |
 |---|---|
-| `structure` | Where code lives, adding a feature or a field end to end, moving files, the service/actions/screens split |
+| `structure` | Where code lives, adding a feature or a field end to end, moving files, the service/actions/screens split, preloading and slow navigation |
 | `ui` | Any visual change: screens, components, shadcn, tokens, dark mode, icons, copy, iPhone Safari quirks, screenshots |
-| `data` | Schema, migrations, Supabase local and cloud, RLS, keys, seed/cleanup, the categories/expenses/settings tables |
+| `data` | Schema, migrations, Supabase local and cloud, RLS, keys, `.env.local`, seed/cleanup, the categories/expenses/settings tables |
 | `shortcuts-api` | The `/api` endpoints, building or debugging an iPhone Shortcut |
-| `deploy` | Vercel deploy, env vars, `pnpm vercel` local login, production checks, rollback, secrets in Keychain |
+| `deploy` | Vercel deploy, env vars, `pnpm vercel` local login, function region and speed, production checks, rollback, secrets in Keychain |
 | `learn` | End of a substantive turn: save verified facts into the right topic |
 
 Adding a topic: create `<topic>/index.md` (no frontmatter), add a row above, add `.claude/commands/expenses/<topic>.md`, and add a keyword route in `.claude/hooks/skill_trigger.py`. Update the Agent setup table in `AGENTS.md`.

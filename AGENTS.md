@@ -20,7 +20,7 @@ A one-person expense log for iPhone Safari (added to the home screen). Next.js 1
 | `components/ui/` | shadcn components. Project-specific variants live here (button `fab`/`icon-lg`, toggle `tile`, item media `tile`) |
 | `components/` | App-wide pieces that are not shadcn: `page-header.tsx`, `confirm-button.tsx` |
 | `hooks/` | Client hooks shared across features (`use-vnd-digits.ts`) |
-| `lib/` | Framework-free helpers: `money.ts`, `dates.ts`, `result.ts`, `ids.ts`, `form-data.ts`, `utils.ts` (cn); `db.ts` is the server-only Supabase client |
+| `lib/` | Framework-free helpers: `money.ts`, `dates.ts`, `result.ts`, `ids.ts`, `form-data.ts`, `utils.ts` (cn); `db.ts` is the server-only Supabase client, `today.ts` the cached "today" for preloaded screens |
 | `supabase/migrations/` | Schema, in order. Never edit an applied migration; add a new one |
 | `docs/design-system.md` | Tokens, components and visual rules |
 | `.claude/` | Repo skill, commands, rules and hooks (see Agent setup) |
@@ -62,7 +62,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Money: integers in dong, `lib/money.ts` only. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
 - Secrets: never print or commit them. The DB password lives in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
 - Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Commit only, never push.
-- Deploys, `supabase db push` and Vercel production env changes need the user's yes; the guard hook asks.
+- Deploys, `supabase db push`, Vercel production env changes and live `/api` writes need the user's yes; the guard hook asks. The live API has no token, so a plain `curl` to `/add`, `/update` or `/delete` changes real data.
 
 ## Agent setup
 
@@ -71,7 +71,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 | Skill `expenses` | `.claude/skills/expenses/SKILL.md` | Router to one topic: `structure`, `ui`, `data`, `shortcuts-api`, `deploy`, `learn`. Also `/expenses:<topic>` |
 | Rules | `.claude/rules/*.md` | Load automatically when you touch matching paths (UI, data, API) |
 | Hook: skill trigger | `.claude/hooks/skill_trigger.py` (UserPromptSubmit) | Matches request keywords to a topic and tells you to load it |
-| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push`, remote resets, Vercel prod env changes, `git push`; denies `.env*` edits |
+| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push`, remote resets, Vercel prod env changes, `git push`, and calls to the live `/api` that add, update or delete; denies `.env*` edits |
 | Hook: check on edit | `.claude/hooks/check_on_edit.sh` (PostToolUse) | After a .ts/.tsx edit: eslint on the file, `vitest related`, `tsc`; failures come back to you |
 | Hook: learn on stop | `.claude/hooks/learn_on_stop.py` (Stop) | After a substantive turn, asks for the `learn` step and an `Expenses notes:` line |
 
