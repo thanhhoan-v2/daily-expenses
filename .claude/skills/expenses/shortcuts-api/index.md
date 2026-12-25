@@ -9,7 +9,7 @@ None, by the user's decision (2026-12-25): the app has no login either, so the U
 ## Endpoints
 
 ```
-GET /api/expenses?month=YYYY-MM                     list (default this month), total, budget left
+GET /api/expenses?month=YYYY-MM                     list (default this month), total, budget left, balance
 GET /api/expenses/add?amount=35000&category=Cà phê&note=&date=YYYY-MM-DD
 GET /api/expenses/add?text=45k phở bò #Em&date=     one line, read like the text editor (`readExpenseLine`)
 GET /api/expenses/get?id=<id|last>
@@ -22,7 +22,7 @@ GET /api/categories/update?category=<name|id>&name=&icon=
 GET /api/categories/delete?category=<name|id>          archives
 ```
 
-`category` matches a name case- and accent-form-insensitively, or an id. On `add`, a missing category or `Default` means the default category from Settings (an error if none is set). `/api/categories` returns `choices`: "Default (Em)" first when one is set, then the other names; `add` accepts that label. `add` and every failure also return `title` and `body` for a notification. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget` and `remaining` are thousands; the `...Text` fields and `message` are short amounts (45k). Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35k Cà phê"; messages use short amounts, 100k not 100.000, at the user's request), failure an `error` that says how to fix it, with status 400/404/409/500.
+`category` matches a name case- and accent-form-insensitively, or an id. On `add`, a missing category or `Default` means the default category from Settings (an error if none is set). `/api/categories` returns `choices`: "Default (Em)" first when one is set, then the other names; `add` accepts that label. `add` and every failure also return `title` and `body` for a notification. `amount`: `35`, `35k`, `35.000`, `35000` and `35000đ` all mean 35.000 ₫; a bare number under 10.000 is thousands, so send real dong with a trailing `d` (`9000d`). In replies `amount`, `total`, `budget`, `remaining` and `balance` (the money left now, whatever the month; null when not tracked) are thousands; the `...Text` fields and `message` are short amounts (45k). Every reply is JSON with `ok`; success has a `message` ready for a notification ("Added 35k Cà phê"; messages use short amounts, 100k not 100.000, at the user's request), failure an `error` that says how to fix it, with status 400/404/409/500.
 
 ## iPhone Shortcut: quick add
 

@@ -4,7 +4,8 @@
 
 - `categories` (id, name 1-40, icon key, sort, archived, `monthly_budget` or null: one amount for every month, independent of the overall budget; not in the Shortcuts API). Unique on `lower(name)` among non-archived. "Remove" archives, so old expenses keep their label.
 - `expenses` (id, amount bigint, thousands of dong, > 0 and <= 1e12, category_id FK restrict, note <= 200, spent_on date, created_at).
-- `settings` (one row, id 1): `monthly_budget` or null; `budget_from_categories` (true: the total is the sum of active category budgets and `monthly_budget` is kept but unused; always read the total through `getBudget()`); `default_category_id` or null (FK, set from a category row in Settings, may point at an archived category, which readers ignore); `spend_ranges` jsonb or null (sorted `[{from, color}]`, 1 to 10, first from 0, null means the defaults). `spend_limits` is its unused predecessor; drop it in a later migration.
+- `settings` (one row, id 1): `monthly_budget` or null; `money_in` or null (all the money ever put in; the balance is `money_in` minus every expense ever logged, so it never resets and edits or back-dated expenses correct it; null means not tracked; read it through `getBalance()`); `budget_from_categories` is unused since the user dropped the sum of categories (2026-12-25), drop it in a later migration; `default_category_id` or null (FK, set from a category row in Settings, may point at an archived category, which readers ignore); `spend_ranges` jsonb or null (sorted `[{from, color}]`, 1 to 10, first from 0, null means the defaults). `spend_limits` is its unused predecessor; drop it in a later migration.
+- `expense_total` (view, one row): the sum of all expenses. A view because PostgREST returns at most 1000 rows and has aggregates off by default. A new view needs `security_invoker` and an explicit revoke from anon and authenticated: Supabase grants them access by default.
 - RLS is on with no policies and anon/authenticated are revoked: only the secret key (server) can read or write. Keep it that way; never add a policy for anon.
 - No default categories: `20261212020000_remove_default_categories.sql` deletes the old seed when unused. The user creates categories.
 
@@ -31,7 +32,7 @@ Run the app against it by passing env vars on the command line (`.env.local` may
 
 ## Browser checks without Docker (verified 2026-12-25)
 
-A small Node HTTP server that answers `/rest/v1/{categories,expenses,settings}` with JSON is enough to run the app: start it from the scratchpad and pass `SUPABASE_URL=http://127.0.0.1:<port> SUPABASE_SECRET_KEY=stub` to `pnpm exec next start`. Apply the `id=eq.` filter, or `/expense/[id]` fails with React error 441 (too many rows for `maybeSingle`). Return one object, not an array, when `Accept` contains `pgrst.object`. It does not check constraints or real upserts; use the local database for those. Run `pnpm build` again afterwards.
+A small Node HTTP server that answers `/rest/v1/{categories,expenses,settings,expense_total}` with JSON is enough to run the app: start it from the scratchpad and pass `SUPABASE_URL=http://127.0.0.1:<port> SUPABASE_SECRET_KEY=stub` to `pnpm exec next start`. Apply the `id=eq.` filter, or `/expense/[id]` fails with React error 441 (too many rows for `maybeSingle`). Return one object, not an array, when `Accept` contains `pgrst.object`. It does not check constraints or real upserts; use the local database for those. Run `pnpm build` again afterwards.
 
 ## Missing SUPABASE_URL or SUPABASE_SECRET_KEY locally
 

@@ -20,7 +20,7 @@ Every action is a GET link; `GET /api` lists them all. Examples:
 ```text
 /api/expenses/add?amount=35000&category=Cà phê&note=latte
 /api/expenses/delete?id=last
-/api/expenses            (this month, with total and budget left)
+/api/expenses            (this month, with total, budget left and balance)
 /api/categories/add?name=Ăn trưa&icon=utensils
 ```
 

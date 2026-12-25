@@ -14,7 +14,7 @@ A one-person expense log for iPhone Safari (added to the home screen). Next.js 1
 | `features/<feature>/` | Everything for one feature. Same file names in each, so you always know where to look (below) |
 | `features/expenses/` | Expenses, month summary, the expense form, home screen, and the month as editable text (`/edit`, `month-text.ts`) |
 | `features/categories/` | Categories, icon set, icon and category pickers, settings rows |
-| `features/budget/` | The total monthly budget (`settings` table, id 1): an amount, or the sum of the category budgets |
+| `features/budget/` | The money you have (a balance that runs across months) and the optional monthly budget (`settings` table, id 1) |
 | `features/settings/` | Settings screen composing budget + categories |
 | `features/shortcuts-api/` | JSON shapes and handlers for `/api/*` (iPhone Shortcuts) |
 | `components/ui/` | shadcn components. Project-specific variants live here (button `icon-lg`, toggle `tile`, item media `tile`) |

@@ -43,7 +43,8 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Main action | `Button size="lg"` full width in a bar fixed to the bottom (48px) |
 | Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
 | Submit | `SubmitButton pending={...}` (spinner included) |
-| Budget used | `BudgetMeter`: the barcode, all red when over budget |
+| Money left | `BudgetMeters`: a barcode of this month's spending against the money there was before it, "You have 24tr855" under it, all red below zero. Always the current amount, also on past months |
+| Monthly budget used | The same barcode below it, only when a monthly budget is set, all red when over |
 | Category budget | One 13px line under the category on home: "200k left of 500k", or red "50k over budget". Only categories with spending show |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text |
