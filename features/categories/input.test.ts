@@ -21,7 +21,7 @@ describe("parseNewCategory", () => {
   });
 
   it("rejects an unknown icon", () => {
-    expect(parseNewCategory({ name: "Food", icon: "pizza" })).toMatchObject({ ok: false, status: 400 });
+    expect(parseNewCategory({ name: "Food", icon: "not-an-icon" })).toMatchObject({ ok: false, status: 400 });
   });
 });
 

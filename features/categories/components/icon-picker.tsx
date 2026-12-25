@@ -25,7 +25,7 @@ export function IconPicker({
         value={value}
         // Radix lets a single toggle group deselect; keep one icon picked.
         onValueChange={(v) => v && onChange(v as IconKey)}
-        className="grid w-full grid-cols-5"
+        className="grid w-full grid-cols-6"
       >
         {ICON_KEYS.map((key) => (
           <ToggleGroupItem key={key} value={key} aria-label={key.replace(/-/g, " ")}>

@@ -1,8 +1,12 @@
 export const ICON_KEYS = [
-  "utensils", "coffee", "shopping-cart", "shopping-bag", "bus",
-  "car", "fuel", "house", "receipt", "heart-pulse",
-  "shirt", "film", "gift", "plane", "graduation-cap",
-  "dumbbell", "smartphone", "paw-print", "baby", "circle",
+  "utensils", "soup", "pizza", "cake-slice", "coffee", "beer",
+  "apple", "shopping-cart", "shopping-bag", "shirt", "scissors", "sparkles",
+  "bus", "car", "bike", "fuel", "train-front", "plane",
+  "square-parking", "house", "sofa", "wrench", "lightbulb", "droplet",
+  "wifi", "smartphone", "laptop", "tv", "receipt", "credit-card",
+  "piggy-bank", "hand-coins", "briefcase", "graduation-cap", "book-open", "package",
+  "heart-pulse", "pill", "dumbbell", "film", "gamepad-2", "music",
+  "gift", "heart", "users", "baby", "paw-print", "circle",
 ] as const;
 
 export type IconKey = (typeof ICON_KEYS)[number];
