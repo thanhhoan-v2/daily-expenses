@@ -43,6 +43,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
 | Submit | `SubmitButton pending={...}` (spinner included) |
 | Budget used | `BudgetMeter`: the barcode, all red when over budget |
+| Category budget | One 13px line under the category on home: "200.000 ₫ left of 500.000 ₫", or red "50.000 ₫ over budget". Only categories with spending show |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup` (₫ addon). 40px tall, 16px text |
 | Month as calendar | `MonthCalendar`: `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd` in ink, not red (red is status). Today has an ink border, the picked day is inverted and its expenses list below. Tapping the month title opens and closes it |
@@ -59,7 +60,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 - Inputs at 16px or iOS zooms in; never disable zoom.
 - `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, `Receipt`, bottom bars).
 - `100dvh` for full-height screens.
-- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
+- Home does not scroll: header, total, barcode and categories stay put and only the day list scrolls. With the calendar open, the summary and categories are hidden, the calendar stays put and only the picked day's expenses scroll. Past about five categories the breakdown scrolls inside itself, with `scroll-fade` on the edge that has more. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
 - No tap highlight; hover styles only on hover devices (Tailwind v4 default).
 - `theme-color` per scheme in `app/layout.tsx` matches `background`.
 
