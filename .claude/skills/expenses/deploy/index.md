@@ -2,7 +2,7 @@
 
 Deploys are the user's call: prepare, check, give the exact commands. The guard hook asks before `vercel --prod`, `supabase db push`, Vercel production env changes and force pushes. **Every push to `main` deploys to production** through the Vercel Git integration, about 30 seconds later (verified 2026-12-25: `daily-expenses-git-main` alias, "Vercel" commit status). `gh api .../deployments` is empty for this repo, so do not use it to check; use `pnpm vercel ls daily-expenses`.
 
-A commit that reads or writes a new column goes to `main` only after its migration is live. On 2026-12-25 the category budget code was pushed first and the live app returned 500 for about 8 minutes. Order: commit, `supabase db push --dry-run`, get the user's yes, `supabase db push`, then `git push`. Without the yes, leave the commits unpushed and say so.
+A commit that reads or writes a new column goes to `main` only after its migration is live. On 2026-12-25 the category budget code was pushed first and the live app returned 500 for about 8 minutes. Order: commit, `supabase db push --dry-run`, get the user's yes, `supabase db push`, then `git push`. Without the yes, leave the commits unpushed and say so. Unpushed commits on `main` are not safe there: on 2026-12-25 three waiting commits reached `origin/main` from outside the agent session, about 2 minutes before their column existed. Commit such work on a branch and merge it into `main` once the migration is live.
 
 ## Vercel
 
