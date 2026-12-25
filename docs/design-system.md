@@ -1,6 +1,6 @@
 # Design system
 
-House mono: black, white and greys, type does the work, edges instead of shadows. Built on shadcn/ui (Radix base, Nova preset) and Tailwind v4. Tokens live in `app/globals.css`; component variants in `components/ui/*`. If this file and the code disagree, fix one of them in the same change.
+Receipt, in black and white: every screen is a printed bill. Black ink on white paper, hanging from a printer slot over a grey counter (inverted in dark mode). Built on shadcn/ui (Radix base, Nova preset) and Tailwind v4. Tokens live in `app/globals.css`; component variants in `components/ui/*`. If this file and the code disagree, fix one of them in the same change.
 
 ## Colour tokens
 
@@ -8,55 +8,73 @@ Use the Tailwind name, never a hex value or `dark:` override. The theme follows 
 
 | Token (class) | Light | Dark | Use |
 |---|---|---|---|
-| `background` | #ffffff | #000000 | Page |
-| `foreground` | #171717 | #ededed | Body text, icons |
-| `card` | #fafafa | #0a0a0a | Grouped lists, form panels |
-| `muted` | #f0f0f0 | #1a1a1a | Icon tiles, meter track, skeletons |
-| `muted-foreground` | #666666 | #a1a1a1 | Secondary text, labels |
-| `subtle-foreground` | #737373 | #808080 | Placeholders, chevrons (4.5:1 on background) |
-| `primary` / `primary-foreground` | #171717 / #fff | #ededed / #000 | The one main action per screen; selected tiles |
-| `border` / `input` | #eaeaea / #e0e0e0 | white 12% / 16% | Dividers, control edges |
-| `destructive` | #e5484d | #f2555a | Errors, delete, over budget. Status only |
-| `chart-1` to `chart-5` | dark to light grey | light to dark grey | Category shares by rank, biggest darkest |
+| `background` | #e6e6e6 | #000000 | The counter behind the paper |
+| `card` | #ffffff | #161616 | The paper: receipts, forms |
+| `foreground` | #111111 | #ededed | Ink: text, icons, barcode |
+| `slot` | #111111 | #3a3a3a | The printer slot |
+| `muted` | #f0f0f0 | #262626 | Icon tiles, skeletons, pressed rows |
+| `muted-foreground` | #5c5c5c | #a1a1a1 | Secondary text (4.5:1 on paper and counter) |
+| `subtle-foreground` | #737373 | #8a8a8a | Placeholders, chevrons (on paper only) |
+| `primary` / `primary-foreground` | #111 / #fff | #ededed / #000 | The one main action per screen; selected tiles |
+| `border` | #c4c4c4 | white 24% | Dashed rules, dot leaders, tile edges |
+| `input` | #8f8f8f | white 42% | Edges of inputs and outline buttons (3:1) |
+| `destructive` | #cf2e33 | #ff6b6f | Errors, delete, over budget. Status only |
 
 No brand hue. Colour carries status only.
 
 ## Type
 
-Geist (latin + vietnamese subsets), weights 400/500/600. Sizes: 13 (tile labels), 14 (secondary), 16 (body, every input), 20, 24, 32 (month total), 48 (amount entry). Money uses `tnum` (tabular figures). Sentence case; no all-caps labels.
+IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: about 35 characters fit a receipt line, so long notes truncate. Sizes: 13 (category under a note, tile labels), 14 (secondary, breakdown), 15 (expense lines), 16 (body, every input), 36 (month total, 24 from 100 million), 48 (amount entry, 30 when long). Money uses `tnum`. Sentence case; no all-caps labels.
 
 ## Shape and space
 
-`--radius` 0.5rem: controls 8px, lists and panels `rounded-xl` (11px). Screen padding 16-20px; sections 32px apart. Shadows only on floating things (the add button, toasts).
+`--radius` 0.25rem: nearly square. Paper is inset 20px from the screen edge with 16px padding; its bottom edge is torn (`receipt-torn`). Sections are split by `ReceiptRule`, not boxes. Shadows only on toasts.
 
 ## Components and project variants
 
 | Need | Use |
 |---|---|
-| Main action | `Button size="lg"` full width at the bottom (48px) |
-| Header action | `Button variant="ghost" size="icon-lg"` (44px, round) in `PageHeader` |
-| Add expense | `Button size="fab"` (56px), bottom-right, above the home indicator |
+| A screen on paper | `Receipt` + `ReceiptPaper` (`components/receipt.tsx`); home uses `MonthReceipt`, which also decides what to animate |
+| Name ..... value | `Leader` between the two, inside an `items-baseline` flex row |
+| Section break | `ReceiptRule` |
+| Main action | `Button size="lg"` full width in a bar fixed to the bottom (48px) |
+| Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
+| Submit | `SubmitButton pending={...}` (spinner included) |
+| Budget used | `BudgetMeter`: the barcode, all red when over budget |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup` (₫ addon). 40px tall, 16px text |
-| List rows | `Item size="sm"` inside a `rounded-xl border bg-card` group, `ItemMedia variant="tile"` for the category icon, `ItemSeparator` between |
-| Expandable row | `Collapsible` with an `Item` trigger |
-| Form error | `FieldError` on the field; `Alert variant="destructive"` for a whole-form error |
+| Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |
+| Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |
 | Confirmation | `ConfirmButton` (tap twice) instead of a dialog |
 | Saved / removed | `toast.success()` (Sonner, top-center) |
-| Loading | `Skeleton` blocks shaped like the content |
+| Loading | `ReceiptLoading` on home (paper feeding, blinking light); `Skeleton` shapes for forms and settings |
 | Nothing yet | `Empty` with a title that names what is missing and a line that says what to do |
 
 ## Mobile Safari rules
 
 - Inputs at 16px or iOS zooms in; never disable zoom.
-- `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, bottom bars).
+- `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, `Receipt`, bottom bars).
 - `100dvh` for full-height screens.
 - No tap highlight; hover styles only on hover devices (Tailwind v4 default).
-- `theme-color` per scheme in `app/layout.tsx`.
+- `theme-color` per scheme in `app/layout.tsx` matches `background`.
 
 ## Motion
 
-Only what shadcn components do (150-200ms, opacity and transform). No entrance animations; nothing moves on scroll.
+Expressive, but each move says what changed. Transform, opacity and clip-path only (collapsibles animate height); no library.
+
+| Moment | Motion |
+|---|---|
+| Loading home | Paper drops from the slot and keeps feeding until data arrives |
+| First view, or another month | The receipt prints in 14 steps (700ms) from the length the loading paper had; barcode bars grow |
+| After a save or delete | No reprint: the total counts from the old amount, a new line types itself in |
+| Opening / closing a form | Sheet slides up (380ms) / down (240ms) over the still home screen |
+| Settings | Slides in from the right, back out to the right (280ms) |
+| Press | Buttons and tiles scale to 0.97 |
+| Suggestions, errors, new-category panel | `animate-appear` (220ms fade and 6px rise) |
+
+- What to animate on home is decided by `receiptChange` (tested), not by the components.
+- Screen moves: wrap the page in `Screen` and give the link `transitionTypes={["sheet-open" | "sheet-close" | "forward" | "back"]}`. The browser's own back gesture does not animate (React skips it).
+- `prefers-reduced-motion`: everything becomes a 180ms fade, in one rule at the end of `globals.css`. New animations are covered by it.
 
 ## Copy
 

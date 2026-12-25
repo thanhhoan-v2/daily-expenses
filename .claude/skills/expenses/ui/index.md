@@ -5,7 +5,7 @@ Design system: `docs/design-system.md` is the source of truth for tokens and rul
 ## Rules that bite
 
 - shadcn first: check `components/ui/` and `pnpm dlx shadcn@latest search <thing>` before writing markup. Add with `pnpm dlx shadcn@latest add <name> -y`.
-- Colours only through tokens (`bg-background`, `text-muted-foreground`, `bg-chart-2`...). A new colour or size rule goes into `app/globals.css` or a variant in `components/ui/*`, never a one-off class.
+- Colours only through tokens (`bg-background`, `text-muted-foreground`, `bg-card`...). A new colour or size rule goes into `app/globals.css` or a variant in `components/ui/*`, never a one-off class.
 - Inputs stay at 16px text (iOS Safari zooms below that). The shadcn `Input` here was changed to `text-base` at every width and 40px tall; keep it.
 - Touch targets 44px: header actions use `Button size="icon-lg"`; primary actions `size="lg"`.
 - Option grids use `ToggleGroup type="single" variant="tile"`; guard `onValueChange={(v) => v && set(v)}` because Radix lets the user deselect.
@@ -15,7 +15,13 @@ Design system: `docs/design-system.md` is the source of truth for tokens and rul
 
 ## Direction (user's choice, 2026-12-25)
 
-The user asked for a new visual direction to replace house mono, with expressive motion (counting totals, growing bars, staggered lists), and Vitest for new logic only, no Playwright. The direction itself is not picked yet; until it is, `docs/design-system.md` still describes the app. Once it ships, update that file (including its Motion section) and delete this one.
+Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the prototype was blue). Expressive motion; Vitest for logic, no Playwright.
+
+## Motion gotchas (verified 2026-12-25)
+
+- The user's Mac has Reduce Motion on, so Chrome shows only fades. Emulate `prefersReducedMotion: "no-preference"` to see the real motion, and `"reduce"` to check the fallback.
+- With Cache Components, Next.js hides a left screen and shows it again later, which restarts its CSS animations. `MonthReceipt` drops its animation classes after 1.2s for that reason; do the same for any animation that must not replay.
+- Hard loads block chrome-devtools screenshots until the page finishes. To catch a loading state, slow the database and set `location.href` from `evaluate_script`.
 
 ## Verify
 
