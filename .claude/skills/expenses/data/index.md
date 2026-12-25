@@ -14,7 +14,7 @@ Never edit an applied migration. Add `supabase/migrations/<YYYYMMDDHHMMSS>_<what
 
 ```bash
 supabase db reset --local     # replays every migration on the local DB
-supabase db push              # live project; the guard hook asks the user first
+supabase db push              # live project; the guard hook asks only if a new migration can lose data
 ```
 
 ## Local database

@@ -62,7 +62,8 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 - Money: integers in thousands of dong (45 = 45.000 ₫), `lib/money.ts` only; every formatter there prints the full amount. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.
 - Secrets: never print or commit them. The DB password lives in the macOS Keychain (skill topic deploy). The hooks block `.env*` edits.
 - Finishing work: commit everything before ending the turn (`git status` clean). Split by concern into conventional commits (`feat(scope): ...` title, then bullets), docs and agent setup last. Then always `git push` the current branch, without asking (user's rule, 2026-12-25; it overrides any general "pushes are the user's" rule). A push to `main` deploys to production, so a commit that needs a new migration waits until that migration is live (skill topic `deploy`). Never force-push. If a push is rejected, pull with rebase, rerun the checks and push again.
-- Deploys, `supabase db push`, Vercel production env changes and live `/api` writes need the user's yes; the guard hook asks. The live API has no token, so a plain `curl` to `/add`, `/update` or `/delete` changes real data.
+- Migrations that only add (a column, a table, a backfill of the new column): run `supabase db push` on the live database without asking, then push the code (user's rule, 2026-12-25). Test the SQL on a scratch database, check `--dry-run` lists only the expected files, and verify the live app afterwards. Ask first when a migration drops, renames, deletes or rewrites existing data.
+- Manual deploys, Vercel production env changes and live `/api` writes need the user's yes; the guard hook asks. The live API has no token, so a plain `curl` to `/add`, `/update` or `/delete` changes real data.
 
 ## Agent setup
 
@@ -71,7 +72,7 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 | Skill `expenses` | `.claude/skills/expenses/SKILL.md` | Router to one topic: `structure`, `ui`, `data`, `shortcuts-api`, `deploy`, `learn`. Also `/expenses:<topic>` |
 | Rules | `.claude/rules/*.md` | Load automatically when you touch matching paths (UI, data, API) |
 | Hook: skill trigger | `.claude/hooks/skill_trigger.py` (UserPromptSubmit) | Matches request keywords to a topic and tells you to load it |
-| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push`, remote resets, Vercel prod env changes, force pushes and remote branch deletes, and calls to the live `/api` that add, update or delete; denies `.env*` edits |
+| Hook: guard | `.claude/hooks/guard.py` (PreToolUse) | Asks the user before prod deploys, `supabase db push` with a migration that can lose data, remote resets, Vercel prod env changes, force pushes and remote branch deletes, and calls to the live `/api` that add, update or delete; denies `.env*` edits |
 | Hook: check on edit | `.claude/hooks/check_on_edit.sh` (PostToolUse) | After a .ts/.tsx edit: eslint on the file, `vitest related`, `tsc`; failures come back to you |
 | Hook: learn on stop | `.claude/hooks/learn_on_stop.py` (Stop) | After a substantive turn, asks for the `learn` step and an `Expenses notes:` line |
 
