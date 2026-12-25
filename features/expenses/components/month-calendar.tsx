@@ -22,7 +22,7 @@ export function MonthCalendar({
   today: Ymd;
   ranges: SpendRange[];
   picked: Ymd | null;
-  onPick: (day: Ymd) => void;
+  onPick: (day: Ymd | null) => void;
 }) {
   const totals = new Map(days.map((d) => [d.day, d.total]));
   const grid = monthGrid(month);
@@ -39,7 +39,7 @@ export function MonthCalendar({
         variant="tile"
         size="day"
         value={picked ?? ""}
-        onValueChange={(v) => v && onPick(v)}
+        onValueChange={(v) => onPick(v || null)}
         aria-label="Days"
         className="grid w-full grid-cols-7 gap-1"
       >

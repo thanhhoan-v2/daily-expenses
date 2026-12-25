@@ -68,6 +68,8 @@ export function balanceStatus(balance: number | null, spentThisMonth: number, pl
   };
 }
 
+export const calendarReplacesMeters = (balance: BalanceStatus | null, budget: BudgetStatus | null): boolean => balance === null && budget === null;
+
 export const sum = (items: { amount: number }[]) => items.reduce((t, e) => t + e.amount, 0);
 
 /** Days from this total (in thousands) up to the next range get this color, a #rrggbb hex. */

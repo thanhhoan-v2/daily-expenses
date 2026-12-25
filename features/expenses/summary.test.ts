@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceStatus, budgetStatus, lastMonth, spentBy, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
+import { balanceStatus, budgetStatus, calendarReplacesMeters, lastMonth, spentBy, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -71,6 +71,19 @@ describe("budgetStatus", () => {
 
   it("treats exactly on budget as not over", () => {
     expect(budgetStatus(10_000_000, 10_000_000)!.over).toBe(false);
+  });
+});
+
+describe("calendarReplacesMeters", () => {
+  it("is only when neither the money you have nor a monthly budget is set", () => {
+    expect(calendarReplacesMeters(balanceStatus(null, 100), budgetStatus(100, null))).toBe(true);
+    expect(calendarReplacesMeters(balanceStatus(10000, 100), budgetStatus(100, null))).toBe(false);
+    expect(calendarReplacesMeters(balanceStatus(null, 100), budgetStatus(100, 5000))).toBe(false);
+    expect(calendarReplacesMeters(balanceStatus(10000, 100), budgetStatus(100, 5000))).toBe(false);
+  });
+
+  it("counts a balance of zero as set", () => {
+    expect(calendarReplacesMeters(balanceStatus(0, 0), null)).toBe(false);
   });
 });
 

@@ -12,7 +12,7 @@ import { MonthReceipt, MonthTotal } from "../components/month-receipt";
 import { ReloadButton } from "../components/reload-button";
 import { getMonthExpenses, getPlanned, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
-import { balanceStatus, budgetStatus, groupByDay, lastMonth, sum, totalsByCategory } from "../summary";
+import { balanceStatus, budgetStatus, calendarReplacesMeters, groupByDay, lastMonth, sum, totalsByCategory } from "../summary";
 
 /** Home: one month's total, budget, breakdown and days. `m` is YYYY-MM, default this month. */
 export async function MonthScreen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -38,6 +38,8 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   const byId = new Map(categories.map((c) => [c.id, c]));
   const total = sum(expenses);
   const days = groupByDay(expenses);
+  const balanceMeter = balanceStatus(balance, sum(thisMonthExpenses.filter((e) => e.spentOn <= today)), planned);
+  const budgetMeter = budgetStatus(total, budget);
 
   return (
     <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
@@ -49,26 +51,23 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
         byId={byId}
         ranges={ranges}
         version={version}
-        summary={
-          <>
-            <section aria-label="Month summary" className="pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm text-muted-foreground">Spent</p>
-                  <MonthTotal total={total} />
-                </div>
-                <ReloadButton month={month} version={version} />
-              </div>
-              <BudgetMeters balance={balanceStatus(balance, sum(thisMonthExpenses.filter((e) => e.spentOn <= today)), planned)} budget={budgetStatus(total, budget)} />
-            </section>
-            <ReceiptRule tone="blue" className={total > 0 ? undefined : "mb-0"} />
-            {total > 0 && (
-              <>
-                <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
-                <ReceiptRule tone="amber" className="mb-0" />
-              </>
-            )}
-          </>
+        spent={
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm text-muted-foreground">Spent</p>
+              <MonthTotal total={total} />
+            </div>
+            <ReloadButton month={month} version={version} />
+          </div>
+        }
+        meters={calendarReplacesMeters(balanceMeter, budgetMeter) ? null : <BudgetMeters balance={balanceMeter} budget={budgetMeter} />}
+        breakdown={
+          total > 0 ? (
+            <>
+              <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
+              <ReceiptRule tone="amber" className="mb-0" />
+            </>
+          ) : null
         }
         empty={
           <Empty>

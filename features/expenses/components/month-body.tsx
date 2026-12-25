@@ -36,7 +36,9 @@ export function MonthBody({
   byId,
   ranges,
   version,
-  summary,
+  spent,
+  meters,
+  breakdown,
   empty,
 }: {
   month: Ym;
@@ -46,7 +48,9 @@ export function MonthBody({
   byId: Map<string, Category>;
   ranges: SpendRange[];
   version: string;
-  summary: ReactNode;
+  spent: ReactNode;
+  meters: ReactNode | null;
+  breakdown: ReactNode | null;
   empty: ReactNode;
 }) {
   const open = useSyncExternalStore(
@@ -60,24 +64,58 @@ export function MonthBody({
     return month === monthOf(today) ? today : (days[0]?.day ?? null);
   });
   const [entering, setEntering] = useState(false);
-  const pickedDay = days.filter((d) => d.day === picked);
+  const [onlyDay, setOnlyDay] = useState<Ymd | null>(null);
+  const calendarInSummary = meters === null;
+  const shownDay = open ? picked : onlyDay;
+  const shown = open || onlyDay ? days.filter((d) => d.day === shownDay) : days;
 
-  const pick = (day: Ymd) => {
+  const pick = (day: Ymd | null) => {
+    if (!day) return;
     setEntering(true);
     lastPicked = day;
     setPicked(day);
+  };
+  const pickOnly = (day: Ymd | null) => {
+    setEntering(true);
+    setOnlyDay(day);
   };
   const toggle = () => {
     setEntering(true);
     toggleCalendar();
   };
 
+  const summary = (
+    <>
+      <section aria-label="Month summary" className="pt-3">
+        {spent}
+        {meters ?? (
+          <div className="pt-4">
+            <MonthCalendar month={month} days={days} today={today} ranges={ranges} picked={onlyDay} onPick={pickOnly} />
+          </div>
+        )}
+      </section>
+      <ReceiptRule tone="blue" className={breakdown ? undefined : "mb-0"} />
+      {breakdown}
+    </>
+  );
+  const list = (
+    <>
+      {shown.length > 0 && <DayList days={shown} byId={byId} today={today} ranges={ranges} />}
+      {shown.length === 0 && !open && !onlyDay && empty}
+      {shown.length === 0 && (open || onlyDay) && (
+        <p className="text-sm text-muted-foreground">{shownDay ? `${formatDay(shownDay, today)}: nothing spent` : "Nothing spent this month"}</p>
+      )}
+    </>
+  );
+
   return (
     <>
       <MonthHeader month={month} canGoNext={canGoNext} calendarOpen={open} onToggleCalendar={toggle} />
-      <Collapsible open={!open} className="shrink-0">
-        <CollapsibleContent>{summary}</CollapsibleContent>
-      </Collapsible>
+      {!calendarInSummary && (
+        <Collapsible open={!open} className="shrink-0">
+          <CollapsibleContent>{summary}</CollapsibleContent>
+        </Collapsible>
+      )}
       <Collapsible open={open} className="-mx-1 shrink-0">
         <CollapsibleContent>
           <div className="px-1 pt-3">
@@ -87,17 +125,22 @@ export function MonthBody({
         </CollapsibleContent>
       </Collapsible>
 
-      <div
-        key={open ? picked : "month"}
-        onAnimationEnd={() => setEntering(false)}
-        className={cn("-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5", entering && "animate-appear")}
-      >
-        {!open && (days.length > 0 ? <DayList days={days} byId={byId} today={today} ranges={ranges} /> : empty)}
-        {open && pickedDay.length > 0 && <DayList days={pickedDay} byId={byId} today={today} ranges={ranges} />}
-        {open && pickedDay.length === 0 && (
-          <p className="text-sm text-muted-foreground">{picked ? `${formatDay(picked, today)}: nothing spent` : "Nothing spent this month"}</p>
-        )}
-      </div>
+      {calendarInSummary && !open ? (
+        <div data-scrolls-whole className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6">
+          {summary}
+          <div key={onlyDay ?? "month"} onAnimationEnd={() => setEntering(false)} className={cn("pt-5", entering && "animate-appear")}>
+            {list}
+          </div>
+        </div>
+      ) : (
+        <div
+          key={open ? picked : "month"}
+          onAnimationEnd={() => setEntering(false)}
+          className={cn("-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5", entering && "animate-appear")}
+        >
+          {list}
+        </div>
+      )}
     </>
   );
 }
