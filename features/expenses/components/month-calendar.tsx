@@ -26,6 +26,7 @@ export function MonthCalendar({
 }) {
   const totals = new Map(days.map((d) => [d.day, d.total]));
   const grid = monthGrid(month);
+  const sixWeeks = grid.blanks + grid.days.length > 35;
 
   return (
     <div>
@@ -51,7 +52,10 @@ export function MonthCalendar({
               value={day}
               aria-label={`${formatDay(day, today)}, ${total ? formatVnd(total) : "nothing spent"}`}
               style={i === 0 ? { gridColumnStart: grid.blanks + 1 } : undefined}
-              className={cn(day === today && "border-foreground")}
+              className={cn(
+                sixWeeks ? "in-data-calendar-pinned:h-9" : "in-data-calendar-pinned:h-10",
+                day === today && "border-foreground",
+              )}
             >
               <span className={cn(day === today && "font-semibold")}>{i + 1}</span>
               {total && (

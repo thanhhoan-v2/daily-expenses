@@ -64,6 +64,7 @@ export function MonthBody({
   const [entering, setEntering] = useState(false);
   const [onlyDay, setOnlyDay] = useState<Ymd | null>(null);
   const calendarInSummary = meters === null;
+  const calendarPinned = calendarInSummary && !open;
   const shownDay = open ? picked : onlyDay;
   const shown = open || onlyDay ? days.filter((d) => d.day === shownDay) : days;
 
@@ -92,7 +93,7 @@ export function MonthBody({
           </div>
         )}
       </section>
-      <ReceiptRule tone="blue" className={breakdown && !calendarInSummary ? undefined : "mb-0"} />
+      <ReceiptRule tone="blue" className={breakdown && !calendarInSummary ? undefined : "mb-0 in-data-calendar-pinned:mt-3"} />
       {!calendarInSummary && breakdown}
     </>
   );
@@ -109,11 +110,9 @@ export function MonthBody({
   return (
     <>
       <MonthHeader month={month} calendarOpen={open} onToggleCalendar={toggle} />
-      {!calendarInSummary && (
-        <Collapsible open={!open} className="shrink-0">
-          <CollapsibleContent>{summary}</CollapsibleContent>
-        </Collapsible>
-      )}
+      <Collapsible open={!open} data-calendar-pinned={calendarInSummary || undefined} className="shrink-0">
+        <CollapsibleContent>{summary}</CollapsibleContent>
+      </Collapsible>
       <Collapsible open={open} className="-mx-1 shrink-0">
         <CollapsibleContent>
           <div className="px-1 pt-3">
@@ -123,25 +122,23 @@ export function MonthBody({
         </CollapsibleContent>
       </Collapsible>
 
-      {calendarInSummary && !open ? (
-        <>
-          <div className="shrink-0">{summary}</div>
-          <div data-scrolls-whole className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5">
-            {breakdown}
-            <div key={onlyDay ?? "month"} onAnimationEnd={() => setEntering(false)} className={cn(breakdown && "pt-5", entering && "animate-appear")}>
-              {list}
-            </div>
-          </div>
-        </>
-      ) : (
+      <div
+        data-calendar-pinned={calendarPinned || undefined}
+        className={cn("-mx-4 flex min-h-0 flex-col", calendarPinned && "overflow-y-auto overscroll-contain roomy:overflow-visible")}
+      >
+        {calendarPinned && breakdown && <div className="shrink-0 px-4 pt-3">{breakdown}</div>}
         <div
-          key={open ? picked : "month"}
+          key={open ? picked : (onlyDay ?? "month")}
           onAnimationEnd={() => setEntering(false)}
-          className={cn("-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5", entering && "animate-appear")}
+          className={cn(
+            "min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 pt-5",
+            calendarPinned && "shrink-0 overflow-visible roomy:shrink roomy:overflow-y-auto roomy:pt-3",
+            entering && "animate-appear",
+          )}
         >
           {list}
         </div>
-      )}
+      </div>
     </>
   );
 }

@@ -59,7 +59,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
           total > 0 ? (
             <>
               <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
-              <ReceiptRule tone="amber" className="mb-0" />
+              <ReceiptRule tone="amber" className="mb-0 roomy:in-data-calendar-pinned:mt-3" />
             </>
           ) : null
         }

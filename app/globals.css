@@ -6,6 +6,8 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 /* Room for a fixed summary above a scrolling list; a phone on its side has none, so there the page scrolls. */
 @custom-variant tall (@media (min-height: 32rem));
+/* Room for a calendar and the categories above it too, after the 80px or so an installed iPhone app loses to safe areas. */
+@custom-variant roomy (@media (min-height: 52rem));
 
 /*
  * Design tokens. A receipt in black and white: ink, paper and counter; colour only for status, section rules and spending levels.
