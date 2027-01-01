@@ -23,7 +23,7 @@ export function ReloadButton({ month, version }: { month: Ym; version: string })
   };
 
   return (
-    <Button type="button" variant="ghost" size="icon-lg" aria-label="Reload" disabled={turning || pending} onClick={onClick} className="-mr-3 disabled:opacity-100">
+    <Button type="button" variant="ghost" size="icon-lg" aria-label="Reload" disabled={turning || pending} onClick={onClick} className="disabled:opacity-100">
       <RotateCw className={turning || pending ? "animate-[spin_600ms_linear_infinite]" : undefined} />
     </Button>
   );

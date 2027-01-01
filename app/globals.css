@@ -43,6 +43,15 @@
   --slot: #111111;
   --rule-blue: #2563eb;
   --rule-amber: #d97706;
+  --pen: #1f4fd8;
+  --marker: #ffe45c;
+  /* The display is a dark screen in both themes. */
+  --display: #0b0b0b;
+  --display-foreground: #ffffff;
+  --display-muted: #a8a8a8;
+  --display-dot: #262626;
+  --display-edge: rgba(255, 255, 255, 0.14);
+  --display-destructive: #ff6b6f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -69,6 +78,8 @@
     --slot: #3a3a3a;
     --rule-blue: #60a5fa;
     --rule-amber: #fbbf24;
+    --pen: #8db4ff;
+    --marker: #6b5a00;
   }
 }
 
@@ -97,6 +108,14 @@
   --color-slot: var(--slot);
   --color-rule-blue: var(--rule-blue);
   --color-rule-amber: var(--rule-amber);
+  --color-pen: var(--pen);
+  --color-marker: var(--marker);
+  --color-display: var(--display);
+  --color-display-foreground: var(--display-foreground);
+  --color-display-muted: var(--display-muted);
+  --color-display-dot: var(--display-dot);
+  --color-display-edge: var(--display-edge);
+  --color-display-destructive: var(--display-destructive);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -104,6 +123,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 
   --animate-type: type 450ms var(--ease-out) both;
+  --animate-highlight: type 260ms var(--ease-out) both;
+  --animate-draw: draw 380ms var(--ease-out) both;
+  --animate-rise: rise 320ms var(--ease-drawer) both;
   --animate-blink: blink 800ms ease-in-out infinite alternate;
   --animate-appear: appear 240ms var(--ease-out) both;
   --animate-fade: fade 200ms var(--ease-out) both;
@@ -122,6 +144,16 @@
     }
     to {
       clip-path: inset(0);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
     }
   }
   @keyframes blink {

@@ -17,10 +17,20 @@ function backTo(month: Ym | null): never {
   redirect(monthUrl(month ?? thisMonth, thisMonth));
 }
 
+const rawExpense = (fd: FormData) => ({ amount: field(fd, "amount"), categoryId: field(fd, "categoryId"), spentOn: field(fd, "spentOn"), note: field(fd, "note") });
+
+export async function addExpenseAction(fd: FormData): Promise<FormState> {
+  const res = await createExpense(rawExpense(fd), todayIn(appTimeZone()), field(fd, "newId") || undefined);
+  if (!res.ok) return { error: res.error };
+  revalidatePath("/");
+  refresh();
+  return { error: null };
+}
+
 /** Create, or update when the form carries an id. Success goes back to that month. */
 export async function saveExpenseAction(fd: FormData): Promise<FormState> {
   const id = field(fd, "id");
-  const raw = { amount: field(fd, "amount"), categoryId: field(fd, "categoryId"), spentOn: field(fd, "spentOn"), note: field(fd, "note") };
+  const raw = rawExpense(fd);
   const res = id ? await updateExpense(id, raw) : await createExpense(raw, todayIn(appTimeZone()), field(fd, "newId") || undefined);
   if (!res.ok) return { error: res.error };
   revalidatePath("/");

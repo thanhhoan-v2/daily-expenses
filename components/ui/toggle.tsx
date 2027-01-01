@@ -14,7 +14,8 @@ const toggleVariants = cva(
         outline: "border border-input bg-transparent hover:bg-muted",
         // Selectable tile in a grid (category and icon pickers). Selected = inverted.
         tile: "border border-border bg-card text-muted-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90 data-[state=on]:hover:text-primary-foreground",
-        line: "bg-transparent font-normal focus-visible:ring-inset data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90 data-[state=on]:hover:text-primary-foreground",
+        line: "relative isolate bg-transparent font-normal focus-visible:ring-inset data-[state=on]:bg-transparent data-[state=on]:before:absolute data-[state=on]:before:inset-x-0.5 data-[state=on]:before:inset-y-[3px] data-[state=on]:before:-z-10 data-[state=on]:before:-rotate-[0.4deg] data-[state=on]:before:animate-highlight data-[state=on]:before:rounded-[3px_9px_4px_11px/9px_4px_10px_3px] data-[state=on]:before:bg-marker",
+        pen: "relative border border-border bg-card text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground",
       },
       size: {
         default:

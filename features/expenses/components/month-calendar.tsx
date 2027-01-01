@@ -5,6 +5,7 @@ import { formatDay, monthGrid, type Ym, type Ymd } from "@/lib/dates";
 import { formatCompactVnd, formatVnd } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { rangeLabels, spendColor, type DayGroup, type SpendRange } from "../summary";
+import { PenRing } from "./pen-ring";
 import { spendStyle } from "./spend-style";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -37,7 +38,7 @@ export function MonthCalendar({
       </div>
       <ToggleGroup
         type="single"
-        variant="tile"
+        variant="pen"
         size="day"
         value={picked ?? ""}
         onValueChange={(v) => onPick(v || null)}
@@ -54,7 +55,7 @@ export function MonthCalendar({
               style={i === 0 ? { gridColumnStart: grid.blanks + 1 } : undefined}
               className={cn(
                 sixWeeks && "h-9",
-                !total && "not-data-[state=on]:border-transparent",
+                !total && "border-transparent",
                 day === today && "border-foreground",
               )}
             >
@@ -62,11 +63,12 @@ export function MonthCalendar({
               {total && (
                 <span
                   style={spendStyle(spendColor(total, ranges))}
-                  className={cn("tnum self-end font-semibold tracking-tighter group-data-new-month/receipt:animate-fade", day !== picked && "text-spend")}
+                  className="tnum self-end font-semibold tracking-tighter text-spend group-data-new-month/receipt:animate-fade"
                 >
                   {formatCompactVnd(total)}
                 </span>
               )}
+              {day === picked && <PenRing />}
             </ToggleGroupItem>
           );
         })}

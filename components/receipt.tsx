@@ -2,12 +2,11 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-export function Receipt({ children, slotLight, className }: { children: ReactNode; slotLight?: boolean; className?: string }) {
+/** Paper hanging from a printer slot, or from `head`. */
+export function Receipt({ children, head, className }: { children: ReactNode; head?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex min-h-0 flex-col px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)]", className)}>
-      <div aria-hidden className="relative z-10 flex h-3.5 shrink-0 items-center justify-end rounded-full bg-slot px-3">
-        {slotLight && <span className="size-1.5 animate-blink rounded-full bg-white" />}
-      </div>
+      {head ?? <div aria-hidden className="relative z-10 h-3.5 shrink-0 rounded-full bg-slot" />}
       <div className="-mt-[7px] flex min-h-0 flex-col overflow-hidden px-2">{children}</div>
     </div>
   );
@@ -37,18 +36,6 @@ export function LoadingRows({ count }: { count: number }) {
           <Skeleton className="h-3.5 w-16 animate-none" />
         </div>
       ))}
-    </div>
-  );
-}
-
-export function ReceiptLoading({ label }: { label: string }) {
-  return (
-    <div role="status" aria-label={label}>
-      <Receipt slotLight>
-        <ReceiptPaper>
-          <LoadingRows count={6} />
-        </ReceiptPaper>
-      </Receipt>
     </div>
   );
 }

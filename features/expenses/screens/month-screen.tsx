@@ -4,6 +4,7 @@ import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import { formatMonth } from "@/lib/dates";
 import { MonthBody } from "../components/month-body";
+import { MonthDisplay } from "../components/month-display";
 import { MonthReceipt } from "../components/month-receipt";
 import { getMonthExpenses, getPlanned, getShownMonth, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
@@ -28,9 +29,17 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
   const byId = new Map(categories.map((c) => [c.id, c]));
   const total = sum(expenses);
   const days = groupByDay(expenses);
+  const categoryTotals = totalsByCategory(expenses);
+  const money = balanceStatus(balance, planned);
 
   return (
-    <MonthReceipt key={`${month}-${total}-${expenses.length}`} month={month} total={total} ids={expenses.map((e) => e.id)}>
+    <MonthReceipt
+      key={`${month}-${total}-${expenses.length}`}
+      month={month}
+      total={total}
+      ids={expenses.map((e) => e.id)}
+      display={<MonthDisplay month={month} today={today} days={days} total={total} categoryTotals={categoryTotals} byId={byId} balance={money} />}
+    >
       <MonthBody
         month={month}
         today={today}
@@ -38,10 +47,9 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
         byId={byId}
         ranges={ranges}
         version={version}
-        total={total}
-        balance={balanceStatus(balance, planned)}
+        balance={money}
         budget={budgetStatus(total, budget)}
-        categoryTotals={totalsByCategory(expenses)}
+        categoryTotals={categoryTotals}
         empty={
           <Empty>
             <EmptyHeader>

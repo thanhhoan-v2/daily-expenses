@@ -14,7 +14,7 @@ export function OfflineToast() {
     say();
     // Not kept on screen: at the bottom it would cover Add expense and the month arrows.
     const onClick = (e: MouseEvent) => {
-      if (e.target instanceof Element && e.target.closest("a[href], button[type=submit]")) say();
+      if (e.target instanceof Element && e.target.closest("a[href], button[type=submit], [data-saves]")) say();
     };
     document.addEventListener("click", onClick);
     return () => {

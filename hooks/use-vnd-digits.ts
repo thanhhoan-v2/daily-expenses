@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatDigits } from "@/lib/money";
 
 // Up to 999 billion dong: ten digits would not fit the amount field.
-const MAX_DIGITS = 9;
+export const MAX_DIGITS = 9;
 
 /** Thousands of dong typed as digits. Print `suffix` beside the field, so 45 reads 45k. */
 export function useVndDigits(initial: number | null, { allowZero = false } = {}) {

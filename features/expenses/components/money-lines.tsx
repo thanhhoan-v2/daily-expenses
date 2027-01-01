@@ -3,19 +3,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatVnd } from "@/lib/money";
 import type { BalanceStatus, BudgetStatus } from "../summary";
 
-/** `loading` hides only the budget line: the balance is the same in every month. */
+/** The balance itself is on the display. `loading` hides only the budget line: planned expenses are the same in every month. */
 export function MoneyLines({ balance, budget, loading }: { balance: BalanceStatus | null; budget: BudgetStatus | null; loading: boolean }) {
-  if (!balance && !budget) return null;
+  if (balance?.afterPlanned === undefined && !budget) return null;
   return (
-    <div className="tnum pt-1 text-sm text-muted-foreground">
-      {balance &&
-        (balance.over ? (
-          <Short>{formatVnd(-balance.balance)} below zero</Short>
-        ) : (
-          <p>
-            You have <Amount value={balance.balance} />
-          </p>
-        ))}
+    <div className="tnum pb-3 text-sm text-muted-foreground">
       {balance?.afterPlanned !== undefined &&
         (balance.afterPlanned < 0 ? (
           <Short>{formatVnd(-balance.afterPlanned)} below zero after planned expenses</Short>
