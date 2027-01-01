@@ -56,7 +56,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |
 | Confirmation | `ConfirmButton` (tap twice) instead of a dialog |
 | Saved / removed | `toast.success()` (Sonner): a small pill at the bottom, 2 seconds, never a full-width bar |
-| Loading | `ReceiptLoading` on home (still paper, blinking light); `Skeleton` shapes for forms and settings |
+| Loading | `ReceiptLoading` on home (still paper, blinking light); `LoadingRows` while another month opens; `Skeleton` shapes for forms and settings |
 | Nothing yet | `Empty` with a title that names what is missing and a line that says what to do |
 
 ## Mobile Safari rules
@@ -75,7 +75,8 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 | Moment | Motion |
 |---|---|
 | Loading home | The paper stays still; the slot light pulses until data arrives |
-| First view, or another month | The receipt fades in in place (200ms), no slide |
+| First view | The receipt fades in in place (200ms), no slide |
+| Opening another month | The month name and the empty calendar switch at the tap; the slot light pulses and grey shapes fade in after 120ms, so a month already on the phone shows none. Then only the amounts and the list fade in (200ms) |
 | After a save or delete | No reprint: the total counts from the old amount, a new line wipes in from the left (450ms) |
 | Opening / closing a form | Sheet slides up (380ms) / down (280ms) over the still home screen |
 | Settings, both ways | Swaps in place: the new paper fades in and settles from 98% to full size (280ms) while the old one fades out. No sideways slide (removed at the user's request, 2026-12-25) |

@@ -41,7 +41,11 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 
 ## Home
 
-`MonthBody` (client) holds the picked day and the picked category. The category filters the calendar totals and the day list (`daysInCategory`), the day filters the list further; Spent, balance, budgets and the percentages always cover the whole month (user's choice, 2027-01-01). The server renders the totals and the empty state and passes them in. The calendar always shows; the barcodes, the month-name button and the separate calendar view were removed at the user's request (2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
+`MonthBody` (client) holds the picked day and the picked category. The category filters the calendar totals and the day list (`daysInCategory`), the day filters the list further; Spent, balance, budgets and the percentages always cover the whole month (user's choice, 2027-01-01). The server works out the numbers and renders the empty state. The calendar always shows; the barcodes, the month-name button and the separate calendar view were removed at the user's request (2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
+
+### Opening another month
+
+Months are one page with a different `?m=`, so Next.js keeps the old month on screen until the new one has arrived and never shows the `<Suspense>` fallback (verified 2027-01-01). `MonthNavProvider` (`month-nav.tsx`) holds the month being opened in `useOptimistic`, and `MonthBody`, `MonthReceipt` and `AddExpenseBar` read it: the title, grid and arrows move at the tap, several taps in a row add up. Anything new on home that depends on the month needs a loading shape there. `monthUrl` gives this month the plain `/`, which is already in memory.
 
 ## Add a feature
 
@@ -59,6 +63,6 @@ The user pays for 4G data, so every request has to earn its place (2026-12-25).
 - `useAutoReload` (`hooks/use-reload.ts`) keeps home correct: `/api/version?month=&have=` answers 204 with no body when nothing changed, about 0.3 KB. It runs every 5 seconds while the app is visible and touched in the last 2 minutes, and at once on return. Only a different version triggers `router.refresh()`.
 - Anything new that home shows must go into `getMonthVersion` (`features/expenses/version.ts`), or the open app will not notice it change.
 - Never call `router.refresh()` without asking for the version first: offline it leaves the app for the browser's error page.
-- Only the add form is preloaded (`<Link prefetch={true}>`). Last month was too, but it cost data on every open for a screen that is rarely visited. `/new` awaits `searchParams` only to keep the build off the database.
+- Preloaded on open: only the add form (`<Link prefetch={true}>`). Last month was too, but it cost data on every open for a screen that is rarely visited. After an arrow was used, the next month in that direction is preloaded (3 to 6 KB each, 2027-01-01). `/new` awaits `searchParams` only to keep the build off the database.
 - Measure before and after a change with `performance.getEntriesByType("resource")` and `transferSize` on a production build. Live baseline before this work: reopening 20 KB, each return to home 6 KB.
 - To check preloading: run a production build (`next dev` does not preload), open `/`, wait a few seconds, set the browser offline, tap Add expense.
