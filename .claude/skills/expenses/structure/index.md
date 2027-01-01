@@ -41,7 +41,7 @@ The whole month as plain text, opened from the pencil on home: `25/12` headings,
 
 ## Home
 
-`MonthBody` (client) holds the picked day and filters the day list with it. The server renders the totals, the breakdown and the empty state and passes them in. The calendar always shows; the barcodes, the month-name button and the separate calendar view were removed at the user's request (2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
+`MonthBody` (client) holds the picked day and the picked category. The category filters the calendar totals and the day list (`daysInCategory`), the day filters the list further; Spent, balance, budgets and the percentages always cover the whole month (user's choice, 2027-01-01). The server renders the totals and the empty state and passes them in. The calendar always shows; the barcodes, the month-name button and the separate calendar view were removed at the user's request (2026-12-25). Money added in Settings only raises the balance; it has no date, so there are no income or difference totals.
 
 ## Add a feature
 

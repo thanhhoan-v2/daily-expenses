@@ -47,6 +47,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Monthly budget | A line below it, only when set: "278k left of 5tr a month", or red "700k over monthly budget" |
 | Category budget | One 13px line under the category on home: "200k left of 500k", or red "50k over budget". Only categories with spending show |
 | Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
+| Categories on home | `CategoryBreakdown`: `ToggleGroup` with `variant="line" size="line"`, rows at least 32px tall. Tapping one inverts it and shows only that category in the calendar and the day list; tapping it again shows all. Combines with a picked day |
 | Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text |
 | Month as calendar | `MonthCalendar`, always on home (user's choice, 2026-12-25; it replaced the barcodes): `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, in its range's colour, with a key under the grid. Today has an ink border. No day is picked at first; tapping one inverts it and lists only that day, tapping it again lists the month |
 | Reload | `ReloadButton` beside the total: turns at least once, stays silent on success, toast on no connection |
@@ -79,7 +80,7 @@ Expressive, but each move says what changed. Transform, opacity and clip-path on
 | Opening / closing a form | Sheet slides up (380ms) / down (280ms) over the still home screen |
 | Settings, both ways | Swaps in place: the new paper fades in and settles from 98% to full size (280ms) while the old one fades out. No sideways slide (removed at the user's request, 2026-12-25) |
 | Opening / closing settings rows | `Collapsible`: height and opacity over 320ms with `--ease-fold` |
-| Picking a day | The day's expenses below appear (`animate-appear`) |
+| Picking a day or a category | The matching expenses below appear (`animate-appear`) |
 | Press | Buttons and tiles scale to 0.97 |
 | Suggestions, errors, new-category panel | `animate-appear` (220ms fade and 6px rise) |
 
