@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useVndDigits } from "@/hooks/use-vnd-digits";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +12,11 @@ function caretToEnd(e: { currentTarget: HTMLInputElement }) {
 
 export function AmountField({ initial, autoFocus }: { initial: number | null; autoFocus?: boolean }) {
   const { digits, display, suffix, set } = useVndDigits(initial);
+  const input = useRef<HTMLInputElement>(null);
+  // The attribute alone works once: Next.js renders the preloaded form out of sight and shows a closed one again without mounting it.
+  useEffect(() => {
+    if (autoFocus) input.current?.focus();
+  }, [autoFocus]);
   return (
     <div className="px-4 pb-6 pt-2">
       <label htmlFor="amount" className="text-sm text-muted-foreground">
@@ -18,6 +24,7 @@ export function AmountField({ initial, autoFocus }: { initial: number | null; au
       </label>
       <div className="flex h-16 items-baseline border-b-2 border-input transition-colors focus-within:border-foreground">
         <input
+          ref={input}
           id="amount"
           inputMode="numeric"
           autoComplete="off"

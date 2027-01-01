@@ -6,7 +6,7 @@ import { EditExpenseScreen } from "@/features/expenses/screens/edit-expense-scre
 export default function EditExpensePage({ params }: PageProps<"/expense/[id]">) {
   return (
     <Screen>
-      <Suspense fallback={<FormLoading />}>
+      <Suspense fallback={<FormLoading title="Edit expense" />}>
         <EditExpenseScreen params={params} />
       </Suspense>
     </Screen>

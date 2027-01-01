@@ -6,7 +6,7 @@ import { NewExpenseScreen } from "@/features/expenses/screens/new-expense-screen
 export default function NewExpensePage({ searchParams }: PageProps<"/new">) {
   return (
     <Screen>
-      <Suspense fallback={<FormLoading />}>
+      <Suspense fallback={<FormLoading title="New expense" />}>
         <NewExpenseScreen searchParams={searchParams} />
       </Suspense>
     </Screen>
