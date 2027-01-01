@@ -61,7 +61,7 @@ export function MonthCalendar({
               {total && (
                 <span
                   style={spendStyle(spendColor(total, ranges))}
-                  className={cn("tnum self-end font-semibold tracking-tighter", day !== picked && "text-spend")}
+                  className={cn("tnum self-end font-semibold tracking-tighter group-data-new-month/receipt:animate-fade", day !== picked && "text-spend")}
                 >
                   {formatCompactVnd(total)}
                 </span>

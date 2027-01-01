@@ -27,20 +27,26 @@ export function Leader({ className }: { className?: string }) {
 
 const LOADING_ROWS = ["w-28", "w-20", "w-36"];
 
+export function LoadingRows({ count }: { count: number }) {
+  return (
+    <div aria-hidden>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex h-12 items-center">
+          <Skeleton className={cn("h-3.5 animate-none", LOADING_ROWS[i % LOADING_ROWS.length])} />
+          <Leader className="translate-y-1.5 self-center" />
+          <Skeleton className="h-3.5 w-16 animate-none" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ReceiptLoading({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label}>
       <Receipt slotLight>
         <ReceiptPaper>
-          <div aria-hidden>
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="flex h-12 items-center">
-                <Skeleton className={cn("h-3.5 animate-none", LOADING_ROWS[i % LOADING_ROWS.length])} />
-                <Leader className="translate-y-1.5 self-center" />
-                <Skeleton className="h-3.5 w-16 animate-none" />
-              </div>
-            ))}
-          </div>
+          <LoadingRows count={6} />
         </ReceiptPaper>
       </Receipt>
     </div>

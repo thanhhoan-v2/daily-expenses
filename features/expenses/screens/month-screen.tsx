@@ -3,10 +3,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import { formatMonth } from "@/lib/dates";
-import { MoneyLines } from "../components/money-lines";
 import { MonthBody } from "../components/month-body";
-import { MonthReceipt, MonthTotal } from "../components/month-receipt";
-import { ReloadButton } from "../components/reload-button";
+import { MonthReceipt } from "../components/month-receipt";
 import { getMonthExpenses, getPlanned, getShownMonth, getSpendRanges } from "../data";
 import { getMonthVersion } from "../version";
 import { balanceStatus, budgetStatus, groupByDay, sum, totalsByCategory } from "../summary";
@@ -40,18 +38,9 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
         byId={byId}
         ranges={ranges}
         version={version}
-        totals={
-          <>
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-sm text-muted-foreground">Spent</p>
-                <MonthTotal total={total} />
-              </div>
-              <ReloadButton month={month} version={version} />
-            </div>
-            <MoneyLines balance={balanceStatus(balance, planned)} budget={budgetStatus(total, budget)} />
-          </>
-        }
+        total={total}
+        balance={balanceStatus(balance, planned)}
+        budget={budgetStatus(total, budget)}
         categoryTotals={totalsByCategory(expenses)}
         empty={
           <Empty>

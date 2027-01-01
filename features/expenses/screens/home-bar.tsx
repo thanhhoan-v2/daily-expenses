@@ -3,6 +3,6 @@ import { getShownMonth } from "../data";
 
 export async function HomeBar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { m } = await searchParams;
-  const { month, canGoNext } = await getShownMonth(m);
-  return <AddExpenseBar month={month} canGoNext={canGoNext} />;
+  const { month, thisMonth, lastMonth } = await getShownMonth(m);
+  return <AddExpenseBar months={{ month, thisMonth, lastMonth }} />;
 }

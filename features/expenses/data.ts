@@ -76,13 +76,13 @@ export async function getPlanned(today: Ymd): Promise<{ amount: number; spentOn:
 
 export const getLastMonth = async (today: Ymd): Promise<Ym> => lastMonth(today, await getPlanned(today));
 
-export async function getShownMonth(m: string | string[] | undefined): Promise<{ month: Ym; thisMonth: Ym; today: Ymd; canGoNext: boolean }> {
+export async function getShownMonth(m: string | string[] | undefined): Promise<{ month: Ym; thisMonth: Ym; today: Ymd; lastMonth: Ym }> {
   const today = await getToday();
   const thisMonth = monthOf(today);
-  const last = await getLastMonth(today);
+  const lastMonth = await getLastMonth(today);
   const requested = parseMonth(m);
-  const month = requested && requested <= last ? requested : thisMonth;
-  return { month, thisMonth, today, canGoNext: month < last };
+  const month = requested && requested <= lastMonth ? requested : thisMonth;
+  return { month, thisMonth, today, lastMonth };
 }
 
 export async function getExpense(id: string): Promise<Expense | null> {

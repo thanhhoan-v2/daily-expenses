@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatVnd } from "@/lib/money";
 import type { BalanceStatus, BudgetStatus } from "../summary";
 
-export function MoneyLines({ balance, budget }: { balance: BalanceStatus | null; budget: BudgetStatus | null }) {
+/** `loading` hides only the budget line: the balance is the same in every month. */
+export function MoneyLines({ balance, budget, loading }: { balance: BalanceStatus | null; budget: BudgetStatus | null; loading: boolean }) {
   if (!balance && !budget) return null;
   return (
     <div className="tnum pt-1 text-sm text-muted-foreground">
@@ -23,7 +25,11 @@ export function MoneyLines({ balance, budget }: { balance: BalanceStatus | null;
           </p>
         ))}
       {budget &&
-        (budget.over ? (
+        (loading ? (
+          <div className="flex h-5 items-center">
+            <Skeleton className="h-3.5 w-48 animate-none" />
+          </div>
+        ) : budget.over ? (
           <Short>{formatVnd(-budget.remaining)} over monthly budget</Short>
         ) : (
           <p>

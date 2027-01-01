@@ -107,6 +107,8 @@
   --animate-blink: blink 800ms ease-in-out infinite alternate;
   --animate-appear: appear 240ms var(--ease-out) both;
   --animate-fade: fade 200ms var(--ease-out) both;
+  /* Waits, so a month already on the phone opens without a flash of loading shapes. */
+  --animate-fade-late: fade 200ms var(--ease-out) 120ms both;
 
   @keyframes fade {
     from {

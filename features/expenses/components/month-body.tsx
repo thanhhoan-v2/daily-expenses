@@ -1,17 +1,22 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ReceiptRule } from "@/components/receipt";
+import { LoadingRows, ReceiptRule } from "@/components/receipt";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Category } from "@/features/categories/types";
-import { formatDay, type Ym, type Ymd } from "@/lib/dates";
+import { formatDay, formatMonth, type Ym, type Ymd } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useAutoReload } from "@/hooks/use-reload";
-import { daysInCategory, type CategoryTotal, type DayGroup, type SpendRange } from "../summary";
+import { daysInCategory, type BalanceStatus, type BudgetStatus, type CategoryTotal, type DayGroup, type SpendRange } from "../summary";
 import { versionUrl } from "../version-url";
 import { CategoryBreakdown } from "./category-breakdown";
 import { DayList } from "./day-list";
+import { MoneyLines } from "./money-lines";
 import { MonthCalendar } from "./month-calendar";
 import { MonthHeader } from "./month-header";
+import { useOpeningMonth } from "./month-nav";
+import { MonthTotal } from "./month-receipt";
+import { ReloadButton } from "./reload-button";
 
 export function MonthBody({
   month,
@@ -20,7 +25,9 @@ export function MonthBody({
   byId,
   ranges,
   version,
-  totals,
+  total,
+  balance,
+  budget,
   categoryTotals,
   empty,
 }: {
@@ -30,10 +37,13 @@ export function MonthBody({
   byId: Map<string, Category>;
   ranges: SpendRange[];
   version: string;
-  totals: ReactNode;
+  total: number;
+  balance: BalanceStatus | null;
+  budget: BudgetStatus | null;
   categoryTotals: CategoryTotal[];
   empty: ReactNode;
 }) {
+  const opening = useOpeningMonth(month);
   useAutoReload(versionUrl(month), version);
   const [picked, setPicked] = useState<Ymd | null>(null);
   const [entering, setEntering] = useState(false);
@@ -55,17 +65,42 @@ export function MonthBody({
 
   return (
     <>
-      <MonthHeader month={month} />
+      <MonthHeader month={opening ?? month} />
       <div className="-mx-4 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4">
         <section aria-label="Month summary" className="shrink-0 pt-3">
-          {totals}
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm text-muted-foreground">Spent</p>
+              {opening ? (
+                <div className="flex h-10 animate-fade-late items-center">
+                  <Skeleton className="h-7 w-32 animate-none" />
+                </div>
+              ) : (
+                <MonthTotal total={total} />
+              )}
+            </div>
+            <ReloadButton month={month} version={version} />
+          </div>
+          <MoneyLines balance={balance} budget={budget} loading={opening !== null} />
           <div className="pt-4">
-            <MonthCalendar month={month} days={categoryDays} today={today} ranges={ranges} picked={picked} onPick={pick} />
+            <MonthCalendar
+              month={opening ?? month}
+              days={opening ? [] : categoryDays}
+              today={today}
+              ranges={ranges}
+              picked={opening ? null : picked}
+              onPick={pick}
+            />
           </div>
           <ReceiptRule tone="blue" className="mb-0 mt-3" />
         </section>
 
-        <div className="-mx-4 flex min-h-40 flex-col overflow-y-auto roomy:min-h-54 roomy:overflow-visible">
+        {opening && (
+          <div role="status" aria-label={`Loading ${formatMonth(opening)}`} className="min-h-40 shrink-0 animate-fade-late pt-3 roomy:min-h-54">
+            <LoadingRows count={4} />
+          </div>
+        )}
+        <div hidden={opening !== null} className="-mx-4 flex min-h-40 flex-col overflow-y-auto roomy:min-h-54 roomy:overflow-visible group-data-new-month/receipt:animate-fade [&[hidden]]:hidden">
           {categoryTotals.length > 0 && (
             <div className="shrink-0 px-4 pt-3">
               <CategoryBreakdown totals={categoryTotals} byId={byId} picked={categoryId} onPick={pickCategory} />
