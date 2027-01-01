@@ -19,7 +19,9 @@ import { settled } from "@/lib/settled";
 import { deleteExpenseAction, saveExpenseAction } from "../actions";
 import { parseNewExpense } from "../input";
 import type { NoteSuggestions } from "../suggestions";
+import type { Expense } from "../types";
 import { AmountField } from "./amount-field";
+import { offerUndo } from "./offer-undo";
 
 export type ExpenseFormValues = { id?: string; amount: number | null; categoryId: string | null; spentOn: Ymd; note: string };
 
@@ -27,11 +29,13 @@ export function ExpenseForm({
   categories,
   suggestions,
   initial,
+  saved,
   backHref,
 }: {
   categories: Category[];
   suggestions: NoteSuggestions;
   initial: ExpenseFormValues;
+  saved?: Expense;
   backHref: string;
 }) {
   const newId = useRef<string | null>(null);
@@ -115,7 +119,7 @@ export function ExpenseForm({
           <FieldLabel htmlFor="spentOn">Date</FieldLabel>
           <Input id="spentOn" type="date" name="spentOn" defaultValue={initial.spentOn} required />
         </Field>
-        {initial.id && (
+        {saved && (
           <Field orientation="horizontal" className="justify-center">
             <ConfirmButton
               label="Delete expense"
@@ -124,9 +128,14 @@ export function ExpenseForm({
               onConfirm={() =>
                 startDelete(async () => {
                   addTransitionType("sheet-close");
-                  // Success redirects; only a failure comes back.
-                  const res = await settled(deleteExpenseAction(initial.id!, initial.spentOn.slice(0, 7)));
-                  setDeleteError(res.error);
+                  try {
+                    const res = await settled(deleteExpenseAction(saved.id, saved.spentOn.slice(0, 7)));
+                    setDeleteError(res.error);
+                  } catch (redirect) {
+                    // Only a delete that worked throws: its redirect, which Next.js must still see.
+                    offerUndo(saved);
+                    throw redirect;
+                  }
                 })
               }
             />

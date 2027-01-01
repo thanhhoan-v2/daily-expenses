@@ -20,6 +20,7 @@ export async function EditExpenseScreen({ params }: { params: Promise<{ id: stri
     <ExpenseForm
       categories={choices}
       suggestions={suggestions}
+      saved={expense}
       backHref={monthUrl(monthOf(expense.spentOn), monthOf(todayIn(appTimeZone())))}
       initial={{ id: expense.id, amount: expense.amount, categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "" }}
     />

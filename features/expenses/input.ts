@@ -3,6 +3,7 @@ import { isUuid } from "@/lib/ids";
 import { parseVnd } from "@/lib/money";
 import { fail, ok, type Result } from "@/lib/result";
 import type { SpendRange } from "./summary";
+import type { Expense } from "./types";
 
 export type ExpenseInput = { amount: number; categoryId: string; spentOn: Ymd; note: string | null };
 
@@ -30,6 +31,12 @@ export function parseNewExpense(raw: RawExpense, today: Ymd): Result<ExpenseInpu
   const note = parseNote(raw.note ?? "");
   if (!note.ok) return note;
   return ok({ amount: amount.data, categoryId: raw.categoryId, spentOn: spentOn.data, note: note.data });
+}
+
+export function parseRestoredExpense(raw: Expense): Result<Expense> {
+  if (!isUuid(raw.id) || !isYmd(raw.spentOn) || Number.isNaN(Date.parse(raw.createdAt))) return fail("This expense can't be restored. Add it again.");
+  const expense = parseNewExpense({ ...raw, amount: String(raw.amount) }, raw.spentOn);
+  return expense.ok ? ok({ id: raw.id, createdAt: raw.createdAt, ...expense.data }) : expense;
 }
 
 /** A change to an expense: only the fields given are applied. An empty note clears it. */

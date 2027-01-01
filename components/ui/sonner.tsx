@@ -42,6 +42,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         style: { width: "fit-content", maxWidth: "calc(100% - 32px)", marginInline: "auto", padding: "10px 14px" },
         classNames: {
           toast: "cn-toast",
+          // Sonner draws it 24px tall; the margins take back the height so the toast stays a small pill.
+          actionButton: "-my-2.5! -mr-3.5! h-11! px-4! text-sm! font-semibold!",
         },
       }}
       {...props}

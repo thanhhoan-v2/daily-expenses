@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExpenseChange, parseNewExpense, parseMonthEdit, parseSpendRanges } from "./input";
+import { parseExpenseChange, parseNewExpense, parseMonthEdit, parseRestoredExpense, parseSpendRanges } from "./input";
 
 const CAT = "5e7aa258-05a7-4487-98fc-6f9afb1e7109";
 const today = "2026-12-12";
@@ -32,6 +32,24 @@ describe("parseNewExpense", () => {
   it("rejects an impossible date and a long note", () => {
     expect(parseNewExpense({ amount: "1000", categoryId: CAT, spentOn: "2026-02-30" }, today).ok).toBe(false);
     expect(parseNewExpense({ amount: "1000", categoryId: CAT, note: "x".repeat(201) }, today).ok).toBe(false);
+  });
+});
+
+describe("parseRestoredExpense", () => {
+  const deleted = { id: "10000000-0000-4000-8000-000000000001", amount: 45, categoryId: CAT, spentOn: "2026-12-10", note: "phở bò", createdAt: "2026-12-10T05:00:00.123456+00:00" };
+
+  it("keeps the id, the date and the exact time it was logged", () => {
+    expect(parseRestoredExpense(deleted)).toEqual({ ok: true, data: deleted });
+    expect(parseRestoredExpense({ ...deleted, note: null })).toEqual({ ok: true, data: { ...deleted, note: null } });
+  });
+
+  it.each([
+    ["an id that is not one", { id: "x" }],
+    ["a time that is not one", { createdAt: "yesterday" }],
+    ["no date, instead of using today", { spentOn: "" }],
+    ["an amount of 0", { amount: 0 }],
+  ])("refuses %s", (_, wrong) => {
+    expect(parseRestoredExpense({ ...deleted, ...wrong }).ok).toBe(false);
   });
 });
 

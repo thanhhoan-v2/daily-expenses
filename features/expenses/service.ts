@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { isUuid } from "@/lib/ids";
 import { fail, NETWORK_ERROR, ok, type Result } from "@/lib/result";
 import { EXPENSE_COLS, EXPENSES_TAG, SPEND_RANGES_TAG, toExpense } from "./data";
-import { parseExpenseChange, parseMonthEdit, parseNewExpense, parseSpendRanges, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
+import { parseExpenseChange, parseMonthEdit, parseNewExpense, parseRestoredExpense, parseSpendRanges, type ExpenseInput, type RawExpense, type RawMonthEdit } from "./input";
 import type { Expense } from "./types";
 
 const GONE = "This expense no longer exists.";
@@ -56,6 +56,17 @@ export async function deleteExpense(id: string): Promise<Result<Expense>> {
   if (data.length === 0) return fail(GONE, 404);
   changed();
   return ok(toExpense(data[0]));
+}
+
+/** Undoes a delete. Leaves the expense alone if it is already back. */
+export async function restoreExpense(raw: Expense): Promise<Result<null>> {
+  const expense = parseRestoredExpense(raw);
+  if (!expense.ok) return expense;
+  const { id, createdAt, ...fields } = expense.data;
+  const { error } = await db().from("expenses").upsert({ id, created_at: createdAt, ...toRow(fields) }, { ignoreDuplicates: true });
+  if (error) return dbFail("restoreExpense", error);
+  changed();
+  return ok(null);
 }
 
 /** Saves before deleting: if the delete fails nothing is lost, and saving again finishes the job. */

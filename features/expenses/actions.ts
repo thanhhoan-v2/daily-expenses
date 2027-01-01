@@ -8,7 +8,8 @@ import { field } from "@/lib/form-data";
 import type { FormState } from "@/lib/result";
 import type { RawMonthEdit } from "./input";
 import { monthUrl } from "./month-url";
-import { createExpense, deleteExpense, saveMonthEdit, setSpendRanges, updateExpense } from "./service";
+import type { Expense } from "./types";
+import { createExpense, deleteExpense, restoreExpense, saveMonthEdit, setSpendRanges, updateExpense } from "./service";
 
 // This month goes to the plain "/", the address home already has, so leaving a form does not download it under a second one.
 function backTo(month: Ym | null): never {
@@ -31,6 +32,14 @@ export async function deleteExpenseAction(id: string, month: string): Promise<Fo
   if (!res.ok) return { error: res.error };
   revalidatePath("/");
   backTo(parseMonth(month));
+}
+
+export async function restoreExpenseAction(expense: Expense): Promise<FormState> {
+  const res = await restoreExpense(expense);
+  if (!res.ok) return { error: res.error };
+  revalidatePath("/");
+  refresh();
+  return { error: null };
 }
 
 export async function saveMonthEditAction(edit: RawMonthEdit, month: string): Promise<FormState> {
