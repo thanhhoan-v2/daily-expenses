@@ -41,17 +41,20 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Name ..... value | `Leader` between the two, inside an `items-baseline` flex row |
 | Section break | `ReceiptRule tone="blue"` or `"amber"`, one tone per kind of section |
 | Main action | `Button size="lg"` full width in a bar fixed to the bottom (48px) |
+| Other buttons | The default size, 44px |
 | Header action | `Button variant="ghost" size="icon-lg"` (44px, round) |
 | Submit | `SubmitButton pending={...}` (spinner included) |
 | Money left | `MoneyLines` under "Spent": "You have 24tr855", red below zero. Always the current amount, whichever month is open; an expense dated later comes off on its date. While any is planned, a second line says what is left once all are paid: "7tr9 after planned expenses" |
 | Monthly budget | A line below it, only when set: "278k left of 5tr a month", or red "700k over monthly budget" |
 | Category budget | One 13px line under the category on home: "200k left of 500k", or red "50k over budget". Only categories with spending show |
-| Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px) or `size="icon-tile"` (icons, 44px). Selected = inverted |
+| Pick one of a set | `ToggleGroup type="single" variant="tile"` with `size="tile"` (categories, 72px, names on up to two lines) or `size="icon-tile"` (icons, 44px). Selected = inverted |
 | Categories on home | `CategoryBreakdown`: `ToggleGroup` with `variant="line" size="line"`, rows at least 32px tall. Tapping one inverts it and shows only that category in the calendar and the day list; tapping it again shows all. Combines with a picked day |
-| Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text |
-| Month as calendar | `MonthCalendar`, always on home (user's choice, 2026-12-25; it replaced the barcodes): `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, in its range's colour, with a key under the grid. Today has an ink border. No day is picked at first; tapping one inverts it and lists only that day, tapping it again lists the month |
+| Text, date, money input | `Field` + `FieldLabel` + `Input` / `InputGroup`. Money fields take thousands, right-aligned against a "k" addon. 40px tall, 16px text, an outline on the paper in light and dark, never a grey fill |
+| Past notes | One row under Note that is always there and scrolls sideways, with a hint until a category is picked, so picking one never moves the tiles |
+| Section title in Settings | 16px semibold, for a heading and for a label that heads its section |
+| Month as calendar | `MonthCalendar`, always on home (user's choice, 2026-12-25; it replaced the barcodes): `ToggleGroup` with `size="day"`, Monday first. Day total rounded with `formatCompactVnd`, in its range's colour, with a key under the grid. Only days with spending have a box, so the amounts stand out; an empty day is just its number and can still be tapped. Today has an ink border. No day is picked at first; tapping one inverts it and lists only that day, tapping it again lists the month |
 | Reload | `ReloadButton` beside the total: turns at least once, stays silent on success, toast on no connection |
-| Month as text | `Textarea` filling the screen, a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
+| Month as text | `Textarea` straight on the paper without a frame (the caret shows the focus), a row of category buttons that set the caret's line, a one-line summary ("2 added, 1 deleted"), and a save button that turns red and needs a second tap when anything is deleted |
 | Expandable row | `Collapsible` with an `Item` trigger, dashed dividers |
 | Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |
 | Confirmation | `ConfirmButton` (tap twice) instead of a dialog |
@@ -68,7 +71,7 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 - Inputs at 16px or iOS zooms in; never disable zoom.
 - `viewport-fit=cover`; pad with `env(safe-area-inset-*)` (`pt-safe`, `Receipt`, bottom bars).
 - `100dvh` for full-height screens.
-- Home does not scroll: header, totals, calendar and categories stay put and only the day list scrolls (user's choice, 2026-12-25). To leave the list room, day cells are 40px tall (36px in a six-week month) and the categories take at most 11dvh, then scroll inside themselves, with `scroll-fade` on the edge that has more. The list keeps a minimum height; when it does not fit, the part above scrolls up under the header. Under 52rem of height (`roomy:` variant) the categories scroll with the day list. The month arrows sit on both sides of Add expense, not in the header; an arrow with nowhere to go is disabled, so the row keeps its shape. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
+- Home does not scroll: header, totals, calendar and categories stay put and only the day list scrolls (user's choice, 2026-12-25). To leave the list room, day cells are 40px tall (36px in a six-week month) and the categories take at most 11dvh, then scroll inside themselves. They and the day list have `scroll-fade` on the edge that has more; it uses the animation property, so an entrance animation goes on an inner element. Day titles leave the year out, the month title has it. The list keeps a minimum height; when it does not fit, the part above scrolls up under the header. Under 52rem of height (`roomy:` variant) the categories scroll with the day list. The month arrows sit on both sides of Add expense, not in the header; an arrow with nowhere to go is disabled, so the row keeps its shape. Under 32rem of height (`tall:` variant, a phone on its side) the page scrolls instead.
 - No tap highlight; hover styles only on hover devices (Tailwind v4 default).
 - `theme-color` per scheme in `app/layout.tsx` matches `background`.
 
