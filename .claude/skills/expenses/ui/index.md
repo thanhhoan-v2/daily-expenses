@@ -17,6 +17,8 @@ Design system: `docs/design-system.md` is the source of truth for tokens and rul
 
 Receipt, picked over Banknotes and a tear-off Calendar, in black and white (the prototype was blue). Expressive motion, but the bill never slides or scrolls down (removed at the user's request, 2026-12-25). Later the same day they asked for coloured section rules and for the toast to take less space on a phone. Vitest for logic, no Playwright.
 
+Register for home (user's choice from Marked up, Patterns and Register, 2027-01-01): the display and keypad of Register, the pen circle and highlighter of Marked up. `Button` and `Toggle` shrink any svg inside them to 16px unless its class contains `size-`; a stroke with `pathLength` and `vector-effect` at once draws its dashes wrong.
+
 ## Motion gotchas (verified 2026-12-25)
 
 - Full motion always plays, even with Reduce Motion on (user's choice, 2026-12-25; their Mac has it on). After adding an animation or a UI library, emulate `prefersReducedMotion: "reduce"` and check that nothing is cut.
