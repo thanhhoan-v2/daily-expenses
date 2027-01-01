@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { addTransitionType, useState, useTransition } from "react";
+import { addTransitionType, useEffect, useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PageHeader } from "@/components/page-header";
@@ -14,7 +14,10 @@ import { CategoryPicker } from "@/features/categories/components/category-picker
 import type { Category } from "@/features/categories/types";
 import { useFormAction } from "@/hooks/use-form-action";
 import type { Ymd } from "@/lib/dates";
+import { field } from "@/lib/form-data";
+import { settled } from "@/lib/settled";
 import { deleteExpenseAction, saveExpenseAction } from "../actions";
+import { parseNewExpense } from "../input";
 import type { NoteSuggestions } from "../suggestions";
 import { AmountField } from "./amount-field";
 
@@ -31,7 +34,25 @@ export function ExpenseForm({
   initial: ExpenseFormValues;
   backHref: string;
 }) {
-  const { error: saveError, pending: saving, onSubmit } = useFormAction(saveExpenseAction, { move: "sheet-close" });
+  const newId = useRef<string | null>(null);
+  // A closed form is kept with what was typed. Its id must not be: saved again later it would overwrite the expense it made.
+  useEffect(
+    () => () => {
+      newId.current = null;
+    },
+    [],
+  );
+  const { error: saveError, pending: saving, onSubmit } = useFormAction(saveExpenseAction, {
+    move: "sheet-close",
+    before: (fd) => {
+      const raw = { amount: field(fd, "amount"), categoryId: field(fd, "categoryId"), spentOn: field(fd, "spentOn"), note: field(fd, "note") };
+      const input = parseNewExpense(raw, initial.spentOn);
+      if (!input.ok) return input.error;
+      // One id for every try of the same expense, so a save sent twice is stored once.
+      if (!initial.id) fd.set("newId", (newId.current ??= crypto.randomUUID()));
+      return null;
+    },
+  });
   const [deleting, startDelete] = useTransition();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(initial.categoryId);
@@ -104,7 +125,7 @@ export function ExpenseForm({
                 startDelete(async () => {
                   addTransitionType("sheet-close");
                   // Success redirects; only a failure comes back.
-                  const res = await deleteExpenseAction(initial.id!, initial.spentOn.slice(0, 7));
+                  const res = await settled(deleteExpenseAction(initial.id!, initial.spentOn.slice(0, 7)));
                   setDeleteError(res.error);
                 })
               }

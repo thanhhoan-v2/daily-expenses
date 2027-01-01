@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { spentBy } from "@/features/expenses/summary";
-import { balanceOf, moneyInAfter, parseBalanceChange, parseBudget } from "./input";
+import { balanceOf, moneyInAfter, parseBalanceChange, addStep, parseBudget } from "./input";
 
 describe("parseBudget", () => {
   it("reads an amount, and an empty one as no budget", () => {
@@ -31,6 +31,26 @@ describe("parseBalanceChange", () => {
 
   it.each(["abc", "9999999999999"])("refuses setting %j", (amount) => {
     expect(parseBalanceChange({ kind: "set", amount }).ok).toBe(false);
+  });
+});
+
+describe("addStep", () => {
+  it("adds when nothing changed since the form was shown", () => {
+    expect(addStep(15000, "17000", 17000)).toBe("add");
+  });
+
+  it("does not add again when the first try went through", () => {
+    expect(addStep(15000, "17000", 32000)).toBe("done");
+  });
+
+  it("stops when the money was changed somewhere else, or switched off", () => {
+    expect(addStep(15000, "17000", 20000)).toBe("changed");
+    expect(addStep(15000, "17000", null)).toBe("changed");
+  });
+
+  it("stops when the form did not say what it showed", () => {
+    expect(addStep(15000, "", 17000)).toBe("changed");
+    expect(addStep(15000, "abc", 17000)).toBe("changed");
   });
 });
 

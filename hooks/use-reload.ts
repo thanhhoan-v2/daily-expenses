@@ -21,7 +21,6 @@ async function fetchVersion(url: string, have: string): Promise<string | null> {
 /**
  * Reloads the screen when the version on the server is no longer the one shown: every 5 seconds while the app is in use,
  * and at once on coming back to it. Pauses when hidden or untouched for 2 minutes.
- * Asking first matters offline too: router.refresh() without a connection leaves the app for the browser's error page.
  */
 export function useAutoReload(url: string, version: string) {
   const router = useRouter();

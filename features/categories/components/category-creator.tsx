@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { settled } from "@/lib/settled";
 import { createCategoryInline } from "../actions";
 import { DEFAULT_ICON, type IconKey } from "../icons";
 import type { Category } from "../types";
@@ -22,7 +23,7 @@ export function CategoryCreator({ onCreated, onCancel }: { onCreated: (c: Catego
 
   const create = () =>
     startTransition(async () => {
-      const res = await createCategoryInline(name, icon);
+      const res = await settled(createCategoryInline(name, icon));
       if (res.error !== null) return setError(res.error);
       setError(null);
       setName("");

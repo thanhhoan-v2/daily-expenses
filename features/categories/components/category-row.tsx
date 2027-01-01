@@ -11,6 +11,7 @@ import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { useFormAction } from "@/hooks/use-form-action";
 import { formatVnd } from "@/lib/money";
+import { settled } from "@/lib/settled";
 import { archiveCategoryAction, setDefaultCategoryAction, updateCategoryAction } from "../actions";
 import type { IconKey } from "../icons";
 import type { Category } from "../types";
@@ -33,14 +34,14 @@ export function CategoryRow({ category, isDefault }: { category: Category; isDef
 
   const toggleDefault = () =>
     startDefault(async () => {
-      const res = await setDefaultCategoryAction(isDefault ? null : category.id);
+      const res = await settled(setDefaultCategoryAction(isDefault ? null : category.id));
       setDefaultError(res.error);
       if (!res.error) toast.success(isDefault ? "Default category turned off" : `${category.name} is now the default`);
     });
 
   const remove = () =>
     startRemove(async () => {
-      const res = await archiveCategoryAction(category.id);
+      const res = await settled(archiveCategoryAction(category.id));
       setRemoveError(res.error);
       if (!res.error) toast.success(`Removed ${category.name}`);
     });

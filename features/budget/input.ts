@@ -22,6 +22,13 @@ export function parseBalanceChange(raw: { kind: string; amount: string }): Resul
 /** `moneyIn` is all the money ever put in, `spent` every expense dated up to today. */
 export const balanceOf = (moneyIn: number | null, spent: number): number | null => (moneyIn === null ? null : moneyIn - spent);
 
+/** `shown` is the `moneyIn` the form was opened with. An add can arrive twice: Next.js sends it again after a lost connection. */
+export function addStep(amount: number, shown: string, moneyIn: number | null): "add" | "done" | "changed" {
+  if (!/^-?\d+$/.test(shown) || moneyIn === null) return "changed";
+  if (moneyIn === Number(shown)) return "add";
+  return moneyIn === Number(shown) + amount ? "done" : "changed";
+}
+
 export function moneyInAfter(change: BalanceChange, moneyIn: number | null, spent: number): number | null {
   if (change.kind === "add") return (moneyIn ?? spent) + change.amount;
   return change.balance === null ? null : change.balance + spent;

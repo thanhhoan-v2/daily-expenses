@@ -10,10 +10,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CategoryIcon } from "@/features/categories/components/category-icon";
-import { formatMonth } from "@/lib/dates";
+import { formatMonth, monthOf } from "@/lib/dates";
+import { settled } from "@/lib/settled";
 import { cn } from "@/lib/utils";
 import { saveMonthEditAction } from "../actions";
 import type { ExpenseInput } from "../input";
+import { monthUrl } from "../month-url";
 import { defaultCategory, readMonthText, setLineCategory, writeMonthText, type MonthPlan, type MonthTextContext } from "../month-text";
 
 const toRaw = (e: ExpenseInput & { id: string }) => ({ ...e, amount: String(e.amount) });
@@ -83,7 +85,7 @@ export function MonthTextForm({ context }: { context: MonthTextContext }) {
     startSave(async () => {
       addTransitionType("sheet-close");
       // Success redirects; only a failure comes back.
-      const res = await saveMonthEditAction({ save, remove: removed }, month);
+      const res = await settled(saveMonthEditAction({ save, remove: removed }, month));
       setError(res.error);
       setArmed(false);
     });
@@ -96,7 +98,7 @@ export function MonthTextForm({ context }: { context: MonthTextContext }) {
           title={formatMonth(month)}
           leading={
             <Button asChild variant="ghost" size="icon-lg">
-              <Link href={`/?m=${month}`} transitionTypes={["sheet-close"]} aria-label="Close">
+              <Link href={monthUrl(month, monthOf(context.today))} transitionTypes={["sheet-close"]} aria-label="Close">
                 <X />
               </Link>
             </Button>

@@ -25,10 +25,14 @@ function dbFail(where: string, error: { code?: string; message: string }) {
   return error.code === "23503" ? fail("That category no longer exists. Pick another.") : fail(NETWORK_ERROR, 500);
 }
 
-export async function createExpense(raw: RawExpense, today: Ymd): Promise<Result<Expense>> {
+/** With an `id` (made in the browser) sending the same expense again saves it once. */
+export async function createExpense(raw: RawExpense, today: Ymd, id?: string): Promise<Result<Expense>> {
   const input = parseNewExpense(raw, today);
   if (!input.ok) return input;
-  const { data, error } = await db().from("expenses").insert(toRow(input.data)).select(EXPENSE_COLS).single();
+  if (id !== undefined && !isUuid(id)) return fail("Reload the page and try again.");
+  const row = toRow(input.data);
+  const write = id ? db().from("expenses").upsert({ id, ...row }) : db().from("expenses").insert(row);
+  const { data, error } = await write.select(EXPENSE_COLS).single();
   if (error) return dbFail("createExpense", error);
   changed();
   return ok(toExpense(data));

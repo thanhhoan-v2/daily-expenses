@@ -17,5 +17,5 @@ export async function saveBudgetAction(fd: FormData): Promise<FormState> {
 }
 
 export async function changeBalanceAction(fd: FormData): Promise<FormState> {
-  return finish(await changeBalance({ kind: field(fd, "kind"), amount: field(fd, "amount") }));
+  return finish(await changeBalance({ kind: field(fd, "kind"), amount: field(fd, "amount"), shown: field(fd, "shown") }));
 }

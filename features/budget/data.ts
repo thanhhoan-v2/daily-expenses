@@ -28,6 +28,8 @@ async function getMoney() {
 
 export const getBudget = async (): Promise<number | null> => (await getMoney()).monthlyBudget;
 
+export const getMoneyIn = async (): Promise<number | null> => (await getMoney()).moneyIn;
+
 export async function getBalance(): Promise<number | null> {
   const [{ moneyIn }, spent] = await Promise.all([getMoney(), getSpentBy(await getToday())]);
   return balanceOf(moneyIn, spent);

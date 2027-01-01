@@ -13,7 +13,7 @@ import { changeBalanceAction } from "../actions";
 import type { BalanceChange } from "../types";
 import { MoneyInput } from "./money-input";
 
-export function BalanceForm({ balance }: { balance: number | null }) {
+export function BalanceForm({ balance, moneyIn }: { balance: number | null; moneyIn: number | null }) {
   const [picked, setPicked] = useState<BalanceChange["kind"]>("add");
   const kind = balance === null ? "set" : picked;
   const { digits, display, suffix, set } = useVndDigits(null, { allowZero: true });
@@ -61,6 +61,7 @@ export function BalanceForm({ balance }: { balance: number | null }) {
           )}
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="amount" value={digits} />
+          <input type="hidden" name="shown" value={moneyIn ?? ""} />
           <MoneyInput
             id="balance"
             placeholder={kind === "add" ? "Amount to add" : "Not tracked"}
