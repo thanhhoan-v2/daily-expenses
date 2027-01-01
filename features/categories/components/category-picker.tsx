@@ -42,7 +42,7 @@ export function CategoryPicker({
           {choices.map((c) => (
             <ToggleGroupItem key={c.id} value={c.id} aria-label={c.name}>
               <CategoryIcon icon={c.icon} />
-              <span className="w-full truncate">{c.name}</span>
+              <span className="line-clamp-2 w-full break-words whitespace-normal">{c.name}</span>
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

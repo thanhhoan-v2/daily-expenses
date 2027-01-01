@@ -54,6 +54,7 @@ export function MonthCalendar({
               style={i === 0 ? { gridColumnStart: grid.blanks + 1 } : undefined}
               className={cn(
                 sixWeeks && "h-9",
+                !total && "not-data-[state=on]:border-transparent",
                 day === today && "border-foreground",
               )}
             >

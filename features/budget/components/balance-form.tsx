@@ -36,7 +36,7 @@ export function BalanceForm({ balance, moneyIn }: { balance: number | null; mone
       <FieldGroup>
         <Field data-invalid={error ? true : undefined}>
           <div className="flex items-baseline justify-between gap-2">
-            <FieldLabel id="balance-label" htmlFor="balance">
+            <FieldLabel id="balance-label" htmlFor="balance" className="text-base font-semibold">
               Money you have
             </FieldLabel>
             {balance !== null && (
@@ -55,8 +55,8 @@ export function BalanceForm({ balance, moneyIn }: { balance: number | null; mone
               aria-labelledby="balance-label"
               className="grid w-full grid-cols-2"
             >
-              <ToggleGroupItem value="add">Add money</ToggleGroupItem>
-              <ToggleGroupItem value="set">Set amount</ToggleGroupItem>
+              <ToggleGroupItem value="add">Add</ToggleGroupItem>
+              <ToggleGroupItem value="set">Set</ToggleGroupItem>
             </ToggleGroup>
           )}
           <input type="hidden" name="kind" value={kind} />

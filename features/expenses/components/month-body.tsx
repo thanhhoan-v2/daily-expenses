@@ -109,16 +109,17 @@ export function MonthBody({
           )}
           <div
             key={`${picked}-${categoryId}`}
-            onAnimationEnd={() => setEntering(false)}
-            className={cn("shrink-0 px-4 pb-6 pt-5 roomy:min-h-0 roomy:shrink roomy:overflow-y-auto roomy:pt-3", entering && "animate-appear")}
+            className="shrink-0 px-4 pb-6 pt-5 roomy:min-h-0 roomy:shrink roomy:scroll-fade roomy:scroll-fade-8 roomy:overflow-y-auto roomy:pt-3"
           >
-            {shown.length > 0 ? (
-              <DayList days={shown} byId={byId} today={today} ranges={ranges} />
-            ) : picked ? (
-              <p className="text-sm text-muted-foreground">{formatDay(picked, today)}: nothing spent{categoryId && ` on ${byId.get(categoryId)?.name ?? "Unknown"}`}</p>
-            ) : (
-              empty
-            )}
+            <div onAnimationEnd={() => setEntering(false)} className={cn(entering && "animate-appear")}>
+              {shown.length > 0 ? (
+                <DayList days={shown} byId={byId} today={today} ranges={ranges} />
+              ) : picked ? (
+                <p className="text-sm text-muted-foreground">{formatDay(picked, today, false)}: nothing spent{categoryId && ` on ${byId.get(categoryId)?.name ?? "Unknown"}`}</p>
+              ) : (
+                empty
+              )}
+            </div>
           </div>
         </div>
       </div>

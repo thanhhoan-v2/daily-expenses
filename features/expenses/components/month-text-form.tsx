@@ -123,11 +123,11 @@ export function MonthTextForm({ context }: { context: MonthTextContext }) {
           autoCorrect="off"
           autoComplete="off"
           spellCheck={false}
-          className="min-h-60 flex-1 resize-none leading-7 md:text-base"
+          className="min-h-60 flex-1 resize-none rounded-none border-0 p-0 pb-4 leading-7 focus-visible:ring-0 aria-invalid:ring-0 md:text-base"
         />
       </div>
 
-      <div className="sticky bottom-0 bg-card pb-[calc(12px+env(safe-area-inset-bottom,0px))] pt-3">
+      <div className="sticky bottom-0 border-t border-dashed bg-card pb-[calc(12px+env(safe-area-inset-bottom,0px))] pt-3">
         <div role="group" aria-label="Set the line's category" className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
           {categories
             .filter((c) => !c.archived)

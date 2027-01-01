@@ -18,7 +18,7 @@ export function BudgetForm({ budget }: { budget: number | null }) {
     <form onSubmit={onSubmit}>
       <FieldGroup>
         <Field data-invalid={error ? true : undefined}>
-          <FieldLabel htmlFor="budget">Monthly budget</FieldLabel>
+          <FieldLabel htmlFor="budget" className="text-base font-semibold">Monthly budget</FieldLabel>
           <input type="hidden" name="budget" value={digits} />
           <MoneyInput id="budget" placeholder="No budget" display={display} suffix={suffix} onType={set} invalid={error !== null} />
           <FieldDescription>The most to spend in a month. It starts over each month. Leave empty for no budget.</FieldDescription>

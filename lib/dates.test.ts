@@ -56,6 +56,10 @@ describe("formatDay", () => {
     expect(formatDay("2026-12-08", today)).toBe("Tue 8 Dec");
     expect(formatDay("2025-12-31", "2026-01-02")).toBe("Wed 31 Dec 2025");
   });
+  it("can leave the year out under a title that already has it", () => {
+    expect(formatDay("2025-12-30", "2026-01-02", false)).toBe("Tue 30 Dec");
+    expect(formatDay("2026-01-02", "2026-01-02", false)).toBe("Today");
+  });
   it("handles yesterday across a month boundary", () => {
     expect(formatDay("2026-11-30", "2026-12-01")).toBe("Yesterday");
   });

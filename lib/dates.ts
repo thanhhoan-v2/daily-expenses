@@ -47,7 +47,7 @@ export function formatMonth(ym: Ym): string {
   );
 }
 
-export function formatDay(d: Ymd, today: Ymd): string {
+export function formatDay(d: Ymd, today: Ymd, withYear = d.slice(0, 4) !== today.slice(0, 4)): string {
   if (d === today) return "Today";
   const yesterday = new Date(utc(today).getTime() - 86_400_000).toISOString().slice(0, 10);
   if (d === yesterday) return "Yesterday";
@@ -56,7 +56,7 @@ export function formatDay(d: Ymd, today: Ymd): string {
     weekday: "short",
     day: "numeric",
     month: "short",
-    ...(d.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
+    ...(withYear && { year: "numeric" }),
     timeZone: "UTC",
   }).formatToParts(utc(d));
   return parts

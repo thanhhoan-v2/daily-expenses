@@ -62,7 +62,8 @@ export function ExpenseForm({
   const [categoryId, setCategoryId] = useState(initial.categoryId);
   const [note, setNote] = useState(initial.note);
   const typed = note.trim().toLocaleLowerCase("vi");
-  const chips = (categoryId ? (suggestions[categoryId] ?? []) : []).filter((s) => s.toLocaleLowerCase("vi") !== typed);
+  const pastNotes = categoryId ? (suggestions[categoryId] ?? []) : [];
+  const chips = pastNotes.filter((s) => s.toLocaleLowerCase("vi") !== typed);
   const error = saveError ?? deleteError;
   const busy = saving || deleting;
 
@@ -97,20 +98,26 @@ export function ExpenseForm({
             autoComplete="off"
             enterKeyHint="done"
           />
-          {chips.length > 0 && (
-            <div role="group" aria-label="Suggested notes" className="flex flex-wrap gap-2">
-              {chips.map((s, i) => (
-                <Button
-                  key={s}
-                  type="button"
-                  variant="outline"
-                  onClick={() => setNote(s)}
-                  style={{ animationDelay: `${i * 35}ms` }}
-                  className="max-w-full animate-appear px-3 font-normal"
-                >
-                  <span className="truncate">{s}</span>
-                </Button>
-              ))}
+          {/* Always there, so picking a category does not push the tiles away from under the finger. */}
+          {Object.keys(suggestions).length > 0 && (
+            <div>
+              <div role="group" aria-label="Suggested notes" className="-mx-4 flex h-11 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+                {pastNotes.length === 0 && (
+                  <p className="text-sm text-muted-foreground">{categoryId ? "No past notes in this category yet" : "Pick a category to see past notes"}</p>
+                )}
+                {chips.map((s, i) => (
+                  <Button
+                    key={s}
+                    type="button"
+                    variant="outline"
+                    onClick={() => setNote(s)}
+                    style={{ animationDelay: `${i * 35}ms` }}
+                    className="max-w-64 animate-appear px-3 font-normal"
+                  >
+                    <span className="truncate">{s}</span>
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
         </Field>

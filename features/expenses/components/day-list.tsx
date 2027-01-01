@@ -25,7 +25,7 @@ export function DayList({
       {days.map((d) => (
         <section key={d.day} aria-label={formatDay(d.day, today)}>
           <div className="flex items-baseline justify-between text-base font-semibold">
-            <h2>{formatDay(d.day, today)}</h2>
+            <h2>{formatDay(d.day, today, false)}</h2>
             <span style={spendStyle(spendColor(d.total, ranges))} className="tnum text-spend">{formatVnd(d.total)}</span>
           </div>
           <ul className="mt-1">
