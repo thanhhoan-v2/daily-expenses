@@ -28,6 +28,10 @@ Reads: `screens/*.tsx` (server) call `data.ts`, then pass plain props to `compon
 
 An expense may have any date. Home opens later months up to the last one with an expense (`getLastMonth`). No migration or job is involved: `spentBy` leaves out what is dated after today. `getShownMonth` decides which month `?m=` opens, for both the month and the arrows beside Add expense (`HomeBar`). A month's total and its budget count planned expenses at once; only the balance waits for the date, with "after planned expenses" under it on home counting them all (user's choice).
 
+## Delete and undo (2027-01-01)
+
+Deleting from the form removes the row; `offerUndo` keeps the expense in the browser for 6 seconds and `restoreExpense` writes it back with its old id and `created_at`, so its place in the day and the API's "last" stay right. It never overwrites: if the expense is already back, nothing changes. A new field on expenses must be added to `parseRestoredExpense` too. Deleting in the month text or through the API has no undo. The add form does not preselect the default category (user's choice): a wrong category is easy to miss.
+
 ## Month as text (`/edit?m=YYYY-MM`)
 
 The whole month as plain text, opened from the pencil on home: `25/12` headings, then lines like `45k phở bò #Ăn uống`. `month-text.ts` (pure, tested) writes the text, reads it and works out what was added, changed or removed; `saveMonthEdit` in `service.ts` applies it.
