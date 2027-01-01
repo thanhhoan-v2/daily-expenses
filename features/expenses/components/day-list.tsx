@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/intent-link";
 import { Leader } from "@/components/receipt";
 import { CategoryIcon } from "@/features/categories/components/category-icon";
 import type { Category } from "@/features/categories/types";
@@ -44,10 +44,10 @@ export function DayList({
 function ExpenseLine({ expense, category }: { expense: Expense; category: Category | undefined }) {
   const categoryName = category?.name ?? "Unknown";
   return (
-    <Link
+    <IntentLink
       href={`/expense/${expense.id}`}
       transitionTypes={["sheet-open"]}
-      className="-mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors duration-200 active:duration-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted [&_svg]:size-[18px] [&_svg]:shrink-0"
+      className="-mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors duration-200 active:duration-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted has-[[data-pending]]:bg-muted [&_svg]:size-[18px] [&_svg]:shrink-0"
     >
       <CategoryIcon icon={category?.icon ?? "circle"} />
       <span className="min-w-0 flex-1">
@@ -58,6 +58,6 @@ function ExpenseLine({ expense, category }: { expense: Expense; category: Catego
         </span>
         {expense.note && <span className="block truncate text-[13px] text-muted-foreground">{categoryName}</span>}
       </span>
-    </Link>
+    </IntentLink>
   );
 }

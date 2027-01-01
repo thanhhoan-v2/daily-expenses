@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getCategories } from "@/features/categories/data";
+import { monthOf, todayIn } from "@/lib/dates";
+import { appTimeZone } from "@/lib/db";
 import { ExpenseForm } from "../components/expense-form";
 import { getExpense, getNoteSuggestions } from "../data";
+import { monthUrl } from "../month-url";
 
 export async function EditExpenseScreen({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +20,7 @@ export async function EditExpenseScreen({ params }: { params: Promise<{ id: stri
     <ExpenseForm
       categories={choices}
       suggestions={suggestions}
-      backHref={`/?m=${expense.spentOn.slice(0, 7)}`}
+      backHref={monthUrl(monthOf(expense.spentOn), monthOf(todayIn(appTimeZone())))}
       initial={{ id: expense.id, amount: expense.amount, categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "" }}
     />
   );

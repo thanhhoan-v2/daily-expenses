@@ -44,7 +44,7 @@ function MonthArrow({ months, step, label, children }: { months?: MonthBounds; s
       <Link
         href={url}
         // Preloading costs mobile data, so only in the direction already being browsed.
-        prefetch={lastStep === step && to !== months.thisMonth ? true : null}
+        prefetch={lastStep === step && to !== months.thisMonth}
         onNavigate={(e) => {
           e.preventDefault();
           open(to, url, step);
