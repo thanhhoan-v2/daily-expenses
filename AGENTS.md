@@ -18,9 +18,9 @@ A one-person expense log for iPhone Safari (added to the home screen). Next.js 1
 | `features/settings/` | Settings screen composing the money you have, monthly budget, day colors and categories |
 | `features/shortcuts-api/` | JSON shapes and handlers for `/api/*` (iPhone Shortcuts) |
 | `components/ui/` | shadcn components. Project-specific variants live here (button `icon-lg`, toggle `tile`, item media `tile`) |
-| `components/` | App-wide pieces that are not shadcn: `receipt.tsx` (slot, paper, rule, leader, loading), `screen.tsx` (page transitions), `page-header.tsx`, `submit-button.tsx`, `confirm-button.tsx`, `count-up.tsx`, `app-icon.tsx` |
+| `components/` | App-wide pieces that are not shadcn: `receipt.tsx` (slot, paper, rule, leader, loading), `screen.tsx` (page transitions), `page-header.tsx`, `submit-button.tsx`, `confirm-button.tsx`, `close-button.tsx` (leaves a loading sheet), `intent-link.tsx` (a link preloaded from the touch), `offline-toast.tsx`, `count-up.tsx`, `app-icon.tsx` |
 | `hooks/` | Client hooks shared across features (`use-vnd-digits.ts`, `use-form-action.ts`) |
-| `lib/` | Framework-free helpers: `money.ts`, `dates.ts`, `result.ts`, `ids.ts`, `form-data.ts`, `count-up.ts`, `utils.ts` (cn); `db.ts` is the server-only Supabase client, `today.ts` the cached "today" for preloaded screens |
+| `lib/` | Framework-free helpers: `money.ts`, `dates.ts`, `result.ts`, `ids.ts`, `form-data.ts`, `count-up.ts`, `utils.ts` (cn); `db.ts` is the server-only Supabase client, `today.ts` the cached "today" for preloaded screens, `settled.ts` turns a server action that throws into a form error |
 | `supabase/migrations/` | Schema, in order. Never edit an applied migration; add a new one |
 | `docs/design-system.md` | Tokens, components and visual rules |
 | `.claude/` | Repo skill, commands, rules and hooks (see Agent setup) |
@@ -56,7 +56,8 @@ Done means: `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` pass, an
 ## Conventions
 
 - Next.js 16 with `cacheComponents`: request data (`searchParams`, `params`, DB reads) only inside a `<Suspense>` child; call `await connection()` before `new Date()`. A screen opened by a `<Link prefetch={true}>` (the add form) uses `getToday()` from `lib/today.ts` instead: anything after `connection()` cannot be preloaded. Read `node_modules/next/dist/docs/` before using an API you are unsure of.
-- Forms submit through `hooks/use-form-action.ts` (`startTransition` + `useActionState`, not `<form action>`) so React 19 does not clear the fields when the server returns an error. Actions take `(fd)` and return `FormState`.
+- Forms submit through `hooks/use-form-action.ts` (`startTransition` + `useActionState`, not `<form action>`) so React 19 does not clear the fields when the server returns an error. Actions take `(fd)` and return `FormState`. A server action called any other way is wrapped in `settled()` (`lib/settled.ts`), or a failed request replaces the screen with Next.js's error page.
+- Links: only the add form is preloaded (`prefetch={true}`). A link to a screen opened now and then uses `IntentLink`, not `Link`: Next.js preloads every plain link in view, again after each save. A link or redirect back to a month uses `monthUrl`, so this month is always `/` (skill topic `structure`, Data use).
 - Interface copy: sentence case, buttons say what happens ("Save expense"), errors say how to fix it. English UI; data (category names, notes) is often Vietnamese, so check diacritics render.
 - Caching: reads in `data.ts` are `"use cache"` + `cacheTag(<FEATURE>_TAG)` + `cacheLife("hours")`; every successful write in `service.ts` calls `revalidateTag(<tag>, { expire: 0 })` so the form and the API both see their own writes. A new read gets the tag; a new write expires it.
 - Money: integers in thousands of dong (45 = 45.000 ₫), `lib/money.ts` only; `formatVnd` writes them short, 45k and 1tr2, on every screen and in the API. Dates: `YYYY-MM-DD` strings via `lib/dates.ts`, never `Date` math in components.

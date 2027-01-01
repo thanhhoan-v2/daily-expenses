@@ -56,7 +56,10 @@ IBM Plex Mono (latin + vietnamese subsets), weights 400/500/600. It is wide: abo
 | Form error | `FieldError` on the field; `Alert variant="destructive"` above the submit button for a whole-form error, so the sticky bar never hides it |
 | Confirmation | `ConfirmButton` (tap twice) instead of a dialog |
 | Saved / removed | `toast.success()` (Sonner): a small pill at the bottom, 2 seconds, never a full-width bar |
-| Loading | `ReceiptLoading` on home (still paper, blinking light); `LoadingRows` while another month opens; `Skeleton` shapes for forms and settings |
+| No connection | `OfflineToast` (in the layout): "No connection. Waiting to reconnect." for 4 seconds when the connection drops and again on each tap of a link or a save while it is down. Never kept on screen: it would cover Add expense. What was tapped waits (slot light, loading shapes, spinner on the button) and goes through once the connection is back |
+| A save that fails | The form stays with what was typed and the error shows above the button; wrap a server action called outside `useFormAction` in `settled()` |
+| Link to a screen that is not preloaded | `IntentLink`: loads from the moment a finger is on it; give the link `has-[[data-pending]]:bg-muted` so it stays pressed until the screen opens |
+| Loading | `ReceiptLoading` on home (still paper, blinking light); `LoadingRows` while another month opens; `Skeleton` shapes for forms and settings. A loading sheet keeps its header with `CloseButton`, so a slow screen can be left |
 | Nothing yet | `Empty` with a title that names what is missing and a line that says what to do |
 
 ## Mobile Safari rules
