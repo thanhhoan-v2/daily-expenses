@@ -21,6 +21,14 @@ export function groupByDay(expenses: Expense[]): DayGroup[] {
     }));
 }
 
+export function daysInCategory(days: DayGroup[], categoryId: string | null): DayGroup[] {
+  if (categoryId === null) return days;
+  return days.flatMap(({ day, items }) => {
+    const kept = items.filter((e) => e.categoryId === categoryId);
+    return kept.length > 0 ? [{ day, total: sum(kept), items: kept }] : [];
+  });
+}
+
 export type CategoryTotal = { categoryId: string; total: number; share: number };
 
 /** Largest first; shares add up to 1 (or the list is empty). */

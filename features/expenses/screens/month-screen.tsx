@@ -1,10 +1,8 @@
 import { connection } from "next/server";
-import { ReceiptRule } from "@/components/receipt";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { getBalance, getBudget } from "@/features/budget/data";
 import { getCategories } from "@/features/categories/data";
 import { formatMonth } from "@/lib/dates";
-import { CategoryBreakdown } from "../components/category-breakdown";
 import { MoneyLines } from "../components/money-lines";
 import { MonthBody } from "../components/month-body";
 import { MonthReceipt, MonthTotal } from "../components/month-receipt";
@@ -54,14 +52,7 @@ export async function MonthScreen({ searchParams }: { searchParams: Promise<Reco
             <MoneyLines balance={balanceStatus(balance, planned)} budget={budgetStatus(total, budget)} />
           </>
         }
-        breakdown={
-          total > 0 ? (
-            <>
-              <CategoryBreakdown totals={totalsByCategory(expenses)} byId={byId} />
-              <ReceiptRule tone="amber" className="mb-0 roomy:mt-3" />
-            </>
-          ) : null
-        }
+        categoryTotals={totalsByCategory(expenses)}
         empty={
           <Empty>
             <EmptyHeader>

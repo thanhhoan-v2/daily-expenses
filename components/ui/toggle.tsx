@@ -14,6 +14,7 @@ const toggleVariants = cva(
         outline: "border border-input bg-transparent hover:bg-muted",
         // Selectable tile in a grid (category and icon pickers). Selected = inverted.
         tile: "border border-border bg-card text-muted-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90 data-[state=on]:hover:text-primary-foreground",
+        line: "bg-transparent font-normal focus-visible:ring-inset data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90 data-[state=on]:hover:text-primary-foreground",
       },
       size: {
         default:
@@ -22,6 +23,7 @@ const toggleVariants = cva(
         lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         tile: "h-[72px] w-full flex-col gap-1.5 px-1 text-[13px] [&_svg:not([class*='size-'])]:size-5",
         day: "h-10 w-full flex-col items-start justify-between gap-0 px-1 py-1 text-[11px] leading-none",
+        line: "min-h-8 w-full flex-col items-stretch gap-0 px-2 py-1 text-left",
         "icon-tile": "h-11 w-full [&_svg:not([class*='size-'])]:size-5",
       },
     },

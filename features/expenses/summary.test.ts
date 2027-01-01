@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceStatus, budgetStatus, lastMonth, spentBy, groupByDay, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
+import { balanceStatus, budgetStatus, lastMonth, spentBy, groupByDay, daysInCategory, totalsByCategory, DEFAULT_SPEND_RANGES, rangeLabels, spendColor } from "./summary";
 import type { Expense } from "./types";
 
 const e = (id: string, amount: number, categoryId: string, spentOn: string, createdAt: string): Expense => ({
@@ -31,6 +31,33 @@ describe("groupByDay", () => {
 
   it("returns nothing for no expenses", () => {
     expect(groupByDay([])).toEqual([]);
+  });
+});
+
+describe("daysInCategory", () => {
+  const shown = (categoryId: string | null, expenses = sample) =>
+    daysInCategory(groupByDay(expenses), categoryId).map((g) => [g.day, g.total, g.items.map((x) => x.id)]);
+
+  it("keeps only that category and its part of each day total", () => {
+    expect(shown("food")).toEqual([
+      ["2026-12-12", 120000, ["c"]],
+      ["2026-12-10", 45000, ["a"]],
+    ]);
+  });
+
+  it("drops the days without that category", () => {
+    expect(shown("food", sample.filter((x) => x.id !== "c"))).toEqual([["2026-12-10", 45000, ["a"]]]);
+  });
+
+  it("keeps everything without a category", () => {
+    expect(shown(null)).toEqual([
+      ["2026-12-12", 150000, ["c", "b"]],
+      ["2026-12-10", 50000, ["d", "a"]],
+    ]);
+  });
+
+  it("returns nothing for a category without expenses", () => {
+    expect(shown("rent")).toEqual([]);
   });
 });
 
